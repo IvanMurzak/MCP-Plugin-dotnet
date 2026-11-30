@@ -56,7 +56,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
             if (IntPtr.Size == 4)
             {
                 if (value < int.MinValue || value > int.MaxValue)
-                    throw new JsonException($"Value {value} is outside the range of IntPtr on this 32-bit platform.");
+                    throw new JsonException(FormattableString.Invariant($"Value {value} is outside the range of IntPtr on this 32-bit platform."));
 
                 return new IntPtr((int)value);
             }

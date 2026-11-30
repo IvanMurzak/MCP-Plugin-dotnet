@@ -85,7 +85,8 @@ namespace com.IvanMurzak.McpPlugin
                     }
                     catch (Exception ex)
                     {
-                        if (!ReportRemovedMember(type, ex))
+                        // MissingMethodException itself is about the module: no public parameterless constructor.
+                        if (ex is MissingMethodException || !ReportRemovedMember(type, ex))
                             _logger?.LogError(ex, "Failed to instantiate reflector module '{Module}'. Skipping it. A public parameterless constructor is required.", type.FullName);
                         continue;
                     }

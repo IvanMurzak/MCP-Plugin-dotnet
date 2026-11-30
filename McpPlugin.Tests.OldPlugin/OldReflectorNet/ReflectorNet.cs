@@ -39,4 +39,5 @@ namespace com.IvanMurzak.ReflectorNet.Converter
 namespace com.IvanMurzak.ReflectorNet.Model
 {
     public class SerializedMember { }
+    public class MarkAttribute : System.Attribute { }
 }

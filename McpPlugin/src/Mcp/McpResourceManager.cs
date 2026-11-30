@@ -190,14 +190,14 @@ namespace com.IvanMurzak.McpPlugin
         }
 
         /// <summary>
-        /// False for a URI with what no encoded one has: a space or control character, a '%' that does not start an escape. It was
-        /// never encoded (an agent repeating a listed name as it is), so its values are used as they are.
+        /// False for a URI with what no encoded one has: a space, a control character, one of &lt; &gt; " ` { }, a '%' that does not
+        /// start an escape. It was never encoded (an agent repeating a listed name as it is), so its values are used as they are.
         /// </summary>
         static bool IsEncoded(string uri)
         {
             for (var i = 0; i < uri.Length; i++)
             {
-                if (char.IsWhiteSpace(uri[i]) || char.IsControl(uri[i]))
+                if (char.IsWhiteSpace(uri[i]) || char.IsControl(uri[i]) || "<>\"`{}".IndexOf(uri[i]) >= 0)
                     return false;
                 if (uri[i] == '%' && !Uri.IsHexEncoding(uri, i))
                     return false;

@@ -138,12 +138,17 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
         [Theory]
         [MemberData(nameof(Unchanged), DisableDiscoveryEnumeration = true)]
         public async Task ATextThatReadsWell_IsItsToString(object result)
+            => (await Text(result)).ShouldBe(In(CultureInfo.InvariantCulture, () => result.ToString()));
+
+        static T In<T>(CultureInfo culture, Func<T> action)
         {
-            var expected = result.ToString();
-            if (result is IFormattable formattable && result is not Enum)
-                expected = formattable.ToString(null, CultureInfo.InvariantCulture);
-            (await Text(result)).ShouldBe(expected);
+            var before = CultureInfo.CurrentCulture;
+            CultureInfo.CurrentCulture = culture;
+            try { return action(); }
+            finally { CultureInfo.CurrentCulture = before; }
         }
+
+        public record Measured(double X, DateTime At);
 
         public static IEnumerable<object[]> OfCulture() => new[]
         {
@@ -158,24 +163,31 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
             new object[] { new DateTimeOffset(2026, 1, 2, 13, 4, 5, TimeSpan.FromHours(-2)), "01/02/2026 13:04:05 -02:00" },
             new object[] { Mode.On, "On" },
             new object[] { DayOfWeek.Friday, "Friday" },
+            new object[] { (Mode)(-5), "-5" },
+            new object[] { (1.5, -2.5), "(1.5, -2.5)" },
+            new object[] { new KeyValuePair<string, double>("a", 1.5), "[a, 1.5]" },
+            new object[] { new { A = -1.5 }, "{ A = -1.5 }" },
+            new object[] { new Measured(1.5, new DateTime(2026, 1, 2)), "Measured { X = 1.5, At = 01/02/2026 00:00:00 }" },
+            new object[] { new System.Numerics.Complex(1.5, -2.5), "<1.5; -2.5>" },
         };
 
         [Theory]
         [MemberData(nameof(OfCulture), DisableDiscoveryEnumeration = true)]
         public async Task ANumberOrDate_IsTheSameOnEveryMachine(object result, string expected)
         {
-            var before = CultureInfo.CurrentCulture;
-            try
+            foreach (var name in new[] { "", "en-US", "de-DE", "sv-SE", "tr-TR", "fa-IR" })
             {
-                foreach (var culture in new[] { "", "en-US", "de-DE", "tr-TR", "fa-IR" })
+                CultureInfo culture;
+                try { culture = CultureInfo.GetCultureInfo(name); }
+                catch (CultureNotFoundException) { continue; } // globalization-invariant mode
+
+                var task = In(culture, () =>
                 {
-                    CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);
-                    (await Text(result)).ShouldBe(expected, culture);
-                }
-            }
-            finally
-            {
-                CultureInfo.CurrentCulture = before;
+                    var text = Text(result);
+                    CultureInfo.CurrentCulture.ShouldBe(culture); // put back
+                    return text;
+                });
+                (await task).ShouldBe(expected, name);
             }
         }
 

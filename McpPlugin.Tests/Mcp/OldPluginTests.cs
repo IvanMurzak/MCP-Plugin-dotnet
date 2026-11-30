@@ -53,7 +53,9 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
 
             // Everything else, McpPlugin too, is that of the test process.
             protected override Assembly? Load(AssemblyName name)
-                => name.Name == "ReflectorNet" && _reflectorNet != null ? LoadFromAssemblyPath(_reflectorNet) : null;
+                => name.Name == "ReflectorNet" ? _reflectorNet != null ? LoadFromAssemblyPath(_reflectorNet) : null
+                : name.Name == "OldPlugin" ? LoadFromAssemblyPath(PathOf("OldPlugin", "OldPlugin"))
+                : null;
 
             static string Metadata(string key)
                 => typeof(OldPluginTests).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().Single(x => x.Key == key).Value!;
@@ -62,24 +64,30 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
                 => Path.GetFullPath(Path.Combine(Metadata("OldPluginDirectory"), project, "bin", Metadata("OldPluginConfiguration"), "net8.0", assembly + ".dll"));
         }
 
-        Assembly LoadPlugin(string reflectorNet)
+        Assembly LoadPlugin(string reflectorNet, string assembly = "OldPlugin")
         {
             var context = new PluginContext(reflectorNet);
             _contexts.Add(context);
-            return context.LoadFromAssemblyPath(PluginContext.PathOf("OldPlugin", "OldPlugin"));
+            return context.LoadFromAssemblyPath(PluginContext.PathOf(assembly, assembly));
         }
 
         sealed class Provider : ILoggerProvider
         {
             public readonly CapturingLogger Logger = new();
-            public ILogger CreateLogger(string categoryName) => categoryName == nameof(McpPluginBuilder) ? Logger : new CapturingLogger();
+            public readonly CapturingLogger Runners = new();
+            public ILogger CreateLogger(string categoryName)
+                => categoryName == nameof(McpPluginBuilder) ? Logger : categoryName == nameof(ToolRunnerCollection) ? Runners : new CapturingLogger();
             public void Dispose() { }
         }
 
         static IMcpPlugin Build(out CapturingLogger logger, Action<IMcpPluginBuilder> configure)
+            => Build(out logger, out _, configure);
+
+        static IMcpPlugin Build(out CapturingLogger logger, out CapturingLogger runners, Action<IMcpPluginBuilder> configure)
         {
             var provider = new Provider();
             logger = provider.Logger;
+            runners = provider.Runners;
             var builder = new McpPluginBuilder(new Version { Api = "1.0.0", Plugin = "1.0.0", Environment = "test" }, provider);
             builder.WithConfig(config => config.GenerateSkillFiles = false);
             configure(builder);
@@ -108,7 +116,7 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
             return line;
         }
 
-        static readonly string[] LoadableTools = { "old-clean", "old-removed-body", "old-removed-member", "old-static" };
+        static readonly string[] LoadableTools = { "old-beside-attribute", "old-clean", "old-removed-body", "old-removed-member", "old-static" };
 
         [Fact]
         public async Task WithTheFacade_TheToolsThatLoadAreRegisteredAndWork()
@@ -128,7 +136,7 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
 
             var line = ShouldBeOne(logger, LogLevel.Warning, "cannot be loaded completely");
             line.ShouldContain("'OldPlugin'");
-            line.ShouldContain($"Missing: {RemovedConverter}, {RemovedInterface}, {RemovedMember}.");
+            line.ShouldContain($"Missing: Registry, {RemovedConverter}, {RemovedInterface}, {RemovedMember}." /* CoreCLR names a nested type so */);
             line.ShouldContain("Skipped: Old.Tools.RemovedArgument, Old.Tools.RemovedParameter, Old.Tools.RemovedResult.");
         }
 
@@ -141,7 +149,11 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
             var line = ShouldBeOne(logger, LogLevel.Error, "failed and was skipped");
             line.ShouldContain("Old.RemovedMemberModule");
             line.ShouldContain("get_Converters");
-            logger.AtOrAbove(LogLevel.Error).Count.ShouldBe(1);
+
+            // Errors that are not about the move keep their own line
+            logger.AtOrAbove(LogLevel.Error).Where(x => x.Contains("NoDefaultConstructorModule")).ShouldHaveSingleItem().ShouldContain("parameterless constructor is required");
+            logger.AtOrAbove(LogLevel.Error).Where(x => x.Contains("NoFileModule")).ShouldHaveSingleItem().ShouldContain("threw during Configure");
+            logger.AtOrAbove(LogLevel.Error).Count.ShouldBe(3);
             assembly.GetType("Old.JsonModule")!.GetField("Ran")!.GetValue(null).ShouldBe("5");
         }
 
@@ -151,7 +163,7 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
             using var plugin = Build(LoadPlugin(Facade), out var logger);
 
             var line = ShouldBeOne(logger, LogLevel.Warning, "Reflector modules found");
-            line.ShouldContain("Old.RemovedMemberModule, Old.JsonModule");
+            line.ShouldContain("Old.NoFileModule, Old.RemovedMemberModule, Old.JsonModule");
             line.ShouldContain("IRqlModule");
             line.ShouldContain("JsonSerializer.AddConverter");
             logger.Warnings.Count.ShouldBe(2); // and the types that do not load
@@ -168,7 +180,7 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
             logger.Warnings.ShouldNotContain(message => message.Contains("cannot be loaded completely"));
 
             // Its types are there: everything is registered, but what its modules get is not the type they know.
-            Tools(plugin).Length.ShouldBe(8);
+            Tools(plugin).Length.ShouldBe(10);
             logger.AtOrAbove(LogLevel.Error).Count(message => message.Contains("get_Reflector")).ShouldBe(2);
         }
 
@@ -199,8 +211,18 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
             var assembly = LoadPlugin(Facade);
             using var plugin = Build(out var logger, builder => builder.WithTools(assembly.GetType("Old.Tools")!));
 
-            Tools(plugin).ShouldBe(LoadableTools);
+            Tools(plugin).ShouldBe(LoadableTools.Where(x => x != "old-beside-attribute"));
             ShouldBeOne(logger, LogLevel.Warning, "cannot be loaded completely").ShouldContain("Old.Tools.RemovedParameter");
+        }
+
+        [Fact]
+        public void AToolThatNeedsARemovedTypeOnlyToBeCreated_IsSkipped()
+        {
+            var assembly = LoadPlugin(Facade);
+            using var plugin = Build(out _, out var runners, builder => builder.WithTools(assembly.GetType("Old.AttributeTools")!));
+
+            Tools(plugin).ShouldBe(new[] { "old-beside-attribute" });
+            runners.Warnings.ShouldHaveSingleItem().ShouldBe("'old-removed-attribute' is not registered: it needs 'com.IvanMurzak.ReflectorNet.Model.MarkAttribute', which cannot be loaded.");
         }
 
         [Fact]
@@ -254,23 +276,43 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
             // Another context, so that nothing of it is loaded yet
             var expected = AssemblyUtils.GetAssemblyTypes(LoadPlugin(reflectorNet), out var expectedMissing);
             types.Select(x => x.FullName).ShouldBe(expected.Select(x => x.FullName), ignoreOrder: true);
-            missing.OrderBy(x => x, StringComparer.Ordinal).ShouldBe(expectedMissing.OrderBy(x => x, StringComparer.Ordinal));
+            missing.Select(x => x.Split('+').Last()).OrderBy(x => x, StringComparer.Ordinal).ShouldBe(expectedMissing.OrderBy(x => x, StringComparer.Ordinal));
 
             var names = types.Select(x => x.FullName).ToArray();
             names.ShouldContain("Old.SelfReferring");
             names.ShouldContain("Old.StructWithField");
             names.ShouldContain("Old.OtherMatrixList`1");
             names.ShouldContain("Old.OtherFunctionList");
-            foreach (var name in new[] { "MoneyConverter", "RicherMoneyConverter+Nested", "ConverterByInterface", "Constrained`1", "MemberList", "MatrixList", "NestedList", "FunctionList", "Outer+NestedConverter" })
+            foreach (var name in new[] { "MoneyConverter", "RicherMoneyConverter+Nested", "ConverterByInterface", "Constrained`1", "MemberList", "MatrixList", "NestedList", "FunctionList", "Outer+NestedConverter", "WithDto", "WithDto+Dto", "OtherDto", "CycleA", "CycleB", "CycleC", "RegistryBase", "RegistryDerived" })
                 names.Contains("Old." + name).ShouldBe(reflectorNet == Old, name);
         }
 
         [Theory]
         [InlineData(Facade)]
         [InlineData(Old)]
-        public void ReadFromMetadata_NoTypeIsAskedForThatDoesNotLoad(string reflectorNet)
+        [InlineData(None)]
+        public void TheTypesOfAnExtensionOfAnOldPlugin_ReadFromMetadata_AreThoseThatLoad(string reflectorNet)
         {
-            var assembly = LoadPlugin(reflectorNet);
+            var assembly = LoadPlugin(reflectorNet, "OldExtension");
+            AssemblyUtils.References(assembly, "ReflectorNet").ShouldBeFalse();
+
+            var types = AssemblyUtils.GetLoadableTypes(assembly, out var missing);
+            types.Select(x => x.Name).ShouldBe(reflectorNet == Old
+                ? new[] { "ExtendedConverter", "ExtendedNested", "Derived", "Nested", "Fine" }
+                : new[] { "Fine" }, ignoreOrder: true);
+            missing.Contains(reflectorNet == Facade ? RemovedConverter : "ReflectorNet").ShouldBe(reflectorNet != Old);
+
+            AssemblyUtils.MayNeedRemovedTypes(assembly).ShouldBeTrue(); // through OldPlugin, which is loaded now
+            AssemblyUtils.MayNeedRemovedTypes(typeof(object).Assembly).ShouldBeFalse();
+        }
+
+        [Theory]
+        [InlineData(Facade, "OldPlugin")]
+        [InlineData(Old, "OldPlugin")]
+        [InlineData(Facade, "OldExtension")]
+        public void ReadFromMetadata_NoTypeIsAskedForThatDoesNotLoad(string reflectorNet, string plugin)
+        {
+            var assembly = LoadPlugin(reflectorNet, plugin);
             var thread = Environment.CurrentManagedThreadId;
             var failures = new List<Exception>();
             void Record(object? sender, FirstChanceExceptionEventArgs e)
@@ -286,7 +328,7 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
                 failures.ShouldBeEmpty();
                 if (reflectorNet == Facade)
                 {
-                    Should.Throw<TypeLoadException>(() => assembly.GetType("Old.MoneyConverter", throwOnError: true));
+                    Should.Throw<TypeLoadException>(() => assembly.GetType(plugin == "OldPlugin" ? "Old.MoneyConverter" : "OldExtension.ExtendedConverter", throwOnError: true));
                     failures.ShouldNotBeEmpty(); // it is there, and asking for it does fail
                 }
             }

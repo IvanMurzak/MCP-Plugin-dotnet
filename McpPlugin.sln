@@ -41,6 +41,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OldPlugin", "McpPlugin.Test
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ReflectorNetFacade", "McpPlugin.Tests.OldPlugin\ReflectorNetFacade\ReflectorNetFacade.csproj", "{DC29F947-4482-4BCF-A695-B96EF7C245B6}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OldExtension", "McpPlugin.Tests.OldPlugin\OldExtension\OldExtension.csproj", "{8A5A7F09-0336-4012-9435-6825B7407E53}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -267,6 +269,18 @@ Global
 		{DC29F947-4482-4BCF-A695-B96EF7C245B6}.Release|x64.Build.0 = Release|Any CPU
 		{DC29F947-4482-4BCF-A695-B96EF7C245B6}.Release|x86.ActiveCfg = Release|Any CPU
 		{DC29F947-4482-4BCF-A695-B96EF7C245B6}.Release|x86.Build.0 = Release|Any CPU
+		{8A5A7F09-0336-4012-9435-6825B7407E53}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8A5A7F09-0336-4012-9435-6825B7407E53}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8A5A7F09-0336-4012-9435-6825B7407E53}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{8A5A7F09-0336-4012-9435-6825B7407E53}.Debug|x64.Build.0 = Debug|Any CPU
+		{8A5A7F09-0336-4012-9435-6825B7407E53}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{8A5A7F09-0336-4012-9435-6825B7407E53}.Debug|x86.Build.0 = Debug|Any CPU
+		{8A5A7F09-0336-4012-9435-6825B7407E53}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8A5A7F09-0336-4012-9435-6825B7407E53}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8A5A7F09-0336-4012-9435-6825B7407E53}.Release|x64.ActiveCfg = Release|Any CPU
+		{8A5A7F09-0336-4012-9435-6825B7407E53}.Release|x64.Build.0 = Release|Any CPU
+		{8A5A7F09-0336-4012-9435-6825B7407E53}.Release|x86.ActiveCfg = Release|Any CPU
+		{8A5A7F09-0336-4012-9435-6825B7407E53}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -276,5 +290,6 @@ Global
 		{8447111F-F1E2-47DB-B8C9-9BA0E22D7BBF} = {34E2BB0B-DF29-3C80-474A-E50C34BECA63}
 		{56EAA9BA-0A03-44B8-ACEC-E3287C429D90} = {34E2BB0B-DF29-3C80-474A-E50C34BECA63}
 		{DC29F947-4482-4BCF-A695-B96EF7C245B6} = {34E2BB0B-DF29-3C80-474A-E50C34BECA63}
+		{8A5A7F09-0336-4012-9435-6825B7407E53} = {34E2BB0B-DF29-3C80-474A-E50C34BECA63}
 	EndGlobalSection
 EndGlobal

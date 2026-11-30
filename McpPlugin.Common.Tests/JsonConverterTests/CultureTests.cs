@@ -38,12 +38,19 @@ namespace com.IvanMurzak.ReflectorNet.Tests.JsonConverterTests
         };
 
         // Real cultures, and one whose every sign differs even where the machine has no culture data.
-        public static IEnumerable<object[]> Cultures => new[] { "de-DE", "tr-TR", "fa-IR", "ar-SA", "fi-FI", "odd" }.Select(x => new object[] { x });
+        public static IEnumerable<object[]> Cultures => new[] { "de-DE", "tr-TR", "fa-IR", "ar-SA", "fi-FI", "sv-SE", "odd" }.Select(x => new object[] { x });
 
         static CultureInfo Culture(string name)
         {
-            if (name != "odd")
-                return CultureInfo.GetCultureInfo(name);
+            try
+            {
+                if (name != "odd")
+                    return CultureInfo.GetCultureInfo(name);
+            }
+            catch (CultureNotFoundException)
+            {
+                // globalization-invariant mode
+            }
 
             var culture = (CultureInfo)CultureInfo.InvariantCulture.Clone();
             culture.NumberFormat.NegativeSign = "~";
@@ -108,12 +115,14 @@ namespace com.IvanMurzak.ReflectorNet.Tests.JsonConverterTests
         [MemberData(nameof(Cultures))]
         public void TheTestedCultures_AreNotTheInvariantOne(string culture)
         {
-            if (culture != "odd" && culture != "tr-TR" && CultureInfo.GetCultureInfo("de-DE").NumberFormat.NumberDecimalSeparator == ".")
-                return; // a machine without culture data (globalization-invariant mode)
-
             var text = In(culture, () => (-1.5).ToString() + "i".ToUpper() + new DateTime(2026, 3, 4, 1, 2, 3).ToString("yyyy HH:mm"));
             Assert.NotEqual("-1.5I2026 01:02", text);
         }
+
+        [Theory]
+        [MemberData(nameof(Cultures))]
+        public void AnEnumError_IsTheSame(string culture)
+            => Assert.StartsWith("Value '-5' is not defined", In(culture, () => Assert.Throws<JsonException>(() => new Reflector().JsonSerializer.Deserialize<Level>("-5")).Message));
 
         [Fact]
         public void HalfText_ReadsAsBefore()

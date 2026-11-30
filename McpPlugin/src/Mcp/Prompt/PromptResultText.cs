@@ -43,15 +43,24 @@ namespace com.IvanMurzak.McpPlugin
             {
                 // The prompt succeeded: a value JSON cannot hold is no reason to fail it.
                 logger?.LogWarning(ex, "Prompt result of type '{type}' cannot be serialized, using its ToString().", result.GetType());
-                return result.ToString()!;
+                return Text(result);
             }
         }
 
-        /// <summary>The value's ToString; numbers and dates of .NET do not follow the machine's culture.</summary>
+        /// <summary>The value's ToString, also that of its members, without the machine's culture.</summary>
         private static string Text(object value)
-            => value is IFormattable formattable && !(value is Enum) && value.GetType().Namespace is "System" or "System.Numerics"
-                ? formattable.ToString(null, CultureInfo.InvariantCulture)
-                : value.ToString()!;
+        {
+            var culture = CultureInfo.CurrentCulture;
+            CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+            try
+            {
+                return value.ToString()!;
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = culture;
+            }
+        }
 
         /// <summary>
         /// A string or a primitive does. A type the host registered a converter for (engine types) does not: its ToString may

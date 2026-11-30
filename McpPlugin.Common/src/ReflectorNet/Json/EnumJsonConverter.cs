@@ -49,7 +49,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
                 if (Enum.IsDefined(underlyingType, convertedValue) || IsFlagsCombination(underlyingType, numericValue))
                     return Enum.ToObject(underlyingType, convertedValue);
 
-                throw new JsonException($"Value '{numericValue}' is not defined for enum {underlyingType.Name}. Valid values are: {string.Join(", ", Enum.GetNames(underlyingType))}");
+                throw new JsonException(FormattableString.Invariant($"Value '{numericValue}' is not defined for enum {underlyingType.Name}. Valid values are: {string.Join(", ", Enum.GetNames(underlyingType))}"));
             }
 
             // Handle string tokens

@@ -127,6 +127,8 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp.Resource
         [InlineData("a%2")]
         [InlineData("50%25 off")] // a space: not encoded, so %25 is not an escape either
         [InlineData("50%20%")]
+        [InlineData("Ramp<25%50>")]
+        [InlineData("a%41{b}")]
         [InlineData("a+b")]
         [InlineData("a+b c")]
         [InlineData("a\\b")]

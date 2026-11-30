@@ -29,6 +29,16 @@ namespace Old
     public unsafe class FunctionList : List<delegate*<int, SerializedMember>[]> { }
     public class Constrained<T> where T : SerializedMember { }
 
+    // Types that need each other
+    public class WithDto : GenericReflectionConverter<WithDto.Dto> { public class Dto { } }
+    public class OtherDto : WithDto.Dto { }
+    public class CycleA : GenericReflectionConverter<CycleB> { }
+    public class CycleB : List<CycleA> { }
+    public class CycleC : CycleB { }
+    // A removed type nested in one that is still there
+    public class RegistryBase : Reflector.Registry { }
+    public class RegistryDerived : RegistryBase { }
+
     // Types that can
     public class SelfReferring : List<SelfReferring> { }
     public class OtherMatrixList<T> : Dictionary<int[,], T[]> { }
@@ -51,6 +61,26 @@ namespace Old
         [AiTool("old-removed-argument", "t")] public string RemovedArgument(List<SerializedMember> members) => "";
         [AiTool("old-removed-body", "t")] public string RemovedBody() { new Reflector().Converters.Add(new MoneyConverter()); return "body"; }
         [AiTool("old-removed-member", "t")] public string RemovedMember(WithFields value) => "deep";
+    }
+
+    [AiToolType]
+    public class AttributeTools
+    {
+        [AiTool("old-removed-attribute", "t")] public string Attribute([Mark] int a) => "a";
+        [AiTool("old-beside-attribute", "t")] public string Beside() => "b";
+    }
+
+    public class NoDefaultConstructorModule : IReflectorModule
+    {
+        public NoDefaultConstructorModule(int _) { }
+        public int Order => 3;
+        public void Configure(IReflectorModuleContext ctx) { }
+    }
+
+    public class NoFileModule : IReflectorModule
+    {
+        public int Order => 4;
+        public void Configure(IReflectorModuleContext ctx) => System.IO.File.ReadAllText("no-such-file.json");
     }
 
     [AiToolType]

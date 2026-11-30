@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- An extension of OldPlugin: derives from its types, does not reference ReflectorNet. -->
+  <PropertyGroup>
+    <AssemblyName>OldExtension</AssemblyName>
+    <PackageId>McpPlugin.Tests.OldExtension</PackageId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../OldPlugin/OldPlugin.csproj" Private="false" />
+    <ProjectReference Include="../OldReflectorNet/OldReflectorNet.csproj" Private="false" />
+  </ItemGroup>
+
+</Project>

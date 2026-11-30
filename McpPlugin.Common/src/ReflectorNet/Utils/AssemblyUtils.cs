@@ -121,7 +121,7 @@ namespace com.IvanMurzak.ReflectorNet.Utils
             try
             {
 #if NET8_0_OR_GREATER
-                if (IsMono && References(assembly, ReflectorNetName))
+                if (IsMono && MayNeedRemovedTypes(assembly))
                     return GetLoadableTypes(assembly, out missing);
 #endif
                 return assembly.GetTypes();
@@ -182,10 +182,16 @@ namespace com.IvanMurzak.ReflectorNet.Utils
             return Array.IndexOf(names, name) >= 0;
         }
 
-        /// <summary>Whether a type, or an assembly it needs, is missing. A missing native library is not that.</summary>
+        /// <summary>Whether a type, or an assembly it needs, is missing. A missing native library or data file is not that.</summary>
         internal static bool IsLoadFailure(Exception error)
-            => error is FileNotFoundException || error is FileLoadException || error is BadImageFormatException
+            => (error is FileNotFoundException notFound && IsAssemblyName(notFound.FileName))
+                || (error is FileLoadException notLoaded && IsAssemblyName(notLoaded.FileName))
+                || error is BadImageFormatException
                 || (error is TypeLoadException && !(error is DllNotFoundException) && !(error is EntryPointNotFoundException));
+
+        // The full name of an assembly (just its name on Mono) or its path; a data file comes with its full path.
+        static bool IsAssemblyName(string? file)
+            => !string.IsNullOrEmpty(file) && (file!.IndexOfAny(new[] { '/', '\\' }) < 0 || file.EndsWith(".dll", StringComparison.OrdinalIgnoreCase));
 
         /// <summary>The type or assembly a load failure is about.</summary>
         internal static string MissingName(Exception error) => error switch
@@ -193,6 +199,7 @@ namespace com.IvanMurzak.ReflectorNet.Utils
             TypeLoadException { TypeName: { Length: > 0 } } e => e.TypeName,
             FileNotFoundException { FileName: { Length: > 0 } } e => e.FileName!.Split(',')[0],
             FileLoadException { FileName: { Length: > 0 } } e => e.FileName!.Split(',')[0],
+            BadImageFormatException { FileName: { Length: > 0 } } e => e.FileName!.Split(',')[0],
             _ => OneLine(error.Message)
         };
 

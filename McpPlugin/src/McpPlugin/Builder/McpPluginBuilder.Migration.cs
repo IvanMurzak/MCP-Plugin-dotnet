@@ -29,10 +29,10 @@ namespace com.IvanMurzak.McpPlugin
 
         const string ReflectorNetName = AssemblyUtils.ReflectorNetName;
 
-        readonly Dictionary<Assembly, Unloadable> _unloadable = new();
+        readonly Dictionary<Assembly, UnloadableParts> _unloadable = new();
 
         /// <summary>What of one scanned assembly could not be loaded.</summary>
-        sealed class Unloadable
+        sealed class UnloadableParts
         {
             /// <summary>The types and assemblies it needs that are missing.</summary>
             public readonly SortedSet<string> Missing = new(StringComparer.Ordinal);
@@ -50,10 +50,10 @@ namespace com.IvanMurzak.McpPlugin
             return types;
         }
 
-        Unloadable UnloadableOf(Assembly assembly)
+        UnloadableParts UnloadableOf(Assembly assembly)
         {
             if (!_unloadable.TryGetValue(assembly, out var unloadable))
-                _unloadable[assembly] = unloadable = new Unloadable();
+                _unloadable[assembly] = unloadable = new UnloadableParts();
             return unloadable;
         }
 
@@ -73,18 +73,22 @@ namespace com.IvanMurzak.McpPlugin
                 var unloadable = entry.Value;
 
                 // An assembly that does not use McpPlugin or ReflectorNet has no tools to lose.
-                var mayHaveTools = unloadable.Skipped.Count > 0
-                    || AssemblyUtils.References(assembly, ReflectorNetName)
-                    || AssemblyUtils.References(assembly, typeof(McpPluginBuilder).Assembly.GetName().Name!);
+                var usesReflectorNet = AssemblyUtils.References(assembly, ReflectorNetName);
+                var mayHaveTools = usesReflectorNet || AssemblyUtils.References(assembly, typeof(McpPluginBuilder).Assembly.GetName().Name!);
+                var advice = usesReflectorNet && unloadable.Missing.Any(IsOfReflectorNet)
+                    ? " Types of ReflectorNet's object layer (SerializedMember, reflection converters) no longer exist: rebuild the assembly against this version of McpPlugin. See " + MigrationGuideUrl
+                    : string.Empty;
 
                 _logger?.Log(mayHaveTools ? LogLevel.Warning : LogLevel.Debug,
-                    "Assembly '{Assembly}' cannot be loaded completely. Missing: {Missing}. Skipped: {Skipped}. Everything else in it is registered. "
-                    + "Types of ReflectorNet's object layer (SerializedMember, reflection converters) no longer exist: rebuild the assembly against this version of McpPlugin. See {Url}",
+                    "Assembly '{Assembly}' cannot be loaded completely. Missing: {Missing}. Skipped: {Skipped}. Everything else in it is registered.{Advice}",
                     assembly.GetName().Name, string.Join(", ", unloadable.Missing),
-                    unloadable.Skipped.Count > 0 ? string.Join(", ", unloadable.Skipped) : "the types that need them", MigrationGuideUrl);
+                    unloadable.Skipped.Count > 0 ? string.Join(", ", unloadable.Skipped) : "the types that need them", advice);
             }
             _unloadable.Clear();
         }
+
+        static bool IsOfReflectorNet(string missing)
+            => missing == ReflectorNetName || missing.StartsWith("com.IvanMurzak.ReflectorNet.", StringComparison.Ordinal);
 
         /// <summary>One line for all modules: a warning when one was compiled against ReflectorNet, whose value converters are gone.</summary>
         void ReportModules(IReadOnlyCollection<IReflectorModule> modules)
@@ -111,6 +115,7 @@ namespace com.IvanMurzak.McpPlugin
                 "Reflector module '{Module}' of assembly '{Assembly}' failed and was skipped: it uses something that this version of McpPlugin does not have ({Error}). "
                 + "Remove what it registers in Reflector.Converters (RQL adapter: IRqlModule; JSON: Reflector.JsonSerializer.AddConverter) and rebuild it against this version of McpPlugin. See {Url}",
                 module.FullName, module.Assembly.GetName().Name, AssemblyUtils.OneLine(error.Message), MigrationGuideUrl);
+            _logger?.LogDebug(error, "Reflector module '{Module}'", module.FullName);
             return true;
         }
 
@@ -159,8 +164,17 @@ namespace com.IvanMurzak.McpPlugin
 
         // The facade has no types, it references the assembly they moved to.
         static bool HasOwnTypes(Assembly? reflectorNet)
-            => reflectorNet != null
-                && !AssemblyUtils.References(reflectorNet, typeof(ReflectorNet.Reflector).Assembly.GetName().Name!)
-                && reflectorNet.GetType(typeof(ReflectorNet.Reflector).FullName!, throwOnError: false) != null;
+        {
+            try
+            {
+                return reflectorNet != null
+                    && !AssemblyUtils.References(reflectorNet, typeof(ReflectorNet.Reflector).Assembly.GetName().Name!)
+                    && reflectorNet.GetType(typeof(ReflectorNet.Reflector).FullName!, throwOnError: false) != null;
+            }
+            catch (Exception ex) when (AssemblyUtils.IsLoadFailure(ex))
+            {
+                return false;
+            }
+        }
     }
 }

@@ -320,6 +320,19 @@ namespace com.IvanMurzak.McpPlugin
             if (reflector == null)
                 throw new ArgumentNullException(nameof(reflector));
 
+            try
+            {
+                return BuildPlugin(reflector);
+            }
+            finally
+            {
+                // Last, also when it failed: creating the tools loads the assemblies their signatures use.
+                ReportOldReflectorNet();
+            }
+        }
+
+        IMcpPlugin BuildPlugin(Reflector reflector)
+        {
             // Reflector-module bootstrap (phases α→β): discover IReflectorModule implementors and let
             // them contribute converters + prune rules. MUST run strictly BEFORE ProcessAllAssemblies()
             // so any contributed scan-ignore entries take effect for the heavy attribute scan (phase γ).
@@ -372,15 +385,7 @@ namespace com.IvanMurzak.McpPlugin
             ServiceProvider = _services.BuildServiceProvider();
             isBuilt = true;
 
-            try
-            {
-                return ServiceProvider.GetRequiredService<IMcpPlugin>();
-            }
-            finally
-            {
-                // Last, also when it failed: creating the tools loads the assemblies their signatures use.
-                ReportOldReflectorNet();
-            }
+            return ServiceProvider.GetRequiredService<IMcpPlugin>();
         }
 
         /// <summary>
