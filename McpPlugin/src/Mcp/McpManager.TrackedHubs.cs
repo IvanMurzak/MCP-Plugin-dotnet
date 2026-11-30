@@ -25,8 +25,8 @@ namespace com.IvanMurzak.McpPlugin
         /// system tool call whose request id is already running or just finished is not run again
         /// (see <see cref="DuplicateRequestGuard{T}"/>), unless it answered that it did not run
         /// (<see cref="ResponseCallTool.NotExecuted"/>): the server's re-send of that id runs. Each tool and system
-        /// tool call, prompt get and resource read gets its own <see cref="ToolCallCancellation.Token"/>, which the server's <see cref="CancelCall"/>
-        /// fires (see <see cref="CallCancellationRegistry"/>). The token is not passed as the managers' cancellation
+        /// tool call, prompt get and resource read gets its own <see cref="ToolCallCancellation.Token"/>, which the
+        /// server's <see cref="CancelCall"/> fires (see <see cref="CallCancellationRegistry"/>). The token is not passed as the managers' cancellation
         /// token: <see cref="RunTool"/> would stop awaiting the tool and answer while it still runs.
         /// </summary>
         sealed class TrackedHubs : IClientToolHub, IClientPromptHub, IClientResourceHub, IClientSystemToolHub, IClientCallCancellation

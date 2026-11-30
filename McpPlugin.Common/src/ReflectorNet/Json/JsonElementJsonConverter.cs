@@ -32,10 +32,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
 
         // null is an element too (ValueKind Null): the default element (Undefined) can be neither read nor written.
         public override JsonElement Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            using var document = JsonDocument.ParseValue(ref reader);
-            return document.RootElement.Clone();
-        }
+            => JsonElement.ParseValue(ref reader);
 
         public override void Write(Utf8JsonWriter writer, JsonElement value, JsonSerializerOptions options)
         {

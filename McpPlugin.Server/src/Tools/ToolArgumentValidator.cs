@@ -27,7 +27,8 @@ namespace com.IvanMurzak.McpPlugin.Server.Tools
     /// An explicit JSON <c>null</c> for an argument that is not <c>required</c> counts as left out, whatever its
     /// schema's <c>type</c>. The plugin's input schemas do not list <c>"null"</c> in a <c>type</c> (a type array breaks some
     /// clients), so a nullable parameter (<c>string?</c>, <c>int?</c>) without a default is simply not required,
-    /// and an agent may either leave it out or send <c>null</c>; the plugin binds both to null (to the default of a parameter that has one).
+    /// and an agent may either leave it out or send <c>null</c>; the plugin binds both to null, or to the default of a
+    /// parameter that has one.
     /// </para>
     /// <para>
     /// Lenient where the plugin's deserializer is: a numeric string passes for

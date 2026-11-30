@@ -24,7 +24,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
         protected abstract T? CreateJsonNode(JsonElement element);
 
         /// <summary>Whether a string, a number or a boolean can be a <typeparamref name="T"/>.</summary>
-        protected virtual bool AcceptsScalars => false;
+        private protected virtual bool AcceptsScalars => false;
 
         public override T? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
         {
@@ -38,12 +38,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
             }
 
             if (AcceptsScalars || reader.TokenType is JsonTokenType.StartObject or JsonTokenType.StartArray)
-            {
-                using JsonDocument document = JsonDocument.ParseValue(ref reader);
-                // Clone the element to break the dependency on the JsonDocument
-                var clonedElement = document.RootElement.Clone();
-                return CreateJsonNode(clonedElement);
-            }
+                return CreateJsonNode(JsonElement.ParseValue(ref reader));
 
             throw new JsonException($"Expected Null, StartObject or StartArray token but got {reader.TokenType} for type '{typeToConvert.GetTypeId()}'");
         }

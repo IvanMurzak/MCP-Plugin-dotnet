@@ -56,19 +56,10 @@ namespace com.IvanMurzak.McpPlugin.Server
         public async Task<ResponseData<ResponseGetPrompt>> RunGetPrompt(RequestGetPrompt request, CancellationToken cancellationToken = default)
         {
             using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(_cancellationTokenSource.Token, cancellationToken);
-            string? sentTo = null;
-            ResponseData<ResponseGetPrompt> responseData;
-            try
-            {
-                responseData = await CatalogAwareInvoke.SendAsync<RequestGetPrompt, ResponseGetPrompt>(
+            var responseData = await PluginCallCancellation.RunAsync(_logger, _remoteAppContext, request.RequestID, cancellationToken,
+                onSent => CatalogAwareInvoke.SendAsync<RequestGetPrompt, ResponseGetPrompt>(
                     _logger, _remoteAppContext, nameof(IClientPromptHub.RunGetPrompt), request, _dataArguments.PluginTimeoutMs,
-                    retryAfterDelivery: true, _strategy, _catalog, linkedCts.Token, connectionId => sentTo = connectionId);
-            }
-            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-            {
-                PluginCallCancellation.Send(_logger, _remoteAppContext, sentTo, request.RequestID);
-                throw;
-            }
+                    retryAfterDelivery: true, _strategy, _catalog, linkedCts.Token, onSent));
 
             if (responseData.Value != null)
                 return responseData.Value.Pack(request.RequestID);

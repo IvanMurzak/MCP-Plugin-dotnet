@@ -139,10 +139,7 @@ namespace com.IvanMurzak.ReflectorNet
             {
                 PrintParameters(parameters);
 
-                // Invoke the method (static or instance)
                 var result = _methodInfo.Invoke(instance, parameters);
-
-                // For synchronous methods, return the result directly
                 task = AsTask(result);
                 if (task == null)
                     return result;
@@ -151,7 +148,7 @@ namespace com.IvanMurzak.ReflectorNet
                     .WithCancellation(cancellationToken)
                     .ConfigureAwait(continueOnCapturedContext: false);
 
-                // If it's a Task<T> or ValueTask<T>, extract the result
+                // A ValueTask has no result, though its task may be a Task<VoidTaskResult>
                 return result is ValueTask
                     ? null
                     : task.GetType().GetProperty(nameof(Task<int>.Result))?.GetValue(task);
@@ -159,10 +156,8 @@ namespace com.IvanMurzak.ReflectorNet
             finally
             {
                 // A method whose wait was cancelled may still be running with its token.
-                if (linked != null && (task == null || task.IsCompleted))
-                    linked.Dispose();
-                else if (linked != null)
-                    _ = task!.ContinueWith(static (_, source) => ((CancellationTokenSource)source!).Dispose(), linked,
+                if (linked != null)
+                    _ = (task ?? Task.CompletedTask).ContinueWith(static (_, source) => ((CancellationTokenSource)source!).Dispose(), linked,
                         CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
             }
         }
@@ -307,8 +302,8 @@ namespace com.IvanMurzak.ReflectorNet
                 : ConvertParameterValue(methodParameter, value);
 
         /// <summary>
-        /// Whether an argument counts as left out: JSON null for an optional parameter (except a <see cref="JsonElement"/>,
-        /// null is a value of it), no JSON value at all, and any JSON for a parameter the agent does not fill (a <see cref="CancellationToken"/>).
+        /// Whether an argument counts as left out: an undefined JSON value; JSON null for an optional parameter, unless it is a
+        /// <see cref="JsonElement"/> (null is a value of it); for a <see cref="CancellationToken"/>, null and any JSON.
         /// </summary>
         private protected static bool IsNotGiven(ParameterInfo parameter, object? value)
         {

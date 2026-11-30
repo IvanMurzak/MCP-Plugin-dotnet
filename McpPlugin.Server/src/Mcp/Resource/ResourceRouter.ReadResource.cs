@@ -56,9 +56,8 @@ namespace com.IvanMurzak.McpPlugin.Server
                 return new ReadResourceResult()
                 {
                     Contents = response.Value
-                        .Where(x => x != null)
-                        .Where(x => x!.Text != null || x!.Blob != null)
-                        .Select(x => x!.ToResourceContents())
+                        .Where(x => x?.Text != null || x?.Blob != null)
+                        .Select(x => x.ToResourceContents())
                         .ToList()
                 };
             }

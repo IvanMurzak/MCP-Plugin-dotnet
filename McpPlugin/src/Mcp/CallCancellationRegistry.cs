@@ -21,8 +21,8 @@ using Microsoft.Extensions.Logging;
 namespace com.IvanMurzak.McpPlugin
 {
     /// <summary>
-    /// One cancellation token per running request (tool or system tool call, prompt get, resource read), by request id, so the server's
-    /// <c>CancelCall</c> can stop it. The call sees it as <see cref="ToolCallCancellation.Token"/> and decides itself
+    /// One cancellation token per running request (tool or system tool call, prompt get, resource read), by request id,
+    /// so the server's <c>CancelCall</c> can stop it. The call sees it as <see cref="ToolCallCancellation.Token"/> and decides itself
     /// where it is safe to stop: nothing here abandons or aborts a running tool.
     /// A call that answered <see cref="ResponseStatus.Processing"/> keeps running after its answer, so its token stays
     /// cancellable until <see cref="Complete"/> (the plugin reported the result) or <see cref="ProcessingRetention"/>.

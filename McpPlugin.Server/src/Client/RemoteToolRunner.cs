@@ -73,16 +73,8 @@ namespace com.IvanMurzak.McpPlugin.Server
         public async Task<ResponseData<ResponseCallTool>> RunCallTool(RequestCallTool request, CancellationToken cancellationToken = default)
         {
             using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(_cancellationTokenSource.Token, cancellationToken);
-            string? sentTo = null;
-            try
-            {
-                return await _guard.CallAsync(request, ct => SendCallAsync(request, connectionId => sentTo = connectionId, ct), linkedCts.Token);
-            }
-            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-            {
-                PluginCallCancellation.Send(_logger, _remoteAppContext, sentTo, request.RequestID);
-                throw;
-            }
+            return await PluginCallCancellation.RunAsync(_logger, _remoteAppContext, request.RequestID, cancellationToken,
+                onSent => _guard.CallAsync(request, ct => SendCallAsync(request, onSent, ct), linkedCts.Token));
         }
 
         async Task<ResponseData<ResponseCallTool>> SendCallAsync(RequestCallTool request, Action<string> onSent, CancellationToken cancellationToken)

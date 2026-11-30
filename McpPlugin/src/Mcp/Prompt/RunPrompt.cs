@@ -186,8 +186,7 @@ namespace com.IvanMurzak.McpPlugin
             }
             catch (Exception ex) when (ToolCallCancellation.IsCallCancelled(ex))
             {
-                _logger?.LogInformation("Prompt '{prompt}' stopped: its caller cancelled the request.", Name);
-                return ResponseGetPrompt.Error($"Prompt '{Name}' was cancelled: the caller went away.").SetRequestID(requestId);
+                return Cancelled(requestId);
             }
             catch (Exception ex)
             {
@@ -247,8 +246,7 @@ namespace com.IvanMurzak.McpPlugin
             }
             catch (Exception ex) when (ToolCallCancellation.IsCallCancelled(ex))
             {
-                _logger?.LogInformation("Prompt '{prompt}' stopped: its caller cancelled the request.", Name);
-                return ResponseGetPrompt.Error($"Prompt '{Name}' was cancelled: the caller went away.").SetRequestID(requestId);
+                return Cancelled(requestId);
             }
             catch (Exception ex)
             {
@@ -256,6 +254,12 @@ namespace com.IvanMurzak.McpPlugin
                 _logger?.LogError(ex, $"{errorMessage}\n{ex.StackTrace}");
                 return ResponseGetPrompt.Error(errorMessage).SetRequestID(requestId);
             }
+        }
+
+        private ResponseGetPrompt Cancelled(string requestId)
+        {
+            _logger?.LogInformation("Prompt '{prompt}' stopped: its caller cancelled the request.", Name);
+            return ResponseGetPrompt.Error($"Prompt '{Name}' was cancelled: the caller went away.").SetRequestID(requestId);
         }
 
         /// <summary>

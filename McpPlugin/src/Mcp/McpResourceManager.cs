@@ -130,7 +130,7 @@ namespace com.IvanMurzak.McpPlugin
             // Execute the resource with the parameters from Uri
             // ConfigureAwait(true): keeps the previous behaviour for a host that calls this directly from its (engine) main thread,
             // where the result processing after host code may need that thread. Hub calls arrive without a context.
-            var result = await (runner is RunResourceContent reflected ? reflected.RunWith(cancellationToken, parameters) : runner.Run(parameters)).ConfigureAwait(true);
+            var result = await WithToken(cancellationToken, () => runner.Run(parameters)).ConfigureAwait(true);
             return result.Pack(data.RequestID);
         }
         public Task<ResponseData<ResponseListResource[]>> RunListResources(RequestListResources data) => RunListResources(data, default);
@@ -139,7 +139,7 @@ namespace com.IvanMurzak.McpPlugin
             _logger.LogDebug("Listing resources. [{Count}]", _resources.Count);
             var tasks = _resources.Values
                 .Where(resource => resource.Enabled)
-                .Select(resource => resource.RunListContext is RunResourceList reflected ? reflected.RunWith(cancellationToken) : resource.RunListContext.Run());
+                .Select(resource => WithToken(cancellationToken, () => resource.RunListContext.Run()));
 
             // ConfigureAwait(true): keeps the previous behaviour for a host that calls this directly from its (engine) main thread,
             // where the result processing after host code may need that thread. Hub calls arrive without a context.
@@ -168,6 +168,10 @@ namespace com.IvanMurzak.McpPlugin
         #endregion
 
         #region Utils
+        // The token of a host that calls this directly; a request of the server already runs with its own.
+        static T WithToken<T>(CancellationToken cancellationToken, Func<T> run)
+            => cancellationToken.CanBeCanceled ? ToolCallCancellation.RunWith(cancellationToken, run) : run();
+
         internal IRunResource? FindResourceContentRunner(string uri, IDictionary<string, IRunResource> resources, out string? uriTemplate)
         {
             foreach (var route in resources)

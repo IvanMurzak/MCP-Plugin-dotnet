@@ -122,7 +122,7 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
                 var until = DateTime.UtcNow + Wait;
                 while (plugin.VersionHandshakeStatus?.Compatible != true && DateTime.UtcNow < until)
                     await Task.Delay(50);
-                plugin.VersionHandshakeStatus?.Compatible.ShouldBe(true);
+                (plugin.VersionHandshakeStatus?.Compatible).ShouldBe(true);
 
                 var id = 100;
                 await test(host, (method, @params) => client.RawAsync(JsonSerializer.Serialize(new { jsonrpc = "2.0", id = id++, method, @params })).WaitAsync(TimeSpan.FromSeconds(60)));
