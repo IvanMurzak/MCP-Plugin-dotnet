@@ -25,12 +25,12 @@ namespace com.IvanMurzak.McpPlugin.Server.Tools
     /// inside an argument's value: only the top-level arguments are checked.
     /// <para>
     /// An explicit JSON <c>null</c> for an argument that is not <c>required</c> counts as left out, whatever its
-    /// schema's <c>type</c>. ReflectorNet input schemas do not list <c>"null"</c> in a <c>type</c> (a type array breaks some
+    /// schema's <c>type</c>. The plugin's input schemas do not list <c>"null"</c> in a <c>type</c> (a type array breaks some
     /// clients), so a nullable parameter (<c>string?</c>, <c>int?</c>) without a default is simply not required,
     /// and an agent may either leave it out or send <c>null</c>; the plugin binds both to null.
     /// </para>
     /// <para>
-    /// Lenient where the plugin's deserializer (ReflectorNet) is: a numeric string passes for
+    /// Lenient where the plugin's deserializer is: a numeric string passes for
     /// <c>integer</c>/<c>number</c>, a number or <c>"true"</c>/<c>"false"</c> for <c>boolean</c>, an object or
     /// array for <c>string</c> (passed as its JSON text) and an integer for a string <c>enum</c>. A plain number
     /// or boolean never passes for <c>string</c>.

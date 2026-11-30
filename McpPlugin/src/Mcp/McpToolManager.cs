@@ -89,7 +89,7 @@ namespace com.IvanMurzak.McpPlugin
         private IToolBinding? _toolBinding;
 
         /// <summary>
-        /// EXPERIMENTAL. The data layer of this manager's reflected tools (<see cref="RunTool.Binding"/>); null = ReflectorNet.
+        /// EXPERIMENTAL. The data layer of this manager's reflected tools (<see cref="RunTool.Binding"/>); null = the Reflector.
         /// Applied to every <see cref="RunTool"/> held now and added later; a change re-announces the tool list.
         /// </summary>
         public IToolBinding? ToolBinding

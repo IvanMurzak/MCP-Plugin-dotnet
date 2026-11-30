@@ -76,12 +76,12 @@ registration calls.
 - Prompts: `[AiPrompt]` on methods inside `[AiPromptType]`-annotated classes.
 - Resources: `[AiResource]` on methods inside `[AiResourceType]`-annotated classes.
 - The legacy `[McpPlugin*]` attribute names remain available as `[Obsolete]` subclass aliases of the new `[Ai*]` types so existing consumer code keeps compiling (with a deprecation warning) — new code MUST use the `[Ai*]` names.
-- Reflection MUST use `com.IvanMurzak.ReflectorNet`, not raw `System.Reflection`.
+- JSON Schema and JSON of .NET types MUST go through `Reflector` (`com.IvanMurzak.ReflectorNet`, in McpPlugin.Common).
 - Assembly scanning MUST be available via `WithToolsFromAssembly()`, `WithPromptsFromAssembly()`,
   and `WithResourcesFromAssembly()` builder methods.
 
-**Rationale**: Attribute-based registration enables zero-boilerplate integration for consumers,
-supports fuzzy name matching via ReflectorNet, and enables automatic JSON schema generation so
+**Rationale**: Attribute-based registration enables zero-boilerplate integration for consumers
+and enables automatic JSON schema generation so
 LLMs understand parameter types precisely.
 
 ### IV. Test-First Discipline (NON-NEGOTIABLE)
@@ -144,7 +144,6 @@ SynchronizationContext by default, unlike `System.Reactive`.
 | --- | --- | --- |
 | `Microsoft.AspNetCore.SignalR.Client` | Client-bridge transport | McpPlugin |
 | `Microsoft.AspNetCore.SignalR` | Hub hosting | McpPlugin.Server |
-| `com.IvanMurzak.ReflectorNet` | Reflection, fuzzy matching, schema gen | McpPlugin, McpPlugin.Server |
 | `com.IvanMurzak.Rql` | Value layer of engine plugins (PolyForm Shield 1.0.0) | McpPlugin.Rql |
 | `R3` | Reactive observables and properties | All packages |
 | `Microsoft.Extensions.Logging` | Logging abstractions | All packages |

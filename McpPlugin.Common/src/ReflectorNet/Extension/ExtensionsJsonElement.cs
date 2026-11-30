@@ -8,17 +8,27 @@
 └────────────────────────────────────────────────────────────────────────┘
 */
 
-using System.Collections.Generic;
+using System;
+using System.Text.Json;
 using com.IvanMurzak.ReflectorNet.Model;
+using Microsoft.Extensions.Logging;
 
-namespace com.IvanMurzak.McpPlugin.Tests.Data.Unity
+namespace com.IvanMurzak.ReflectorNet
 {
-    [System.Serializable]
-    public class ComponentData : ComponentDataLight
+    public static class ExtensionsJsonElement
     {
-        public List<SerializedMember?>? fields { get; set; }
-        public List<SerializedMember?>? properties { get; set; }
-
-        public ComponentData() { }
+        public static T? Deserialize<T>(this JsonElement? jsonElement, Reflector reflector)
+        {
+            return reflector.JsonSerializer.Deserialize<T>(
+                reflector: reflector,
+                jsonElement: jsonElement);
+        }
+        public static object? Deserialize(this JsonElement? jsonElement, Type type, Reflector reflector)
+        {
+            return reflector.JsonSerializer.Deserialize(
+                reflector: reflector,
+                jsonElement: jsonElement,
+                type: type);
+        }
     }
 }

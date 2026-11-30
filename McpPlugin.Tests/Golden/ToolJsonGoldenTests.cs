@@ -32,8 +32,8 @@ namespace com.IvanMurzak.McpPlugin.Tests.Golden
 {
     /// <summary>
     /// What an agent sees of a reflected tool, prompt or resource, for a wide set of types: schemas, how every form of an argument
-    /// is read, errors, results and the SignalR JSON. The goldens are the behaviour of ReflectorNet as a package (recorded before
-    /// its code moved into McpPlugin / McpPlugin.Common).
+    /// is read, errors, results and the SignalR JSON. Recorded with ReflectorNet
+    /// as a package, before its code moved into McpPlugin.Common and McpPlugin.
     /// </summary>
     [Collection("McpPlugin")]
     public class ToolJsonGoldenTests
@@ -234,7 +234,7 @@ namespace com.IvanMurzak.McpPlugin.Tests.Golden
         [Fact]
         public void SerializedMemberShapedArguments()
         {
-            // The shapes ReflectorNet's object layer read as a SerializedMember when they did not parse as the type itself.
+            // The shapes ReflectorNet's object layer read as a SerializedMember: now they are refused or read as the type itself.
             var golden = new GoldenFile();
             foreach (var type in new[] { typeof(Person), typeof(Vec3), typeof(int), typeof(string), typeof(List<int>), typeof(int[]), typeof(Color), typeof(DateTime), typeof(IShape), typeof(object), typeof(Dictionary<string, int>), typeof(Address) })
             {

@@ -2,8 +2,8 @@
 """
 Release dependency guard: refuse a release that would ship a dependency users cannot restore.
 
-Between test waves MCP-Plugin-dotnet's `main` may build against an UNRELEASED ReflectorNet
-(e.g. `com.IvanMurzak.ReflectorNet 5.5.1-dev.ec3702e`) restored from the committed
+Between test waves MCP-Plugin-dotnet's `main` may build against an UNRELEASED library
+(e.g. `com.IvanMurzak.Rql 0.5.1-dev.17f1fcd`) restored from the committed
 `prerelease-packages/` feed that `Directory.Build.props` adds to every restore. That is fine for CI,
 but a release cut in that state publishes NuGet packages whose dependencies nuget.org cannot
 satisfy. This guard runs as the FIRST step of `release.yml` and fails the run (dry runs included)
@@ -457,7 +457,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         print(f"  {location}:{line}: {problem.message}")
         if annotate:
             print(f"::error file={location},line={line}::{problem.message}")
-    print("\nPin a published ReflectorNet and RQL (and every other dependency), delete prerelease-packages/ and the "
+    print("\nPin a published RQL (and every other dependency), delete prerelease-packages/ and the "
           "Directory.Build.props feed (plus its .gitignore exception and Dockerfile.local COPY lines) before releasing.")
     return 1
 

@@ -20,7 +20,6 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import bump_version  # noqa: E402
 import generate_release  # noqa: E402
 import phase2_gate_matrix  # noqa: E402
-import update_reflectornet  # noqa: E402
 
 CSPROJ = """<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
@@ -28,7 +27,7 @@ CSPROJ = """<Project Sdk="Microsoft.NET.Sdk">
     <Copyright>Copyright © 2026 Ivan Murzak</Copyright>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="com.IvanMurzak.ReflectorNet" Version="5.5.0" />
+    <PackageReference Include="R3" Version="1.3.1" />
     <PackageReference Include="Some.Package" Version="8.13.1" />
   </ItemGroup>
 </Project>
@@ -153,36 +152,6 @@ class BumpVersionTests(TempTree):
         (self.root / "McpPlugin/McpPlugin.csproj").write_text("<Version>8.13.1</Version >", encoding="utf-8")
         code, out = self.bump("--new-version", "8.14.0")
         self.assertEqual(code, 1, out)
-
-
-class UpdateReflectorNetTests(TempTree):
-    def test_what_if_runs_no_dotnet(self):
-        with mock.patch.object(update_reflectornet.subprocess, "run") as run:
-            code, out = run_quiet(update_reflectornet.main, ["--root", str(self.root), "--what-if"])
-        self.assertEqual(code, 0, out)
-        run.assert_not_called()
-        self.assertIn("McpPlugin.csproj : 5.5.0", out)
-
-    def test_updates_every_project(self):
-        calls = []
-
-        def fake_run(args, **_kwargs):
-            calls.append(args[1:])
-            if args[1] == "add":
-                path = Path(args[2])
-                path.write_text(path.read_text(encoding="utf-8").replace('Version="5.5.0"', 'Version="5.6.0"'),
-                                encoding="utf-8")
-                return completed(1 if path.name == "McpPlugin.Server.csproj" else 0, "boom")
-            return completed()
-
-        with mock.patch.object(update_reflectornet.subprocess, "run", side_effect=fake_run):
-            code, out = run_quiet(update_reflectornet.main, ["--root", str(self.root)])
-        self.assertEqual(code, 0, out)
-        self.assertEqual(calls[0], ["nuget", "locals", "all", "--clear"])
-        self.assertEqual([c[1] for c in calls[1:]], [str(self.root / p) for p in update_reflectornet.PROJECT_FILES])
-        self.assertTrue(all(c[2:] == ["package", "com.IvanMurzak.ReflectorNet"] for c in calls[1:]))
-        self.assertIn("Updated to 5.6.0", out)
-        self.assertIn("Failed to update: boom", out)
 
 
 class GenerateReleaseTests(unittest.TestCase):

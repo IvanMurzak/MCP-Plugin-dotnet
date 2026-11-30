@@ -34,6 +34,7 @@ namespace com.IvanMurzak.McpPlugin.Tests.Golden
                 case DateTimeOffset o: return $"DateTimeOffset {o:O}";
                 case Type t: return "type " + t.FullName;
                 case MemberInfo m: return $"{m.MemberType} {m.DeclaringType?.FullName}.{m.Name}";
+                case ParameterInfo parameter: return $"parameter {parameter.Member.Name}.{parameter.Name}";
                 case Assembly a: return "assembly " + a.GetName().Name;
                 case Delegate _: return "delegate";
                 case JsonElement e: return $"json({e.ValueKind}) " + (e.ValueKind == JsonValueKind.Undefined ? "" : Compact(e));

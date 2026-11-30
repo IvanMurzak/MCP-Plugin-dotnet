@@ -26,7 +26,7 @@ All four share one version and are released together.
 ## Features
 
 ✅ **Attributes** — `[AiTool]`, `[AiPrompt]`, `[AiResource]` on plain C# methods\
-✅ **Any .NET type** — ReflectorNet builds schemas and binds nested objects, lists, enums\
+✅ **Any .NET type** — schemas are built and arguments bound for nested objects, lists, enums\
 ✅ **Lives with your app** — SignalR link with auto-reconnect; catalog kept during reloads\
 ✅ **Two MCP transports** — `stdio` or streamable HTTP on `/mcp`\
 ✅ **REST** — `GET /api/tools` and `POST /api/tools/{name}` for scripts and tests\
