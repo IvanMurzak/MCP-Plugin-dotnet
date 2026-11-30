@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using com.IvanMurzak.McpPlugin.Common.Model;
+using Microsoft.Extensions.Logging;
 using global::Rql.Execution;
 using TypeInfo = global::Rql.Execution.TypeInfo;
 
@@ -49,6 +50,20 @@ namespace com.IvanMurzak.McpPlugin.Rql
         /// describing tools: a failed description is kept for good.
         /// </summary>
         protected internal virtual void RunThroughModalWindows(Action action) => RunOnMainThread(action);
+
+        // ------------------------------------------------------------ types written for a serializer
+
+        /// <summary>
+        /// The serializer options that the <c>[JsonConverter]</c>s of types and members get, where <see cref="Engine"/> has none
+        /// (<see cref="RqlEngine.JsonOptions"/>): override with the Reflector's, <c>reflector.JsonSerializerOptions</c>. Null: the serializer's defaults.
+        /// </summary>
+        protected internal virtual JsonSerializerOptions? JsonOptions => null;
+
+        /// <summary>
+        /// Told once per type what RQL does not do with it (a Newtonsoft.Json converter is not run), where <see cref="Engine"/> has
+        /// no <see cref="RqlEngine.TypeWarning"/>; null: nobody is.
+        /// </summary>
+        protected internal virtual ILogger? Logger => null;
 
         // ------------------------------------------------------------ types
 

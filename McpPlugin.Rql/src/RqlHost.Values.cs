@@ -16,6 +16,7 @@ using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using Microsoft.Extensions.Logging;
 using global::Rql;
 using global::Rql.Execution;
 using TypeInfo = global::Rql.Execution.TypeInfo;
@@ -35,14 +36,39 @@ namespace com.IvanMurzak.McpPlugin.Rql
         private Regex ReferenceCall => _referenceCall ??= new Regex(
             @"^\s*(ref" + (FindFunction == null ? "" : "|" + Regex.Escape(FindFunction)) + @")\s*\(\s*[""']", RegexOptions.CultureInvariant);
 
+        private Func<JsonSerializerOptions?>? _jsonOptions;
+        private Action<Type, string>? _typeWarning;
+
+        /// <summary><see cref="Engine"/> with this host's <see cref="JsonOptions"/> and <see cref="Logger"/>, where it has none of its own.</summary>
+        internal RqlEngine EngineNow => Set(Engine);
+
+        internal RqlEngine EngineForPlainValuesNow => Set(EngineForPlainValues);
+
+        private RqlEngine Set(RqlEngine engine)
+        {
+            // The engine's own answers stay; those of another host (an engine outlives a rebuilt plugin) do not.
+            if (engine.JsonOptions?.Target is var options && options != this && (options is RqlHost || engine.JsonOptions == null)) engine.JsonOptions = _jsonOptions ??= GiveJsonOptions;
+            if (Logger != null && engine.TypeWarning?.Target is var warning && warning != this && (warning is RqlHost || engine.TypeWarning == null)) engine.TypeWarning = _typeWarning ??= Warn;
+            return engine;
+        }
+
+        private JsonSerializerOptions? GiveJsonOptions() => JsonOptions;
+
+        private void Warn(Type type, string text) => Logger?.LogWarning("{text}", text);
+
         /// <summary>The value of <paramref name="type"/> that the agent's JSON stands for, or the reason it is none.</summary>
         internal bool TryEvaluate(RqlEngine engine, JsonElement value, Type type, out object? result, out string? error)
         {
             // A JSON string carries RQL text ("3", "Front", "{a: 1}", "ref(\"Node3D#12\")"); other JSON is RQL already.
             if (value.ValueKind == JsonValueKind.String) return TryEvaluateText(engine, value.GetString()!, type, out result, out error);
             var text = value.GetRawText();
+            var target = Nullable.GetUnderlyingType(type) ?? type;
+            // Digits no double holds keep their value as text.
+            if (value.ValueKind == JsonValueKind.Number && Scalars.IsWide(target) && engine.TryConvertValue(text, type, out result, out error)) return true;
             // An object as a result shows it ({"$ref": "Node3D#12", "name": …}) is that object.
             if (IsRefObject(value, type, out var reference)) text = "ref(" + reference.GetRawText() + ")";
+            // A converter gets the JSON as it is, with every digit.
+            else if (ReadsJson(engine, target)) return engine.TryConvertValue(value, type, out result, out error);
             return engine.TryEvaluateValue(text, type, out result, out error);
         }
 
@@ -55,6 +81,15 @@ namespace com.IvanMurzak.McpPlugin.Rql
 
         private bool TryEvaluateText(RqlEngine engine, string text, Type type, out object? result, out string? error)
         {
+            if (TakesText(engine, type, text))
+            {
+                // "2020-01-02" would be a subtraction: the text itself first, then what it says as an expression ("36.6" for a number).
+                if (engine.TryConvertValue(Scalars.IsWide(Nullable.GetUnderlyingType(type) ?? type) ? text.Trim() : text, type, out result, out error)) return true;
+                if (engine.TryEvaluateValue(text, type, out result, out var why)) return true;
+                // A call that failed says more than that its text is none.
+                if (text.IndexOf('(') >= 0 && IsExpression(text) && why?.StartsWith(engine.Types.Info(Nullable.GetUnderlyingType(type) ?? type).JsonConverterName + " (", StringComparison.Ordinal) == false) error = why;
+                return false;
+            }
             if (engine.TryEvaluateValue(text, type, out result, out error)) return true; // the declared type: "null" is a value of a Vector3?
             // A reference that did not resolve is an error, never a name or a path.
             if (ReferenceCall.IsMatch(text)) return false;
@@ -63,6 +98,18 @@ namespace com.IvanMurzak.McpPlugin.Rql
             if (ExplainsPlainText && !IsLiteral(text) && (error == MissingValue || !IsExpression(text))) error = textError;
             return false;
         }
+
+        // Types whose text means what their own code (a JSON converter) or their digits say; a literal or a reference in the text is still one.
+        private bool TakesText(RqlEngine engine, Type type, string text)
+        {
+            var target = Nullable.GetUnderlyingType(type) ?? type;
+            if (!Scalars.IsWide(target) && !ReadsJson(engine, target)) return false;
+            var start = text.TrimStart();
+            return start.Length > 0 && start[0] != '{' && start[0] != '[' && start[0] != '"' && start[0] != '\'' && start.TrimEnd() != "null" && !ReferenceCall.IsMatch(text);
+        }
+
+        // An enum's names are RQL's too, and an adapter takes RQL values.
+        private static bool ReadsJson(RqlEngine engine, Type target) => !target.IsEnum && engine.Types.Info(target) is var info && info.JsonConverterName != null && info.Adapters.Count == 0;
 
         private static bool IsLiteral(string text)
         {
@@ -98,7 +145,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
             if (IsPlainValue(target) && IsPlainJson(json) && !IsRefObject(json, target, out _))
             {
                 // What may only be read on the main thread the first time (the names of an enum in an editor): again there.
-                try { return TryFromJson(EngineForPlainValues, json, type, target, out var result, out var refusal) ? result : throw new JsonException(refusal); }
+                try { return TryFromJson(EngineForPlainValuesNow, json, type, target, out var result, out var refusal) ? result : throw new JsonException(refusal); }
                 catch (Exception e) when (!(e is OutOfMemoryException || e is JsonException)) { }
             }
             return FromJsonOnMainThread(json.Clone(), type, target); // its own copy: the caller may dispose the document
@@ -111,7 +158,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
             string? refusal = null;
             RunOnMainThread(() =>
             {
-                var engine = Engine;
+                var engine = EngineNow;
                 try { TryFromJson(engine, json, type, target, out result, out refusal); }
                 catch (Exception e) when (!(e is OutOfMemoryException)) { refusal = RefusalOf(engine, e.GetBaseException().Message, target); }
             });

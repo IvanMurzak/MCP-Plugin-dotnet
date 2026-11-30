@@ -48,14 +48,17 @@ namespace com.IvanMurzak.McpPlugin.Rql
             {
                 case Scalar.Text: return "string";
                 case Scalar.Bool: return "bool";
-                case Scalar.Enum: return string.Join("|", Enum.GetNames(t));
+                case Scalar.Enum: return string.Join("|", Scalars.Names(t, _engine));
                 case Scalar.Int: return "int";
                 case Scalar.Float: return "float";
             }
-            if (t == typeof(object) || t == typeof(JsonElement) || t == typeof(JsonNode)) return "any";
+            if (t == typeof(object)) return "any";
+            if (Scalars.IsWide(t)) return Scalars.IsWideInteger(t) ? "int" : "float";
             var info = _engine.Types.Info(t);
-            if (info.Description == null)
+            if (info.Description == null && info.JsonConverterName == null)
             {
+                if (info.MemoryElementType is Type item) return "[" + Ref(item, depth + 1) + "]";
+                if (info.IsJsonValue && info.Kind != TypeKind.List && info.Kind != TypeKind.Map) return "any";
                 if (info.Kind == TypeKind.List && info.ElementType != null) return "[" + Ref(info.ElementType, depth + 1) + "]";
                 if (info.Kind == TypeKind.Map && info.ElementType != null) return "{" + Ref(info.KeyType ?? typeof(string), depth + 1) + ": " + Ref(info.ElementType, depth + 1) + "}";
             }
@@ -66,9 +69,9 @@ namespace com.IvanMurzak.McpPlugin.Rql
                 _named.Add(t);
             }
             // Name the key types too; not again what a visit at most this deep has named.
-            if (info.Description == null && !_host.IsEngineObject(t) && !(_visited.TryGetValue(t, out var visited) && visited <= depth))
+            if (info.Description == null && info.JsonConverterName == null && !_host.IsEngineObject(t) && !(_visited.TryGetValue(t, out var visited) && visited <= depth))
             {
-                foreach (var type in Shapes(t, info).SelectMany(keys => keys).Select(k => k.type).Distinct()) Ref(type, depth + 1);
+                foreach (var type in Shapes(t, info).SelectMany(keys => keys).Where(k => !k.any).Select(k => k.type).Distinct()) Ref(type, depth + 1);
                 _visited[t] = depth;
             }
             // Names are final only when every type is known (clashes rename all types involved): a placeholder.
@@ -79,11 +82,20 @@ namespace com.IvanMurzak.McpPlugin.Rql
         /// The sets of keys an object literal of the type may name together: the writable members, or one per constructor RQL
         /// binds (<see cref="RqlEngine.LiteralShapes"/>). A type RQL builds no literal of has its writable members.
         /// </summary>
-        private IEnumerable<IEnumerable<(string name, Type type, string? description)>> Shapes(Type t, TypeInfo info)
+        private IEnumerable<IEnumerable<(string name, Type type, bool any, string? description)>> Shapes(Type t, TypeInfo info)
         {
             var shapes = _engine.LiteralShapes(t);
-            if (shapes.Count == 0) return new[] { info.Members.Where(m => m.CanWrite && !m.ExplicitOnly).Select(m => (m.Name, m.Type, Description(m, null))) };
-            return shapes.Select(keys => keys.Where(k => k.Parameter != null || k.Member?.ExplicitOnly != true).Select(k => (k.Name, k.Type, Description(k.Member, k.Parameter))));
+            if (shapes.Count == 0) return new[] { info.Members.Where(m => m.CanWrite && !m.ExplicitOnly).Select(m => Key(m.Name, m.Type, m, null, null)) };
+            return shapes.Select(keys => keys.Where(k => k.Parameter != null || k.Member?.ExplicitOnly != true).Select(k => Key(k.Name, k.Type, k.Member, k.Parameter, k.JsonConverterName)));
+        }
+
+        // What an agent cannot know from the type: that the member is never shown, that a converter of its own reads it (an enum's
+        // takes its names anyway).
+        private static (string name, Type type, bool any, string? description) Key(string name, Type type, MemberAccessor? member, ParameterInfo? parameter, string? converter)
+        {
+            var any = converter != null && !(Nullable.GetUnderlyingType(type) ?? type).IsEnum;
+            var notes = new[] { any ? $"JSON that its converter {converter} reads" : null, member?.CanRead == false ? "write-only" : null, Description(member, parameter)?.Trim() };
+            return (name, type, any, string.Join("; ", notes.Where(n => !string.IsNullOrWhiteSpace(n))));
         }
 
         private static string? Description(MemberAccessor? member, ParameterInfo? parameter) => member?.Description
@@ -103,13 +115,18 @@ namespace com.IvanMurzak.McpPlugin.Rql
                 var info = _engine.Types.Info(t);
                 sb.Append(_names[i]);
                 var text = string.Join("; ", new[] { info.Description, _host.HowToGive(t, info) }.Where(x => !string.IsNullOrEmpty(x)));
+                var own = text.Length > 0 ? null : info.JsonConverterName != null ? $"JSON that its converter {info.JsonConverterName} reads (text, a number, a list or an object: not known here)"
+                    : info.TextExample != null ? $"text, e.g. \"{info.TextExample}\"" : null;
                 if (text.Length > 0) sb.Append(" — ").Append(text);
                 else
                 {
+                    if (own != null) sb.Append(" — ").Append(own);
+                    else // the keys of its literals
+                       
                     sb.Append(' ').Append(string.Join(" or ", Shapes(t, info).Select(keys => "{" + string.Join(", ", keys.Select(k =>
-                        k.name + " " + Ref(k.type, 1) + (string.IsNullOrWhiteSpace(k.description) ? "" : " (" + k.description!.Trim() + ")"))) + "}").Distinct()));
+                        k.name + " " + (k.any ? "any" : Ref(k.type, 1)) + (string.IsNullOrWhiteSpace(k.description) ? "" : " (" + k.description!.Trim() + ")"))) + "}").Distinct()));
                     var typeDescription = t.GetCustomAttribute<DescriptionAttribute>()?.Description;
-                    if (!string.IsNullOrWhiteSpace(typeDescription)) sb.Append(" — ").Append(typeDescription!.Trim());
+                    if (!string.IsNullOrWhiteSpace(typeDescription)) sb.Append(own != null ? "; " : " — ").Append(typeDescription!.Trim());
                 }
                 sb.Append('\n');
             }
@@ -132,7 +149,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
         /// <summary>The scalar kind of <paramref name="t"/> (already unwrapped from Nullable), shared by the schema and the type text.</summary>
         public static Scalar Of(Type t)
         {
-            if (t == typeof(string) || t == typeof(char)) return Scalar.Text;
+            if (t == typeof(string) || t == typeof(char) || IsText(t)) return Scalar.Text;
             if (t == typeof(bool)) return Scalar.Bool;
             if (t.IsEnum) return Scalar.Enum;
             switch (Type.GetTypeCode(t))
@@ -147,20 +164,32 @@ namespace com.IvanMurzak.McpPlugin.Rql
             }
         }
 
+        /// <summary>A buffer of characters, given and shown as its text.</summary>
+        public static bool IsText(Type t) => t == typeof(StringBuilder) || t == typeof(Memory<char>) || t == typeof(ReadOnlyMemory<char>);
+
+        /// <summary>Numbers without a type code of their own.</summary>
+        public static bool IsWide(Type t) => IsWideInteger(t) || t.FullName == "System.Half";
+
+        // Int128 and UInt128 by name: netstandard2.1 has neither.
+        public static bool IsWideInteger(Type t) => t == typeof(System.Numerics.BigInteger) || t.FullName == "System.Int128" || t.FullName == "System.UInt128";
+
+        /// <summary>What an enum is given as: what its converter writes, else the names of its entries.</summary>
+        public static IEnumerable<string> Names(Type t, RqlEngine engine) => engine.Types.Info(t).EnumTexts ?? (IEnumerable<string>)Enum.GetNames(t);
+
         /// <summary>Plain JSON schema for text, numbers, bools, enums and lists of those; null for anything else.</summary>
-        public static JsonObject? Schema(Type t)
+        public static JsonObject? Schema(Type t, RqlEngine engine)
         {
             t = Nullable.GetUnderlyingType(t) ?? t;
             switch (Of(t))
             {
                 case Scalar.Text: return new JsonObject { ["type"] = "string" };
                 case Scalar.Bool: return new JsonObject { ["type"] = "boolean" };
-                case Scalar.Enum: return new JsonObject { ["type"] = "string", ["enum"] = new JsonArray(Enum.GetNames(t).Select(n => (JsonNode)JsonValue.Create(n)!).ToArray()) };
+                case Scalar.Enum: return new JsonObject { ["type"] = "string", ["enum"] = new JsonArray(Names(t, engine).Select(n => (JsonNode)JsonValue.Create(n)!).ToArray()) };
                 case Scalar.Int: return new JsonObject { ["type"] = "integer" };
                 case Scalar.Float: return new JsonObject { ["type"] = "number" };
             }
             var element = t.IsArray ? t.GetElementType() : t.IsGenericType && t.GetGenericTypeDefinition() == typeof(List<>) ? t.GetGenericArguments()[0] : null;
-            return element != null && Schema(element) is JsonObject item ? new JsonObject { ["type"] = "array", ["items"] = item } : null;
+            return element != null && Schema(element, engine) is JsonObject item ? new JsonObject { ["type"] = "array", ["items"] = item } : null;
         }
     }
 }

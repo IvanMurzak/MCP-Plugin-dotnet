@@ -68,8 +68,8 @@ namespace com.IvanMurzak.McpPlugin.Rql
         private string ToKey(object value)
         {
             JsonNode? json = null;
-            if (_host.IsPlainValue(value.GetType())) json = RqlHost.PresentJson(_host.EngineForPlainValues, value);
-            else _host.RunOnMainThread(() => json = RqlHost.PresentJson(_host.Engine, value));
+            if (_host.IsPlainValue(value.GetType())) json = RqlHost.PresentJson(_host.EngineForPlainValuesNow, value);
+            else _host.RunOnMainThread(() => json = RqlHost.PresentJson(_host.EngineNow, value));
             return json?.ToString() ?? "";
         }
 
@@ -79,7 +79,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
             JsonNode? json = null;
             _host.RunOnMainThread(() =>
             {
-                var engine = _host.Engine;
+                var engine = _host.EngineNow;
                 if (!(_host.MembersOf(engine.Types.Info(value.GetType())) is { } members))
                 {
                     json = RqlHost.PresentJson(engine, value);
@@ -101,7 +101,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
 
         private void WritePlain(Utf8JsonWriter writer, object value, JsonSerializerOptions options)
         {
-            var engine = _host.EngineForPlainValues;
+            var engine = _host.EngineForPlainValuesNow;
             if (_host.MembersOf(engine.Types.Info(value.GetType())) is { } members) WriteMembers(writer, members, value, options);
             else WriteNode(writer, RqlHost.PresentJson(engine, value), options);
         }
@@ -116,9 +116,10 @@ namespace com.IvanMurzak.McpPlugin.Rql
                 try { member = kv.Value.Getter(value); }
                 catch (Exception e) when (!(e is OutOfMemoryException)) { continue; }
                 writer.WritePropertyName(kv.Key);
-                // NaN and the infinities as text (ReflectorNet's converters for numbers refuse them).
+                // A member with a converter of its own is read by it, so written by it; NaN and the infinities as text (ReflectorNet's converters for numbers refuse them).
                 if (member is float f && (float.IsNaN(f) || float.IsInfinity(f))) writer.WriteStringValue(f.ToString(CultureInfo.InvariantCulture));
                 else if (member is double d && (double.IsNaN(d) || double.IsInfinity(d))) writer.WriteStringValue(d.ToString(CultureInfo.InvariantCulture));
+                else if (member != null && kv.Value.ToJson(member, options) is JsonElement own) own.WriteTo(writer);
                 else JsonSerializer.Serialize(writer, member, kv.Value.Type, options);
             }
             writer.WriteEndObject();
