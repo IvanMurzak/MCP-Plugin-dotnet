@@ -34,11 +34,13 @@ namespace com.IvanMurzak.McpPlugin.Rql
         protected internal abstract RqlEngine Engine { get; }
 
         /// <summary>
-        /// <see cref="Engine"/> for values that need no main thread: arguments that are numbers, bools, texts, enums, dates, ids (and lists
-        /// of them) or <see cref="IsPlainValue">plain values</see>, and results of plain data. Override when the engine may only be
-        /// read on the main thread, e.g. with the engine last read there (where <see cref="Engine"/> throws, the main thread is used).
+        /// The engine for values that need no main thread: arguments that are numbers, bools, texts, enums, dates, ids (and lists
+        /// of them) or <see cref="IsPlainValue">plain values</see>, and results of plain data. Read on any thread; by default the engine last read on the
+        /// main thread (<see cref="Engine"/> before that). What describes types (<see cref="RqlEngine.TypeDisplayName"/>) is
+        /// asked on that thread then; where converting throws, the main thread is used. A tool must not
+        /// return collections that another thread goes on changing.
         /// </summary>
-        protected internal virtual RqlEngine EngineForPlainValues => Engine;
+        protected internal virtual RqlEngine EngineForPlainValues => _lastEngine ?? Engine;
 
         /// <summary>
         /// Runs <paramref name="action"/> on the main thread and waits for it; inline when called there (a caller waiting for

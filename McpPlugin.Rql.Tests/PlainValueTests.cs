@@ -15,6 +15,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
+using global::Rql.Execution;
 using Shouldly;
 using Xunit;
 using JsonSerializer = System.Text.Json.JsonSerializer;
@@ -27,9 +28,32 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
         public class Data { public int Count { get; set; } public string? Text; public List<Data>? Parts { get; set; } public Mode Mode { get; set; } public Vec3 At { get; set; } }
         public record Rec(int A, DateTime At);
         public class Computed { public int A => DateTime.Now.Year; }
+        public class Contract { public int EqualityContract => DateTime.Now.Year; }
+        [System.Text.Json.Serialization.JsonConverter(typeof(FooConverter))] public interface IFoo { }
+        public class Impl : IFoo { public int A { get; set; } }
+        [System.Text.Json.Serialization.JsonConverter(typeof(BaseConverter))] public class BaseC { public int A { get; set; } }
+        public class DerivedC : BaseC { }
+        public class FooConverter : System.Text.Json.Serialization.JsonConverter<IFoo>
+        {
+            public override IFoo Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options) => new Impl();
+            public override void Write(Utf8JsonWriter writer, IFoo value, JsonSerializerOptions options) => writer.WriteStringValue("foo");
+        }
+        public class BaseConverter : System.Text.Json.Serialization.JsonConverter<BaseC>
+        {
+            public override BaseC Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options) => new BaseC();
+            public override void Write(Utf8JsonWriter writer, BaseC value, JsonSerializerOptions options) => writer.WriteStringValue("base");
+        }
+        public readonly struct Failing { private readonly Func<bool> _can; public Failing(Func<bool> can) { _can = can; } public int A => _can() ? 1 : throw new InvalidOperationException(); }
         public class Identified { public int Id { get; set; } }
 
-        static RqlToolBinding Hanging(Action<Action>? main = null) => new RqlToolBinding(new FakeHost { Main = main ?? (_ => throw new TimeoutException("the main thread hangs")) });
+        // Its engine was read on the main thread before (the tools were described).
+        static RqlToolBinding Hanging(FakeHost? host = null)
+        {
+            host ??= new FakeHost();
+            _ = host.EngineNow;
+            host.Main = _ => throw new TimeoutException("the main thread hangs");
+            return new RqlToolBinding(host);
+        }
 
         [Theory]
         [InlineData(typeof(int), "5", "5"), InlineData(typeof(int), "\"5\"", "5"), InlineData(typeof(int), "\"2 + 3\"", "5"), InlineData(typeof(int?), "null", ""), InlineData(typeof(double), "1.5", "1.5"), InlineData(typeof(decimal), "0.1234567890123456789", "0.1234567890123456789"), InlineData(typeof(bool), "true", "True"), InlineData(typeof(string), "\"fake.find('Lamp')\"", "fake.find('Lamp')")]
@@ -59,8 +83,46 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
             var onMain = false;
             var host = new FakeHost { Main = a => { onMain = true; try { a(); } finally { onMain = false; } } };
             host.Rql!.EnumAliases = _ => onMain ? new Dictionary<string, string> { ["Quick"] = "Fast" } : throw new InvalidOperationException("only on the main thread");
+            _ = host.EngineNow;
             Calls.TryConvert(new RqlToolBinding(host), typeof(Mode), "\"Quick\"", out var value).ShouldBeTrue();
             value.ShouldBe(Mode.Fast);
+            // A value that fails to be shown is shown once more there.
+            new RqlToolBinding(host).TryPresent(new Failing(() => onMain), out var shown).ShouldBeTrue();
+            shown.ShouldBe("{A:1}");
+        }
+
+        sealed class AnyInt : RqlTypeAdapter { public AnyInt() : base(typeof(int)) { } public override AdapterOutcome TryCoerce(object? value, Type target, RqlKernel kernel, out object? result, out string? reason) { result = 1; reason = null; return AdapterOutcome.Ok; } }
+        sealed class AnyInts : RqlTypeAdapter { public AnyInts() : base(typeof(List<int>)) { } public override AdapterOutcome TryCoerce(object? value, Type target, RqlKernel kernel, out object? result, out string? reason) { result = null; reason = null; return AdapterOutcome.NotHandled; } }
+        sealed class Buffers : RqlTypeAdapter { public Buffers() : base(typeof(StringBuilder)) { } public override AdapterOutcome TryCoerce(object? value, Type target, RqlKernel kernel, out object? result, out string? reason) { result = null; reason = "bad text"; return AdapterOutcome.Failed; } }
+        sealed class AcceptsRefs : FakeHost { protected internal override bool AcceptsRefObject(Type type) => true; }
+
+        // Code of the host is run where it always was.
+        [Fact]
+        public void TheHostsCodeRunsOnTheMainThread()
+        {
+            void Needs(Action<FakeHost> with, Type type, string json, FakeHost? host = null)
+            {
+                host ??= new FakeHost();
+                with(host);
+                Should.Throw<TimeoutException>(() => Calls.TryConvert(Hanging(host), type, json, out _));
+            }
+            Needs(h => h.Rql!.AddAdapter(new AnyInt()), typeof(int), "5");
+            Needs(h => h.Rql!.AddAdapter(new AnyInt()), typeof(int[]), "[5]");
+            Needs(h => h.Rql!.AddAdapter(new AnyInts()), typeof(List<int>), "[5]");
+            Needs(h => h.Rql!.AddAdapter(new Buffers()), typeof(StringBuilder), "\"x\"");
+            Needs(h => h.Rql!.Mutations.CoerceText = (_, _) => null, typeof(DateTime), "\"2020-01-02\"");
+            foreach (var type in new[] { typeof(int), typeof(Mode), typeof(Vec3), typeof(List<int>) }) Needs(_ => { }, type, "{\"$ref\": \"FakeNode#1\"}", new AcceptsRefs());
+            var alive = new FakeHost();
+            alive.Rql!.IsAlive = _ => true;
+            Should.Throw<TimeoutException>(() => Hanging(alive).TryPresent(new Data(), out _));
+            // A host whose engine was never read: not off the main thread.
+            var unread = new FakeHost { Main = _ => throw new TimeoutException() };
+            Should.Throw<TimeoutException>(() => Calls.TryConvert(new RqlToolBinding(unread), typeof(int), "5", out _));
+            Should.Throw<TimeoutException>(() => new RqlToolBinding(unread).TryPresent(5, out _));
+            // A refusal of an adapter is one.
+            var buffers = new FakeHost();
+            buffers.Rql!.AddAdapter(new Buffers());
+            Should.Throw<ArgumentException>(() => Calls.TryConvert(new RqlToolBinding(buffers), typeof(StringBuilder), "\"x\"", out _)).Message.ShouldStartWith("'value': bad text");
         }
 
         public static IEnumerable<object?[]> Results() => new (object value, string? text)[]
@@ -68,7 +130,8 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
             (5, "5"), (1.5f, "1.5"), (true, "true"), (Mode.Slow, "Slow"), (new DateTime(2020, 1, 2), "2020-01-02T00:00:00.0000000"), (new[] { 1, 2 }, "2 results\n1\n2"), (new List<string> { "a" }, "1 result\na"), (new Dictionary<string, int> { ["a"] = 1 }, "{a:1}"), (new Vec3(1, 2, 3), "(1, 2, 3)"),
             (new { a = 1, b = new[] { "x" } }, "{a:1,b:[x]}"), (new Rec(1, new DateTime(2020, 1, 2)), "{A:1,At:\"2020-01-02T00:00:00.0000000\"}"), ((1, "x"), "{Item1:1,Item2:x}"), (new KeyValuePair<string, int>("k", 1), "{Key:k,Value:1}"), (new Data { Count = 1, Parts = new() { new Data() } }, "{Text:null,Count:1,Parts:[{Text:null,Count:0,Parts:null,Mode:Fast,At:\"(0, 0, 0)\"}],Mode:Fast,At:\"(0, 0, 0)\"}"),
             // Code that may read the engine, its objects, a lazy sequence, an identity that is looked up.
-            (new Computed(), null), (new Identified(), null), (FakeHost.Lamp, null), (new object[] { 1, FakeHost.Lamp }, null), (Enumerable.Range(0, 2).Where(_ => true), null), (new { node = FakeHost.Lamp }, null), (new Service(), null), (new Options(), null), (Enumerable.Range(0, 3000).ToList(), null),
+            (Enumerable.Range(0, 5000).ToList(), "5000 results\n" + string.Join("\n", Enumerable.Range(0, 5000))), (new int?[] { 1, null }, "2 results\n1\nnull"), (new Memory<char>("ab".ToCharArray()), "ab"),
+            (new Computed(), null), (new Contract(), null), (new Impl(), null), (new DerivedC(), null), (new List<IFoo> { new Impl() }, null), (new List<object> { new Computed() }, null), (new Identified(), null), (FakeHost.Lamp, null), (new object[] { 1, FakeHost.Lamp }, null), (Enumerable.Range(0, 2).Where(_ => true), null), (new { node = FakeHost.Lamp }, null), (new Service(), null), (new Options(), null), (Enumerable.Range(0, 3000).Select(i => new Data()).ToList(), null),
         }.Select(r => new object?[] { r.value, r.text });
 
         [Theory, MemberData(nameof(Results))]

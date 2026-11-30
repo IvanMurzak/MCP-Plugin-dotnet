@@ -54,6 +54,9 @@ namespace com.IvanMurzak.McpPlugin.Rql
             return sb.ToString();
         }
 
+        /// <summary>The text of a JSON string, other JSON as it is written.</summary>
+        public static string TextOrRaw(JsonElement json) => json.ValueKind == JsonValueKind.String ? Text(json) : json.GetRawText();
+
         /// <summary>The text of a JSON string, also of one with half a surrogate pair, which System.Text.Json refuses to read.</summary>
         public static string Text(JsonElement json)
         {

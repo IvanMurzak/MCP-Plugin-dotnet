@@ -11,7 +11,6 @@
 #nullable enable
 using System;
 using System.Collections;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -19,39 +18,52 @@ using System.Runtime.CompilerServices;
 using System.Text.Json;
 using global::Rql;
 using global::Rql.Execution;
+using TypeInfo = global::Rql.Execution.TypeInfo;
 
 namespace com.IvanMurzak.McpPlugin.Rql
 {
     // What needs no main thread: a tool that takes and gives such values works while the main thread hangs, and waits for no frame.
     public abstract partial class RqlHost
     {
+        private volatile RqlEngine? _lastEngine;
+        private bool? _hasPlainEngine;
+
+        // The engine is read off the main thread only when the host says how, or when it was read there before.
+        private bool HasPlainEngine => _lastEngine != null
+            || (_hasPlainEngine ??= GetType().GetProperty(nameof(EngineForPlainValues), BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)?.GetMethod?.DeclaringType != typeof(RqlHost)) == true;
+
         /// <summary>
-        /// Runs <paramref name="action"/> with the engine: on the calling thread when <paramref name="plain"/>, unless it fails there
-        /// (something may only be read on the main thread, such as an enum's names the first time), else on the main thread.
+        /// Runs <paramref name="action"/> with the engine: on the calling thread when <paramref name="plain"/>, unless it fails there (something
+        /// may only be read on the main thread, such as an enum's names the first time), which it says by an exception or by answering false;
+        /// else on the main thread.
         /// </summary>
-        internal void Run(bool plain, Action<RqlEngine> action)
+        internal void Run(bool plain, Func<RqlEngine, bool> action)
         {
             if (plain)
             {
                 try
                 {
-                    action(EngineForPlainValuesNow);
-                    return;
+                    if (action(EngineForPlainValuesNow)) return;
                 }
                 catch (Exception e) when (!(e is OutOfMemoryException)) { }
             }
             RunOnMainThread(() => action(EngineNow));
         }
 
-        /// <summary>Whether null for <paramref name="type"/> is refused on the calling thread.</summary>
-        internal bool IsPlainType(Type type) => ValueType(type) is var value && (IsPlainValue(value) || IsPlainScalar(value));
+        // ------------------------------------------------------------ arguments
 
-        /// <summary>Whether <paramref name="json"/> given for <paramref name="type"/> is converted on the calling thread.</summary>
+        /// <summary>Whether <paramref name="json"/> given for <paramref name="type"/> (default: null) is converted on the calling thread.</summary>
         internal bool IsPlainArgument(Type type, JsonElement json)
         {
-            var value = ValueType(type);
-            if (IsPlainValue(value)) return IsPlainJson(json) || (json.ValueKind == JsonValueKind.String && IsPlainText(RqlText.Text(json)));
-            return IsPlainScalar(value) && (json.ValueKind != JsonValueKind.String || IsPlainText(RqlText.Text(json)));
+            try
+            {
+                if (!HasPlainEngine || IsRefObject(json, type, out _)) return false;
+                var value = ValueType(type);
+                if (!IsPlainValue(value) && !IsPlainScalar(EngineForPlainValuesNow, value)) return false;
+                if (value != (Nullable.GetUnderlyingType(type) ?? type) && HasAdapters(EngineForPlainValuesNow, type)) return false; // the list's
+                return json.ValueKind != JsonValueKind.String || IsPlainText(RqlText.Text(json)) || (IsPlainValue(value) && IsPlainJson(json));
+            }
+            catch (Exception e) when (!(e is OutOfMemoryException)) { return false; }
         }
 
         // The type itself, that of a Nullable's value or of a list's elements.
@@ -63,9 +75,32 @@ namespace com.IvanMurzak.McpPlugin.Rql
             return Nullable.GetUnderlyingType(type) ?? type;
         }
 
-        // Numbers, bools, texts, enums, dates, ids … Not one of the author's own code (a JSON converter), which may read the scene.
-        private static bool IsPlainScalar(Type type) =>
-            (TypeModel.IsScalarType(type) || Scalars.IsText(type)) && !type.IsDefined(typeof(System.Text.Json.Serialization.JsonConverterAttribute), inherit: true);
+        private static bool HasAdapters(RqlEngine engine, Type type) => engine.Types.Info(type).Adapters.Count > 0;
+
+        /// <summary>Numbers, bools, texts, enums, dates, ids …, unless code of the author or the host converts them (it may read the scene).</summary>
+        private static bool IsPlainScalar(RqlEngine engine, Type type)
+        {
+            if (!TypeModel.IsScalarType(type) && !Scalars.IsText(type)) return false;
+            if (HasAdapters(engine, type)) return false;
+            if (type.IsPrimitive || type == typeof(string) || type == typeof(decimal)) return true;
+            // The host's names of entries and its text forms (of dates and ids) are asked on the main thread.
+            return !HasConverter(type) && (type.IsEnum ? engine.EnumAliases == null : engine.Mutations.CoerceText == null);
+        }
+
+        // Of any copy of System.Text.Json or Newtonsoft.Json, on the type or one it is written as.
+        private static bool HasConverter(Type type)
+        {
+            for (var t = type; t != null && t != typeof(object); t = t.BaseType)
+                if (Marked(t)) return true;
+            return type.GetInterfaces().Any(Marked);
+
+            static bool Marked(Type t) => t.GetCustomAttributesData().Any(a => IsConverter(a.AttributeType));
+            static bool IsConverter(Type? a)
+            {
+                for (; a != null; a = a.BaseType) if (a.Name == "JsonConverterAttribute") return true;
+                return false;
+            }
+        }
 
         /// <summary>Whether a text is no expression that reads anything: a literal, a word, or no expression at all.</summary>
         private static bool IsPlainText(string text)
@@ -91,63 +126,83 @@ namespace com.IvanMurzak.McpPlugin.Rql
 
         // ------------------------------------------------------------ results
 
-        private const int MaxPlainValues = 2_000;
-
         /// <summary>
         /// Whether a returned value is plain data, which no code of the engine or the game is run to show: scalars, the base library's
-        /// collections of them, and objects that only hold such values (fields and auto-properties, no identity, no adapter).
+        /// collections of them, and objects that only hold such values (fields and auto-properties, no identity, no adapter, no converter).
         /// </summary>
         internal bool IsPlainResult(object? value)
         {
-            var left = MaxPlainValues;
-            RqlEngine? engine = null; // read only when a type has to be asked about
-            try { return IsPlainResult(ref engine, value, 0, ref left); }
+            try { return HasPlainEngine && new PlainWalk(this, EngineForPlainValuesNow).IsPlain(value, 0); }
             catch (Exception e) when (!(e is OutOfMemoryException)) { return false; }
         }
 
-        private bool IsPlainResult(ref RqlEngine? engine, object? value, int depth, ref int left)
+        private enum Shape { Other, Scalar, List, Map, Data }
+
+        // Per type of an engine's model, so it goes with that.
+        private readonly ConditionalWeakTable<TypeInfo, object> _shapes = new ConditionalWeakTable<TypeInfo, object>();
+
+        private Shape ShapeOf(RqlEngine engine, Type type) => (Shape)_shapes.GetValue(engine.Types.Info(type), info => FindShape(engine, info));
+
+        private Shape FindShape(RqlEngine engine, TypeInfo info)
         {
-            if (value == null) return true;
-            if (--left < 0 || depth > 32) return false;
-            var type = value.GetType();
-            if (IsPlainScalar(type) || IsPlainValue(type) || Scalars.IsText(type)) return true;
-            switch (value)
+            var type = info.Type;
+            if (IsPlainValue(type) || IsPlainScalar(engine, type) || info.IsJsonValue) return Shape.Scalar;
+            if (IsEngineObject(type) || info.Adapters.Count > 0 || HasConverter(type)) return Shape.Other;
+            if (type.IsArray) return type.GetArrayRank() == 1 ? Shape.List : Shape.Other;
+            if (type.IsGenericType && type.GetGenericTypeDefinition() is var g && typeof(IEnumerable).IsAssignableFrom(type))
+                return g == typeof(List<>) || g == typeof(HashSet<>) ? Shape.List : g == typeof(Dictionary<,>) ? Shape.Map : Shape.Other;
+            // The host's liveness hook is asked about objects: on the main thread.
+            return (info.IsObject || info.IsStruct) && info.IdMember == null && (info.IsStruct || engine.IsAlive == null) && HoldsOnlyData(type) ? Shape.Data : Shape.Other;
+        }
+
+        /// <summary>Whether reading any member of a type runs no code of its author: fields, auto-properties, the base library's tuples and pairs.</summary>
+        private static bool HoldsOnlyData(Type type)
+        {
+            if (type.Assembly == typeof(object).Assembly)
+                return type.IsGenericType && (type.FullName!.StartsWith("System.ValueTuple`", StringComparison.Ordinal) || type.FullName.StartsWith("System.Tuple`", StringComparison.Ordinal) || type.GetGenericTypeDefinition() == typeof(KeyValuePair<,>));
+            var anonymous = type.Name.StartsWith("<>f__AnonymousType", StringComparison.Ordinal) || type.Name.StartsWith("VB$AnonymousType", StringComparison.Ordinal);
+            return anonymous || type.GetProperties(BindingFlags.Instance | BindingFlags.Public)
+                .All(p => p.GetMethod == null || p.GetIndexParameters().Length > 0 || p.GetMethod.IsDefined(typeof(CompilerGeneratedAttribute), false));
+        }
+
+        private sealed class PlainWalk
+        {
+            private readonly RqlHost _host;
+            private readonly RqlEngine _engine;
+            private int _left = 2_000;
+
+            public PlainWalk(RqlHost host, RqlEngine engine)
             {
-                case JsonElement _: return true;
-                case Array array when array.Rank == 1: return Elements(ref engine, array, depth, ref left);
-                case IDictionary map when type.IsGenericType && type.GetGenericTypeDefinition() == typeof(Dictionary<,>):
-                    foreach (DictionaryEntry entry in map)
-                        if (!IsPlainScalar(entry.Key.GetType()) || !IsPlainResult(ref engine, entry.Value, depth + 1, ref left)) return false;
-                    return true;
-                case IEnumerable list when type.IsGenericType && type.GetGenericTypeDefinition() is var g && (g == typeof(List<>) || g == typeof(HashSet<>)):
-                    return Elements(ref engine, list, depth, ref left);
-                case IEnumerable _: return false; // may run anything
+                _host = host;
+                _engine = engine;
             }
-            if (IsEngineObject(type) || !HoldsOnlyData(type)) return false;
-            var info = (engine ??= EngineForPlainValuesNow).Types.Info(type);
-            if (!(info.IsObject || info.IsStruct) || info.IdMember != null || info.Adapters.Count > 0 || info.JsonConverterName != null) return false;
-            foreach (var member in info.ImplicitMembers)
-                if (member.JsonConverterName != null || !IsPlainResult(ref engine, member.Getter(value), depth + 1, ref left)) return false;
-            return true;
+
+            public bool IsPlain(object? value, int depth)
+            {
+                if (value == null) return true;
+                var type = value.GetType();
+                var shape = _host.ShapeOf(_engine, type);
+                if (shape == Shape.Scalar) return true;
+                if (shape == Shape.Other || depth > 32 || --_left < 0) return false;
+                switch (shape)
+                {
+                    case Shape.List:
+                        // Decided by the type of the elements where that is all they can be.
+                        var element = type.IsArray ? type.GetElementType()! : type.GetGenericArguments()[0];
+                        if ((element.IsSealed || element.IsValueType) && _host.ShapeOf(_engine, Nullable.GetUnderlyingType(element) ?? element) == Shape.Scalar) return true;
+                        foreach (var item in (IEnumerable)value)
+                            if (--_left < 0 || !IsPlain(item, depth + 1)) return false;
+                        return true;
+                    case Shape.Map:
+                        foreach (DictionaryEntry entry in (IDictionary)value)
+                            if (--_left < 0 || _host.ShapeOf(_engine, entry.Key.GetType()) != Shape.Scalar || !IsPlain(entry.Value, depth + 1)) return false;
+                        return true;
+                    default:
+                        foreach (var member in _engine.Types.Info(type).ImplicitMembers)
+                            if (member.JsonConverterName != null || !IsPlain(member.Getter(value), depth + 1)) return false;
+                        return true;
+                }
+            }
         }
-
-        private bool Elements(ref RqlEngine? engine, IEnumerable list, int depth, ref int left)
-        {
-            foreach (var item in list)
-                if (!IsPlainResult(ref engine, item, depth + 1, ref left)) return false;
-            return true;
-        }
-
-        private static readonly ConcurrentDictionary<Type, bool> DataTypes = new ConcurrentDictionary<Type, bool>();
-
-        /// <summary>Whether reading any member of a type runs no code of its author: fields, auto-properties, the base library's records and pairs.</summary>
-        private static bool HoldsOnlyData(Type type) => DataTypes.GetOrAdd(type, t =>
-        {
-            if (t.Assembly == typeof(object).Assembly)
-                return t.IsGenericType && (t.FullName!.StartsWith("System.ValueTuple`", StringComparison.Ordinal) || t.FullName.StartsWith("System.Tuple`", StringComparison.Ordinal) || t.GetGenericTypeDefinition() == typeof(KeyValuePair<,>));
-            var compiled = t.IsDefined(typeof(CompilerGeneratedAttribute), false); // an anonymous type
-            return t.GetProperties(BindingFlags.Instance | BindingFlags.Public)
-                .All(p => p.GetMethod == null || p.GetIndexParameters().Length > 0 || compiled || p.GetMethod.IsDefined(typeof(CompilerGeneratedAttribute), false) || p.Name == "EqualityContract");
-        });
     }
 }

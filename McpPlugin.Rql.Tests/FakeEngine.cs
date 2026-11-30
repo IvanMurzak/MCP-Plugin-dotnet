@@ -138,7 +138,7 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
         protected internal override void RunOnMainThread(Action action) { Interlocked.Increment(ref MainCalls); Main(action); }
         protected internal override bool IsEngineObject(Type type) => typeof(FakeObject).IsAssignableFrom(type);
         protected internal override bool IsEngineType(Type type) => IsEngineObject(type) || type == typeof(Vec3) || type == typeof(Box3) || type == typeof(Hit) || type == typeof(Rid) || type == typeof(Module);
-        protected internal override bool IsPlainValue(Type type) => type == typeof(Vec3) || type == typeof(Box3);
+        protected internal override bool IsPlainValue(Type type) => type == typeof(Vec3) || type == typeof(Box3) || type == typeof(PlainValueTests.Failing);
         protected internal override string RefExample => "FakeNode#1";
         protected internal override string? FindFunction => "fake.find";
     }

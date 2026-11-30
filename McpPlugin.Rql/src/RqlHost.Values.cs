@@ -40,7 +40,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
         private Action<Type, string>? _typeWarning;
 
         /// <summary><see cref="Engine"/> with this host's <see cref="JsonOptions"/> and <see cref="Logger"/>, where it has none of its own.</summary>
-        internal RqlEngine EngineNow => Set(Engine);
+        internal RqlEngine EngineNow => _lastEngine = Set(Engine);
 
         internal RqlEngine EngineForPlainValuesNow => Set(EngineForPlainValues);
 
@@ -75,8 +75,9 @@ namespace com.IvanMurzak.McpPlugin.Rql
         private bool IsRefObject(JsonElement json, Type type, out JsonElement reference)
         {
             reference = default;
-            return json.ValueKind == JsonValueKind.Object && AcceptsRefObject(Nullable.GetUnderlyingType(type) ?? type)
-                && json.TryGetProperty("$ref", out reference) && reference.ValueKind == JsonValueKind.String;
+            if (json.ValueKind != JsonValueKind.Object || !AcceptsRefObject(Nullable.GetUnderlyingType(type) ?? type)) return false;
+            try { return json.TryGetProperty("$ref", out reference) && reference.ValueKind == JsonValueKind.String; }
+            catch (InvalidOperationException) { return false; } // another key with half a surrogate pair
         }
 
         private bool TryEvaluateText(RqlEngine engine, string text, Type type, out object? result, out string? error)
