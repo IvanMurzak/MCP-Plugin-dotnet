@@ -122,7 +122,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
         {
             string? error;
             var ok = TryEvaluate(engine, json, type, out result, out error) || TryNumberAsText(engine, json, type, target, out result)
-                || (TryFiniteForm(engine, json, target, out var finite) && engine.TryEvaluateValue(finite, type, out result, out _));
+                || (TryFiniteForm(engine, json, target, out var finite) && engine.TryEvaluateValue(finite, type, out result, out error));
             refusal = ok ? null : RefusalOf(engine, error, target);
             return ok;
         }
