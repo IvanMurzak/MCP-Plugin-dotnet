@@ -168,7 +168,7 @@ namespace com.IvanMurzak.McpPlugin
                     return response.SetRequestID(requestId);
 
                 return ResponseGetPrompt.Success(
-                    result.ToString()!,
+                    PromptResultText.From(result, _reflector, _logger),
                     role: Role.Assistant,
                     description: description).SetRequestID(requestId);
             }
@@ -223,7 +223,7 @@ namespace com.IvanMurzak.McpPlugin
                     return response.SetRequestID(requestId);
 
                 return ResponseGetPrompt.Success(
-                        result.ToString()!,
+                        PromptResultText.From(result, _reflector, _logger),
                         role: GetFirstAiPromptAttribute(Method)?.Role ?? Role.User,
                         description: description)
                     .SetRequestID(requestId);

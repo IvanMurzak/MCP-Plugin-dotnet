@@ -134,6 +134,52 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
             tool.TokenCount.ShouldBe(plainTokens);
         }
 
+        // A value given in code (not by an agent) goes through the binding like the same value in JSON.
+        static RunTool BoundTool() => (RunTool)Manager(new Binding()).GetAllTools().Single();
+
+        [Fact]
+        public async Task RawValuesGoThroughTheBindingToo()
+        {
+            var positional = await BoundTool().Run("r1", default, "3x4", 10);
+            positional.Content.Single().Text.ShouldBe("30x40");
+            var named = await BoundTool().InvokeDict(new Dictionary<string, object?> { ["size"] = "3x4", ["factor"] = 10 });
+            named.ShouldBeOfType<Size>().Width.ShouldBe(30);
+        }
+
+        [Fact]
+        public async Task ARawValueOfTheParameterTypeIsPassedAsIs()
+        {
+            // As JSON it would be {"Width":..}, which this binding cannot read.
+            var r = await BoundTool().Run("r1", default, new Size { Width = 1, Height = 2 }, 10);
+            r.Content.Single().Text.ShouldBe("10x20");
+        }
+
+        [Fact]
+        public async Task ARawValueTheBindingRefusesIsABadRequest()
+        {
+            var r = await BoundTool().Run("r1", default, "wide");
+            r.Status.ShouldBe(ResponseStatus.Error);
+            r.Content.Single().Text!.ShouldContain("size must be WxH");
+        }
+
+        [Fact]
+        public async Task ARawNullStaysOutOfTheBinding()
+        {
+            var r = await BoundTool().Run("r1", default, new Size { Width = 1, Height = 2 }, null);
+            r.Status.ShouldBe(ResponseStatus.Error);
+            r.Content.Single().Text!.ShouldContain("type mismatch");
+        }
+
+        [Fact]
+        public async Task ARawValueThatCannotBecomeJsonIsLeftToReflectorNet()
+        {
+            var r = await BoundTool().Run("r1", default, new Unserializable());
+            r.Status.ShouldBe(ResponseStatus.Error);
+            r.Content.Single().Text!.ShouldContain("type mismatch");
+        }
+
+        public sealed class Unserializable { public int Value => throw new InvalidOperationException("boom"); }
+
         sealed class ThrowingBinding : IToolBinding
         {
             public ToolSignature? Describe(string toolName, MethodInfo method, string? description) => throw new InvalidOperationException("boom");
