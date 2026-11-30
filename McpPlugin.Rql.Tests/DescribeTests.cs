@@ -227,6 +227,13 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
         public class N1 { public N1? a; public N2? b; public N3? c; public N4? d; public N5? e; public N6? f; public N7? g; public N8? h; }
         public class N2 : N1 { } public class N3 : N1 { } public class N4 : N1 { } public class N5 : N1 { } public class N6 : N1 { } public class N7 : N1 { } public class N8 : N1 { }
 
+        public class R { public L1? first; public X? x; } public class L1 { public L2? n; } public class L2 { public L3? n; } public class L3 { public L4? n; } public class L4 { public L5? n; }
+        public class L5 { public L6? n; } public class L6 { public L7? n; } public class L7 { public X? n; } public class X { public Y? y; } public class Y { public int v; }
+
+        // X is met at the depth limit first, where its keys are not named.
+        [Fact]
+        public void ATypeMetAgainLessDeepNamesItsKeys() => Describe(new FakeHost(), Calls.Taking(typeof(R))).Description.ShouldEndWith("\nX {y Y}\nY {v int}");
+
         // Every type names every other one: 8^8 paths.
         [Fact]
         public void TypesThatAllReferToEachOtherAreDescribedInNoTime()
