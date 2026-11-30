@@ -269,7 +269,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
             return ok;
         }
 
-        // ReflectorNet makes JSON of a prompt's text first: a number or bool may be the text of a name.
+        // A prompt's text is made JSON first: a number or bool may be the text of a name.
         private bool TryNumberAsText(RqlEngine engine, JsonElement json, Type type, Type target, out object? result)
         {
             result = null;

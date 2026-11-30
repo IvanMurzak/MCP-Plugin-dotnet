@@ -10,7 +10,6 @@
 
 using System;
 using System.Linq;
-using com.IvanMurzak.ReflectorNet.Utils;
 
 namespace com.IvanMurzak.ReflectorNet
 {

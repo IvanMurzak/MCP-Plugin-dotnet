@@ -43,8 +43,8 @@ namespace com.IvanMurzak.McpPlugin.Rql
         }
 
         /// <summary>
-        /// The name with each identifier cut to its last <paramref name="depth"/> segments ('.', '+' nested, '-' ReflectorNet
-        /// nested); ReflectorNet's generic form "A(B,C)" written as "A&lt;B, C&gt;".
+        /// The name with each identifier cut to its last <paramref name="depth"/> segments ('.', '+' nested);
+        /// the generic form "A(B,C)" written as "A&lt;B, C&gt;".
         /// </summary>
         public static string Display(string fullName, int depth)
         {
@@ -70,9 +70,9 @@ namespace com.IvanMurzak.McpPlugin.Rql
         }
 
         /// <summary>
-        /// The full name <see cref="Display"/> shortens: "Ns.Outer+Inner", generics "Ns.Box(Ns.Item)" (ReflectorNet's
+        /// The full name <see cref="Display"/> shortens: "Ns.Outer+Inner", generics "Ns.Box(Ns.Item)" (<c>TypeUtils</c>'
         /// generic notation). Only feeds the binding's display names; nothing looks a type up by it, so it need not equal
-        /// ReflectorNet's <c>TypeUtils.GetTypeId</c> (which also sanitizes and rewrites nested generic names).
+        /// <c>TypeUtils.GetTypeId</c> (which also sanitizes and rewrites nested generic names).
         /// </summary>
         public static string FullName(System.Type type)
         {

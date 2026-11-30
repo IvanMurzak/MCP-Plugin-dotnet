@@ -15,8 +15,6 @@ namespace com.IvanMurzak.ReflectorNet.Model
 {
     public class Logs : LinkedList<LogEntry>
     {
-        const int DepthPadding = 2;
-
         public override string ToString()
         {
             var stringBuilder = new System.Text.StringBuilder();

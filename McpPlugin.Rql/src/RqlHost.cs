@@ -156,7 +156,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
         /// <summary>What a refused JSON value names as expected; null = the type as a tool's description shows it.</summary>
         protected internal virtual string? ExpectedJson(TypeInfo info) => null;
 
-        /// <summary>The description ReflectorNet's schema has instead of the type's .NET members; null = ReflectorNet's own schema.</summary>
+        /// <summary>The description the reflected schema has instead of the type's .NET members; null = the reflected schema.</summary>
         protected internal virtual string? JsonSchemaDescription(Type type) => null;
 
         /// <summary>

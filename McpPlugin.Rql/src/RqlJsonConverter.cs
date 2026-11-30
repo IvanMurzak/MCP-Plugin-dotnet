@@ -13,7 +13,6 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
@@ -27,13 +26,13 @@ namespace com.IvanMurzak.McpPlugin.Rql
 {
     /// <summary>
     /// Values of an engine's own types (<see cref="RqlHost.IsEngineType"/>) in System.Text.Json, through RQL: for what converts
-    /// with a Reflector's JsonSerializerOptions instead of a tool binding (prompt arguments, resource arguments with a ReflectorNet newer than 5.7.0, a tool without a
+    /// with a Reflector's JsonSerializerOptions instead of a tool binding (prompt arguments, resource arguments, a tool without a
     /// binding, a class of structured content). Reading takes every form RQL takes; writing gives the value as a query result
     /// shows it, or an object of its members (<see cref="RqlHost.JsonMembers"/>); an engine object is its <c>$ref</c> and name,
     /// never its graph. Add it before the Reflector's first use: <c>reflector.JsonSerializer.AddConverter(…)</c>. Another
     /// converter of the options that claims a type wins wherever it stands, and so does <c>[JsonConverter]</c> on the type.
     /// Lists and classes that hold such values are converted as usual and reach this per value. Every converter is one over
-    /// object (as ReflectorNet's own): no generic instantiation per type for IL2CPP.
+    /// object (as the Reflector's own): no generic instantiation per type for IL2CPP.
     /// </summary>
     public sealed class RqlJsonConverter : JsonConverterFactory
     {
@@ -116,7 +115,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
                 try { member = kv.Value.Getter(value); }
                 catch (Exception e) when (!(e is OutOfMemoryException)) { continue; }
                 writer.WritePropertyName(kv.Key);
-                // A member with a converter of its own is read by it, so written by it; NaN and the infinities as text (ReflectorNet's converters for numbers refuse them).
+                // A member with a converter of its own is read by it, so written by it; NaN and the infinities as text (the Reflector's converters for numbers refuse them).
                 if (member == null && kv.Value.Type.IsValueType && Nullable.GetUnderlyingType(kv.Value.Type) == null) writer.WriteNullValue(); // a dead handle reads as null
                 else if (member is float f && (float.IsNaN(f) || float.IsInfinity(f))) writer.WriteStringValue(f.ToString(CultureInfo.InvariantCulture));
                 else if (member is double d && (double.IsNaN(d) || double.IsInfinity(d))) writer.WriteStringValue(d.ToString(CultureInfo.InvariantCulture));
@@ -204,7 +203,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
             }
         }
 
-        /// <summary>With the type's description in ReflectorNet's schemas: any JSON (RQL takes text, lists and object literals), not its .NET members.</summary>
+        /// <summary>With the type's description in the reflected schemas: any JSON (RQL takes text, lists and object literals), not its .NET members.</summary>
         private sealed class DescribedValue : Value, IJsonSchemaConverter
         {
             private readonly string _description;

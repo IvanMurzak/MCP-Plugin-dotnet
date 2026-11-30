@@ -15,7 +15,6 @@ using System.ComponentModel;
 using System.Linq;
 using System.Reflection;
 using System.Text;
-using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using global::Rql.Execution;
@@ -82,7 +81,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
         /// The sets of keys an object literal of the type may name together: the writable members, or one per constructor RQL
         /// binds (<see cref="RqlEngine.LiteralShapes"/>). A type RQL builds no literal of has its writable members.
         /// </summary>
-        private IEnumerable<IEnumerable<(string name, Type type, bool any, string? description)>> Shapes(Type t, TypeInfo info)
+        private IEnumerable<IEnumerable<(string name, Type type, bool any, string description)>> Shapes(Type t, TypeInfo info)
         {
             var shapes = _engine.LiteralShapes(t);
             if (shapes.Count == 0) return new[] { info.Members.Where(m => m.CanWrite && !m.ExplicitOnly).Select(m => Key(m.Name, m.Type, m, null, null)) };
@@ -91,7 +90,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
 
         // What an agent cannot know from the type: that the member is never shown, that a converter of its own reads it (an enum's
         // takes its names anyway).
-        private static (string name, Type type, bool any, string? description) Key(string name, Type type, MemberAccessor? member, ParameterInfo? parameter, string? converter)
+        private static (string name, Type type, bool any, string description) Key(string name, Type type, MemberAccessor? member, ParameterInfo? parameter, string? converter)
         {
             var any = converter != null && !(Nullable.GetUnderlyingType(type) ?? type).IsEnum;
             var notes = new[] { any ? $"JSON that its converter {converter} reads" : null, member?.CanRead == false ? "write-only" : null, Description(member, parameter)?.Trim() };
@@ -122,9 +121,8 @@ namespace com.IvanMurzak.McpPlugin.Rql
                 {
                     if (own != null) sb.Append(" — ").Append(own);
                     else // the keys of its literals
-                       
-                    sb.Append(' ').Append(string.Join(" or ", Shapes(t, info).Select(keys => "{" + string.Join(", ", keys.Select(k =>
-                        k.name + " " + (k.any ? "any" : Ref(k.type, 1)) + (string.IsNullOrWhiteSpace(k.description) ? "" : " (" + k.description!.Trim() + ")"))) + "}").Distinct()));
+                        sb.Append(' ').Append(string.Join(" or ", Shapes(t, info).Select(keys => "{" + string.Join(", ", keys.Select(k =>
+                        k.name + " " + (k.any ? "any" : Ref(k.type, 1)) + (k.description.Length == 0 ? "" : " (" + k.description + ")"))) + "}").Distinct()));
                     var typeDescription = t.GetCustomAttribute<DescriptionAttribute>()?.Description;
                     if (!string.IsNullOrWhiteSpace(typeDescription)) sb.Append(own != null ? "; " : " — ").Append(typeDescription!.Trim());
                 }

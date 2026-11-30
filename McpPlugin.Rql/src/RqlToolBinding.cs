@@ -24,7 +24,6 @@ using com.IvanMurzak.McpPlugin.Common.Model;
 using com.IvanMurzak.ReflectorNet.Utils;
 using global::Rql;
 using global::Rql.Execution;
-using JsonSerializer = System.Text.Json.JsonSerializer;
 
 namespace com.IvanMurzak.McpPlugin.Rql
 {
@@ -79,8 +78,8 @@ namespace com.IvanMurzak.McpPlugin.Rql
             foreach (var tool in tools.GetAllTools())
                 if (tool is RunTool run && run.Method != null)
                 {
-                    // The class member is ReflectorNet's description, the one McpPlugin passes. A failure here is left to
-                    // McpPlugin's guarded Describe (it logs and keeps ReflectorNet's signature for that tool).
+                    // The class member is the reflected description, the one McpPlugin passes. A failure here is left to
+                    // McpPlugin's guarded Describe (it logs and keeps the reflected signature for that tool).
                     try { Describe(run.Name, run.Method, run.Description); }
                     catch (Exception) { }
                 }
@@ -97,7 +96,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
         private ToolSignature DescribeOnMainThread(MethodInfo method, string? description)
         {
             ToolSignature? built = null;
-            // Waits through a modal window: a failed describe is cached for good (the tool would keep the ReflectorNet signature).
+            // Waits through a modal window: a failed describe is cached for good (the tool would keep the reflected signature).
             Host.RunThroughModalWindows(() => built = Build(method, description));
             return _signatures.GetOrAdd(method, built!);
         }
@@ -121,7 +120,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
                 if (!string.IsNullOrEmpty(text)) described.Add((schema, text!));
                 properties[p.Name!] = schema;
                 // Required = no default, not [Optional] and not nullable (int? or an NRT-annotated string? / NodeRef?), the same
-                // rule as ReflectorNet's JSON layer; an omitted nullable argument reaches the method as null.
+                // rule as the reflected schema's; an omitted nullable argument reaches the method as null.
                 if (!p.HasDefaultValue && !p.IsOptional && !MethodUtils.IsParameterNullable(p)) required.Add(p.Name);
             }
             var block = writer.Block();
@@ -145,7 +144,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
             if (value.ValueKind == JsonValueKind.Null || value.ValueKind == JsonValueKind.Undefined)
             {
                 if (target == typeof(JsonElement)) return false; // null is a value of it
-                // Refused here: ReflectorNet's conversion would refuse it too, with a message about its own types.
+                // Refused here: the Reflector's conversion would refuse it too, with a message about its own types.
                 if (type.IsValueType && target == type) converted = Null(parameter);
                 return true;
             }

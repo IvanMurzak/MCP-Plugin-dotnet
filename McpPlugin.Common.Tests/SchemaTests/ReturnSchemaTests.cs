@@ -46,7 +46,6 @@ namespace com.IvanMurzak.ReflectorNet.Tests.SchemaTests
         private int IntMethod() => 42;
         private bool BoolMethod() => true;
         private double DoubleMethod() => 3.14;
-        private DateTime DateTimeMethod() => DateTime.Now;
 
         // Task<T> return types (should be unwrapped)
         private Task<string> TaskStringMethod() => Task.FromResult("test");
@@ -75,7 +74,6 @@ namespace com.IvanMurzak.ReflectorNet.Tests.SchemaTests
         // Collections
         private string[] StringArrayMethod() => new[] { "test" };
         private List<int> ListIntMethod() => new List<int>();
-        private Dictionary<string, int> DictionaryMethod() => new Dictionary<string, int>();
 
         // List<ComplexReturnType> variations
         private List<ComplexReturnType> ListComplexTypeMethod() => new List<ComplexReturnType>();

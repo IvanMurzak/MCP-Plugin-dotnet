@@ -119,14 +119,6 @@ namespace com.IvanMurzak.ReflectorNet.Utils
             return propertyInfo != null ? GetPropertyDescription(propertyInfo) : null;
         }
 
-        private static string ToPascalCase(string camelCase)
-        {
-            if (string.IsNullOrEmpty(camelCase))
-                return camelCase;
-
-            return char.ToUpperInvariant(camelCase[0]) + camelCase.Substring(1);
-        }
-
         /// <summary>
         /// Retrieves the description of a field specified by its name within a <see cref="Type"/>.
         /// </summary>

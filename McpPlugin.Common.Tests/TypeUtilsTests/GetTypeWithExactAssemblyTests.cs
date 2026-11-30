@@ -29,7 +29,6 @@ namespace com.IvanMurzak.ReflectorNet.Tests.TypeUtilsTests
         public GetTypeWithExactAssemblyTests(ITestOutputHelper output) : base(output) { }
 
         private readonly Assembly _reflectorNetAssembly = typeof(MethodRef).Assembly;
-        private readonly Assembly _testsAssembly = typeof(GetTypeWithExactAssemblyTests).Assembly;
         private readonly Assembly _outerAssembly = typeof(ParentClass).Assembly;
         private readonly Assembly _systemAssembly = typeof(int).Assembly;
 
