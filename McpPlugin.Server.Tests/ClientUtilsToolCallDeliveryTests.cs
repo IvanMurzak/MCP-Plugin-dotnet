@@ -178,22 +178,6 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
         }
 
         [Fact]
-        public async Task AnErrorAnswered_WhileTheCallerCancelled_IsACancellation()
-        {
-            using var cts = new CancellationTokenSource();
-            var client = new Mock<ISingleClientProxy>();
-            client.Setup(c => c.InvokeCoreAsync<ResponseData<ResponseListTool[]>>(
-                    It.IsAny<string>(), It.IsAny<object?[]>(), It.IsAny<CancellationToken>()))
-                .Returns(() => { cts.Cancel(); return Task.FromException<ResponseData<ResponseListTool[]>>(new HubException("Invocation canceled by the server.")); });
-            var (hub, strategy) = Route(client.Object, NewConnectionId());
-
-            await Should.ThrowAsync<OperationCanceledException>(() => ClientUtils.InvokeAsync<RequestListTool, ResponseListTool[], McpServerHub>(
-                    NullLogger.Instance, hub, "RunListTool", new RequestListTool(),
-                    Mock.Of<IDataArguments>(d => d.PluginTimeoutMs == 10_000), strategy, cancellationToken: cts.Token)
-                .WaitAsync(TimeSpan.FromSeconds(10)));
-        }
-
-        [Fact]
         public async Task RemoteToolRunner_ToolSlowerThanPluginTimeout_IsSentOnce_AndAnswers()
         {
             var connectionId = NewConnectionId();

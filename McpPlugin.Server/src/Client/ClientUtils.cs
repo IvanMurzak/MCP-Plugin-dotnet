@@ -298,7 +298,6 @@ namespace com.IvanMurzak.McpPlugin.Server
                         }
                         catch (HubException ex)
                         {
-                            cancellationToken.ThrowIfCancellationRequested();
                             // The plugin received the call and its handler threw: it answered, the connection is fine.
                             return ResponseData<TResponse>.Error(request.RequestID,
                                     $"Invoke '{methodName}': the plugin failed while handling the request ({ex.Message}).",
