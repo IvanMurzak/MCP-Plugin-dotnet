@@ -55,6 +55,8 @@
   <ItemGroup>
     <None Include="./../LICENSE" Pack="true" PackagePath="" />
     <None Include="./../README.md" Pack="true" PackagePath="" />
+    <!-- MCPP001. buildTransitive: also for a project that gets this package through McpPlugin or an extension; build: for packages.config. -->
+    <None Include="build/com.IvanMurzak.McpPlugin.Common.targets" Pack="true" PackagePath="build/;buildTransitive/" />
   </ItemGroup>
 
   <!-- Exclude the local publish output folder so successive publishes don't recursively include previous outputs -->

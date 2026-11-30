@@ -24,6 +24,14 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <!-- What PackageChecksTests packs. -->
+  <ItemGroup>
+    <AssemblyMetadata Include="RepositoryDirectory" Value="$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/..'))" />
+    <AssemblyMetadata Include="Configuration" Value="$(Configuration)" />
+    <AssemblyMetadata Include="TargetFramework" Value="$(TargetFramework)" />
+    <AssemblyMetadata Include="NuGetPackageRoot" Value="$(NuGetPackageRoot)" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="../McpPlugin/McpPlugin.csproj" />
     <!-- Types of another assembly, for TypeUtils / AssemblyUtils. -->

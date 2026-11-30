@@ -9,11 +9,13 @@ type names. Its object layer is gone: [RQL](https://github.com/IvanMurzak/RQL) t
 | A module with reflection converters (`IReflectorModule`, `Reflector.Converters`) | That, and [replace the removed API](#removed-api) |
 | Code that uses `SerializedMember`, `Reflector.Serialize`, `TryModify` … | That, and [replace the removed API](#removed-api) |
 | A compiled plugin you cannot rebuild | [Put the facade beside it](#the-600-facade) |
+| The build error `MCPP001` | [MCPP001](#mcpp001) |
 | A line in the log | [Log lines](#log-lines) |
 
-Engine pages: Unity — [custom tools](https://github.com/IvanMurzak/Unity-MCP/blob/main/docs/custom-tools.md) and
+Engine pages: Unity — [from ReflectorNet](https://github.com/IvanMurzak/Unity-MCP/blob/main/docs/migration-reflectornet.md),
+[custom tools](https://github.com/IvanMurzak/Unity-MCP/blob/main/docs/custom-tools.md) and
 [RQL](https://github.com/IvanMurzak/Unity-MCP/blob/main/docs/dev/rql.md); Godot —
-[custom tools](https://github.com/IvanMurzak/Godot-MCP/blob/main/docs/custom-tools.md),
+[from ReflectorNet](https://github.com/IvanMurzak/Godot-MCP/blob/main/docs/migration-reflectornet.md), [custom tools](https://github.com/IvanMurzak/Godot-MCP/blob/main/docs/custom-tools.md),
 [references of the project](https://github.com/IvanMurzak/Godot-MCP/blob/main/docs/install.md) and
 [RQL](https://github.com/IvanMurzak/Godot-MCP/blob/main/docs/rql.md).
 
@@ -36,7 +38,7 @@ Engine pages: Unity — [custom tools](https://github.com/IvanMurzak/Unity-MCP/b
  <PackageReference Include="com.IvanMurzak.McpPlugin" Version="<new version>" />
 ```
 
-Do not keep ReflectorNet 5 beside the new McpPlugin: the compiler reports `CS0433` (the type is in both assemblies).
+Do not keep ReflectorNet 5 beside the new McpPlugin: both have the types, and the build fails with [`MCPP001`](#mcpp001).
 
 **Unity.** The plugin installs its NuGet packages itself and removes the old ReflectorNet. In an `.asmdef` with
 `overrideReferences`, list the assemblies the types are in now:
@@ -54,11 +56,34 @@ Do not keep ReflectorNet 5 beside the new McpPlugin: the compiler reports `CS043
 
 Rebuild everything that was compiled against ReflectorNet, extensions too.
 
+## MCPP001
+
+`error MCPP001: ReflectorNet {version} cannot be used together with this McpPlugin, which has its types now. It comes from {…}.`
+
+The project's references hold a `ReflectorNet.dll` older than 6.0.0. The compiler would report `CS0433` (the type is in both assemblies)
+wherever one of its types is named, so the build stops before it, with one error per target framework. The message says what brings the assembly:
+
+| It comes from | Do |
+| --- | --- |
+| the PackageReference of this project | Remove it. The types moved to McpPlugin; the `using` lines stay as they are |
+| the package, which another package or project brings | `dotnet nuget why <project> com.IvanMurzak.ReflectorNet` names that one: update it to a version made for this McpPlugin, or remove it |
+| a project, a file | Remove the reference |
+| something that was compiled against ReflectorNet 5 and that nobody can rebuild | Reference `com.IvanMurzak.ReflectorNet` 6.0.0, [the facade](#the-600-facade), in this project: it replaces the old one |
+
+The check is in the package `com.IvanMurzak.McpPlugin.Common` (`buildTransitive`), which every package of McpPlugin brings. Unity does not
+run it. To switch it off:
+
+```xml
+<PropertyGroup>
+  <McpPluginCheckReflectorNet>false</McpPluginCheckReflectorNet>
+</PropertyGroup>
+```
+
 ## Removed API
 
 | Removed | Instead |
 | --- | --- |
-| `IReflectionConverter`, `GenericReflectionConverter<T>` and the other classes of `ReflectorNet.Converter`; `Reflector.Converters` (`Registry`) | For values of tools in an engine plugin: an RQL adapter (`RqlTypeAdapter<T>`, registered by an `IRqlModule`). For JSON: a `System.Text.Json` converter, `Reflector.JsonSerializer.AddConverter`, or `[JsonConverter]` on the type |
+| `IReflectionConverter`, `GenericReflectionConverter<T>` and the other classes of `ReflectorNet.Converter`; `Reflector.Converters` (`Registry`) | For values of tools in an engine plugin: an RQL adapter (`RqlTypeAdapter<T>`, registered by an `IRqlModule`). For JSON (prompts, resources, tools of a plugin without a tool binding): a `System.Text.Json` converter, `Reflector.JsonSerializer.AddConverter`, or `[JsonConverter]` on the type |
 | `Reflector.Converters.BlacklistType(s)` | `MemberTable.Hide` / `ExplicitOnly` in an RQL adapter, `[JsonIgnore]` on a member; a whole type: `RqlEngine.ExcludeTypes` |
 | `SerializedMember`, `SerializedMemberList` as a parameter of a tool | The type itself: the agent gives it as a JSON object (an RQL value in an engine plugin). Any value: `object`, `JsonElement` or `JsonNode` |
 | `SerializedMember` as a result, `Reflector.Serialize` | Return the object. To write JSON yourself: `Reflector.JsonSerializer.Serialize` / `SerializeToNode` |
@@ -71,7 +96,8 @@ Rebuild everything that was compiled against ReflectorNet, extensions too.
 | `TypeUtils.GetTypeWithNamePriority`, `GetTypeWithObjectPriority`, `GetTypeWithValuePriority` | `TypeUtils.GetType(name)` and `obj.GetType()` |
 | `DeserializationException`, `TypeInstantiationException`, `SerializationContext`, `DeserializationContext`, `MemberApplicationReport` … | `System.Text.Json.JsonException` of the JSON serializer; the receipt of an RQL mutation |
 
-`IReflectorModule` still runs: use `ctx.Reflector.JsonSerializer.AddConverter` and `ctx.Scan` there. In a plugin without an engine,
+`IReflectorModule` still runs: use `ctx.Reflector.JsonSerializer.AddConverter` and `ctx.Scan` there. Tools with a tool binding
+(`IToolBinding`: Unity, Godot, Brutal) do not use those converters: they need an RQL adapter instead, or `[JsonConverter]` on the type. In a plugin without an engine,
 values are JSON, converted by `Reflector.JsonSerializer`; RQL for tools is the package
 [`com.IvanMurzak.McpPlugin.Rql`](https://github.com/IvanMurzak/MCP-Plugin-dotnet/blob/main/McpPlugin.Rql/README.md), on which McpPlugin does
 not depend (RQL's license is PolyForm Shield 1.0.0).
@@ -109,8 +135,9 @@ Warning. One tool, prompt or resource has a parameter, result or attribute of a 
 
 ### `Reflector modules found: {Modules}. They still run, but value converters (Reflector.Converters) are no longer used for tools.`
 
-Warning when a module was compiled against ReflectorNet, else information. Move its converters to an RQL adapter (`IRqlModule`) or to
-`Reflector.JsonSerializer.AddConverter`, and rebuild it. When it registers only JSON converters or scan rules, rebuilding is enough.
+Warning when a module was compiled against ReflectorNet, else information. Move its converters and rebuild it: for tools with a tool
+binding (Unity, Godot, Brutal) to an RQL adapter (`IRqlModule`); for other tools, prompts and resources to
+`Reflector.JsonSerializer.AddConverter`. When it registers only JSON converters or scan rules, rebuilding is enough.
 
 ### `Reflector module '{Module}' of assembly '{Assembly}' failed and was skipped: it uses something that this version of McpPlugin does not have ({Error}).`
 

@@ -179,13 +179,13 @@ namespace com.IvanMurzak.McpPlugin
             {
                 var errorMessage = $"Parameter validation failed for prompt '{Name ?? Method?.Name}': {ex.Message}";
                 _logger?.LogError(ex, errorMessage);
-                return ResponseGetPrompt.Error(errorMessage).SetRequestID(requestId);
+                return ResponseGetPrompt.Error(errorMessage, ResponseErrorKind.BadRequest).SetRequestID(requestId);
             }
             catch (TargetParameterCountException ex)
             {
                 var errorMessage = $"Parameter count mismatch for prompt '{Name ?? Method?.Name}'. Expected {Method?.GetParameters().Length} parameters, but received {parameters?.Length}";
                 _logger?.LogError(ex, errorMessage);
-                return ResponseGetPrompt.Error(errorMessage).SetRequestID(requestId);
+                return ResponseGetPrompt.Error(errorMessage, ResponseErrorKind.BadRequest).SetRequestID(requestId);
             }
             catch (Exception ex) when (ToolCallCancellation.IsCallCancelled(ex))
             {
@@ -195,7 +195,7 @@ namespace com.IvanMurzak.McpPlugin
             {
                 var errorMessage = $"Prompt execution failed for '{Name ?? Method?.Name}': {(ex.InnerException ?? ex).Message}";
                 _logger?.LogError(ex, $"{errorMessage}\n{ex.StackTrace}");
-                return ResponseGetPrompt.Error(errorMessage).SetRequestID(requestId);
+                return ResponseGetPrompt.Error(errorMessage, ResponseErrorKind.Internal).SetRequestID(requestId);
             }
         }
 
@@ -239,13 +239,13 @@ namespace com.IvanMurzak.McpPlugin
             {
                 var errorMessage = $"Parameter validation failed for prompt '{Name ?? Method?.Name}': {ex.Message}";
                 _logger?.LogError(ex, errorMessage);
-                return ResponseGetPrompt.Error(errorMessage).SetRequestID(requestId);
+                return ResponseGetPrompt.Error(errorMessage, ResponseErrorKind.BadRequest).SetRequestID(requestId);
             }
             catch (JsonException ex)
             {
                 var errorMessage = $"JSON parameter parsing failed for prompt '{Name ?? Method?.Name}': {ex.Message}";
                 _logger?.LogError(ex, errorMessage);
-                return ResponseGetPrompt.Error(errorMessage).SetRequestID(requestId);
+                return ResponseGetPrompt.Error(errorMessage, ResponseErrorKind.BadRequest).SetRequestID(requestId);
             }
             catch (Exception ex) when (ToolCallCancellation.IsCallCancelled(ex))
             {
@@ -255,7 +255,7 @@ namespace com.IvanMurzak.McpPlugin
             {
                 var errorMessage = $"Prompt execution failed for '{Name ?? Method?.Name}': {(ex.InnerException ?? ex).Message}";
                 _logger?.LogError(ex, $"{errorMessage}\n{ex.StackTrace}");
-                return ResponseGetPrompt.Error(errorMessage).SetRequestID(requestId);
+                return ResponseGetPrompt.Error(errorMessage, ResponseErrorKind.Internal).SetRequestID(requestId);
             }
         }
 

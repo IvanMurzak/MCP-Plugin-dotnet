@@ -96,7 +96,8 @@ namespace com.IvanMurzak.McpPlugin
             var old = modules.Any(module => AssemblyUtils.References(module.GetType().Assembly, ReflectorNetName));
             _logger?.Log(old ? LogLevel.Warning : LogLevel.Information,
                 "Reflector modules found: {Modules}. They still run, but value converters (Reflector.Converters) are no longer used for tools. "
-                + "Describe your types to the RQL adapter (IRqlModule), or register a JSON converter with Reflector.JsonSerializer.AddConverter. See {Url}",
+                + "Tools with a tool binding (Unity, Godot, Brutal) need an RQL adapter (IRqlModule) instead; other tools, prompts and resources use a JSON converter: "
+                + "Reflector.JsonSerializer.AddConverter. See {Url}",
                 string.Join(", ", modules.Select(module => module.GetType().FullName)), MigrationGuideUrl);
         }
 
@@ -113,7 +114,7 @@ namespace com.IvanMurzak.McpPlugin
 
             _logger?.LogError(
                 "Reflector module '{Module}' of assembly '{Assembly}' failed and was skipped: it uses something that this version of McpPlugin does not have ({Error}). "
-                + "Remove what it registers in Reflector.Converters (RQL adapter: IRqlModule; JSON: Reflector.JsonSerializer.AddConverter) and rebuild it against this version of McpPlugin. See {Url}",
+                + "Remove what it registers in Reflector.Converters (for tools with a tool binding, as in Unity, Godot and Brutal, an RQL adapter: IRqlModule; else Reflector.JsonSerializer.AddConverter) and rebuild it against this version of McpPlugin. See {Url}",
                 module.FullName, module.Assembly.GetName().Name, AssemblyUtils.OneLine(error.Message), MigrationGuideUrl);
             _logger?.LogDebug(error, "Reflector module '{Module}'", module.FullName);
             return true;

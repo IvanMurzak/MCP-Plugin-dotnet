@@ -68,6 +68,15 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             [AiPrompt(Name = "waits", Role = Role.User)]
             [Description("Waits")]
             public static Task<string> Waits(CancellationToken cancellationToken) => Until(cancellationToken);
+
+            [AiPrompt(Name = "throws", Role = Role.User)]
+            [Description("Throws")]
+            public static string Throws() => throw new InvalidOperationException("the scene is not loaded");
+
+            // Answers as a plugin before ErrorKind does.
+            [AiPrompt(Name = "returns-error", Role = Role.User)]
+            [Description("Returns an error")]
+            public static ResponseGetPrompt ReturnsError() => ResponseGetPrompt.Error("the project is closed");
         }
 
         [AiResourceType]
@@ -185,6 +194,25 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             text.ShouldContain("No route matches the URI: no://such");
             text.ShouldNotContain("retries");
         });
+
+        [Theory]
+        [InlineData("{\"name\":\"prompt\",\"arguments\":{\"count\":\"many\"}}", -32602, "Parameter validation failed for prompt 'prompt':", "'count'")]
+        [InlineData("{\"name\":\"no-such\",\"arguments\":{}}", -32602, "Prompt with Name 'no-such' not found.", "")]
+        [InlineData("{\"name\":\"throws\",\"arguments\":{}}", -32603, "Prompt execution failed for 'throws': the scene is not loaded", "")]
+        [InlineData("{\"name\":\"returns-error\",\"arguments\":{}}", -32603, "the project is closed", "")]
+        public Task AnErrorOfAPrompt_IsAnErrorWithTheReason(string @params, int code, string message, string also) => Run(async (_, send) =>
+        {
+            var response = await send("prompts/get", JsonNode.Parse(@params)!);
+
+            response["result"].ShouldBeNull();
+            response["error"]!["code"]!.GetValue<int>().ShouldBe(code);
+            response["error"]!["message"]!.GetValue<string>().ShouldStartWith(message);
+            response["error"]!["message"]!.GetValue<string>().ShouldContain(also);
+        });
+
+        [Fact]
+        public Task APromptWithoutArguments_NeedsNone() => Run(async (_, send) =>
+            (await send("prompts/get", new { name = "prompt" }))["result"]!["messages"]![0]!["content"]!["text"]!.GetValue<string>().ShouldBe("7|null"));
 
         [Fact]
         public Task ACancellationToken_IsNoArgument() => Run(async (_, send) =>

@@ -182,7 +182,7 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
             var line = ShouldBeOne(logger, LogLevel.Warning, "Reflector modules found");
             line.ShouldContain("Old.NoFileModule, Old.RemovedMemberModule, Old.JsonModule");
             line.ShouldContain("IRqlModule");
-            line.ShouldContain("JsonSerializer.AddConverter");
+            line.ShouldContain("Tools with a tool binding (Unity, Godot, Brutal) need an RQL adapter (IRqlModule) instead; other tools, prompts and resources use a JSON converter: Reflector.JsonSerializer.AddConverter.");
             logger.Warnings.Count.ShouldBe(2); // and the types that do not load
         }
 

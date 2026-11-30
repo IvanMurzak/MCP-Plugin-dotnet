@@ -114,7 +114,7 @@ namespace com.IvanMurzak.McpPlugin
             if (!_prompts.TryGetValue(request.Name, out var runner))
             {
                 return ResponseData<ResponseGetPrompt>
-                    .Error(request.RequestID, $"Prompt with Name '{request.Name}' not found.")
+                    .Error(request.RequestID, $"Prompt with Name '{request.Name}' not found.", ResponseErrorKind.NotFound)
                     .Log(_logger);
             }
 

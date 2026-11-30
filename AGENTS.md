@@ -28,7 +28,8 @@ cd DemoWebApp && dotnet run port=11111 client-transport=stdio
   the ReflectorNet repo and keeps its namespaces (`com.IvanMurzak.ReflectorNet.*`), so that consumers compile unchanged.
 - `McpPlugin.Tests/`, `McpPlugin.Server.Tests/`, `McpPlugin.Rql.Tests/` — xUnit tests of the client, the server and the RQL layer; put a
   test in the project of the code it covers.
-- `McpPlugin.Common.Tests/` (+ `.OuterAssembly`) — xUnit tests of the code in `src/ReflectorNet/`.
+- `McpPlugin.Common/build/` — MSBuild targets in the package (MCPP001: an old ReflectorNet beside McpPlugin).
+- `McpPlugin.Common.Tests/` (+ `.OuterAssembly`) — xUnit tests of the code in `src/ReflectorNet/`; `Package/` — of the packed targets.
 - `McpPlugin.Tests/Golden/` — text goldens of everything an agent sees of a reflected tool (schemas, arguments, results).
 - `McpPlugin.Tests.LockHarness/`, `McpPlugin.Tests.RefreshHarness/` — helper processes used by tests.
 - `McpPlugin.NullEngine/` — engine-free test host (see its README).

@@ -21,6 +21,12 @@ namespace com.IvanMurzak.McpPlugin.Common.Model
         public virtual string? Description { get; set; }
         public virtual List<ResponsePromptMessage> Messages { get; set; } = new List<ResponsePromptMessage>();
 
+        /// <summary>
+        /// What kind of error it is: the server answers <c>prompts/get</c> with "invalid params" for
+        /// <see cref="ResponseErrorKind.BadRequest"/> and <see cref="ResponseErrorKind.NotFound"/>, else with "internal error".
+        /// </summary>
+        public ResponseErrorKind ErrorKind { get; set; } = ResponseErrorKind.None;
+
         public ResponseGetPrompt() { }
         public ResponseGetPrompt(ResponseStatus status, List<ResponsePromptMessage> messages, string? description = null) : this(string.Empty, status, messages, description)
         {
@@ -50,6 +56,13 @@ namespace com.IvanMurzak.McpPlugin.Common.Model
                 status: ResponseStatus.Error,
                 description: description,
                 messages: new List<ResponsePromptMessage>());
+
+        public static ResponseGetPrompt Error(string? description, ResponseErrorKind errorKind)
+        {
+            var response = Error(description);
+            response.ErrorKind = errorKind;
+            return response;
+        }
 
         public static ResponseGetPrompt Success(string message, Role role, string? description = null)
             => Success(

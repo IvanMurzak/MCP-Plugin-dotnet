@@ -19,6 +19,7 @@ using com.IvanMurzak.McpPlugin.Common.Model;
 using com.IvanMurzak.McpPlugin.Common.Utils;
 using com.IvanMurzak.ReflectorNet;
 using Microsoft.Extensions.DependencyInjection;
+using ModelContextProtocol;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using NLog;
@@ -27,26 +28,28 @@ namespace com.IvanMurzak.McpPlugin.Server
 {
     public static partial class PromptRouter
     {
+        /// <summary>
+        /// Gets a prompt. A prompt result cannot say that it is an error, so a failure is a JSON-RPC error with the reason
+        /// (a result with no messages would reach the user as an empty prompt).
+        /// </summary>
+        /// <exception cref="McpProtocolException">The prompt was not got; the message is the reason.</exception>
         public static async ValueTask<GetPromptResult> Get(RequestContext<GetPromptRequestParams> request, CancellationToken cancellationToken)
         {
             var logger = LogManager.GetCurrentClassLogger();
             logger.Trace("{0}.Get", nameof(PromptRouter));
 
             if (request == null)
-                return new GetPromptResult().SetError("[Error] Request is null");
+                throw Failed("[Error] Request is null");
 
             if (request.Params == null)
-                return new GetPromptResult().SetError("[Error] Request.Params is null");
-
-            if (request.Params.Arguments == null)
-                return new GetPromptResult().SetError("[Error] Request.Params.Arguments is null");
+                throw Failed("[Error] Request.Params is null");
 
             if (request.Services == null)
-                return new GetPromptResult().SetError("[Error] Request.Services is null");
+                throw Failed("[Error] Request.Services is null");
 
             var promptRunner = request.Services.GetService<IClientPromptHub>();
             if (promptRunner == null)
-                return new GetPromptResult().SetError($"[Error] '{nameof(promptRunner)}' is null");
+                throw Failed($"[Error] '{nameof(promptRunner)}' is null");
 
             logger.Trace("Using PromptRunner: {0}", promptRunner.GetType().GetTypeShortName());
 
@@ -61,18 +64,23 @@ namespace com.IvanMurzak.McpPlugin.Server
                 ? remote.RunGetPrompt(requestData, cancellationToken)
                 : promptRunner.RunGetPrompt(requestData));
             if (response == null)
-                return new GetPromptResult().SetError($"[Error] '{nameof(response)}' is null");
+                throw Failed($"[Error] '{nameof(response)}' is null");
 
             if (logger.IsTraceEnabled)
                 logger.Trace("Get prompt response:\n{0}", response.ToPrettyJson());
 
             if (response.Status == ResponseStatus.Error)
-                return new GetPromptResult().SetError(response.Message ?? "[Error] Got an error during running tool");
+                throw Failed(string.IsNullOrWhiteSpace(response.Message) ? "[Error] Got an error during getting the prompt" : response.Message, response.ErrorKind);
 
             if (response.Value == null)
-                return new GetPromptResult().SetError("[Error] Prompt returned null value");
+                throw Failed("[Error] Prompt returned null value");
 
             return response.Value.ToGetPromptResult();
         }
+
+        static McpProtocolException Failed(string message, ResponseErrorKind errorKind = ResponseErrorKind.Internal)
+            => new McpProtocolException(message, errorKind is ResponseErrorKind.BadRequest or ResponseErrorKind.NotFound
+                ? McpErrorCode.InvalidParams
+                : McpErrorCode.InternalError);
     }
 }
