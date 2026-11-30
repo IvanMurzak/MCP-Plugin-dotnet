@@ -186,6 +186,44 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             Assert.Null(ToolArgumentValidator.Validate("t", schema, arguments));
         }
 
+        static string? ValidateDescribed(string description, string value, string type = "string")
+            => Validate("t", "{\"type\":\"object\",\"properties\":{\"v\":{\"type\":\"" + type + "\",\"description\":" + JsonSerializer.Serialize(description) + "}}}", "{\"v\":" + value + "}");
+
+        // DEV-349: McpPlugin.Rql lists an RQL value as text; a number or a boolean is one as well.
+        [Theory]
+        [InlineData("RQL: any")]
+        [InlineData("RQL: Vec3")]
+        [InlineData("How far. RQL: int")]
+        [InlineData("By name. RQL: {string: [Vec3]}")]
+        [InlineData("RQL: Box<int, Fast|Slow>")]
+        [InlineData("Not RQL: the RQL: float")]
+        public void AnRqlValue_MayBeANumberOrABoolean(string description)
+        {
+            foreach (var value in new[] { "5", "-1.5", "true", "false", "\"text\"", "[1]", "{}" })
+                Assert.Null(ValidateDescribed(description, value));
+        }
+
+        [Theory]
+        [InlineData("")]
+        [InlineData("A text")]
+        [InlineData("The RQL query")]
+        [InlineData("RQL: ")]
+        [InlineData("RQL: a query to run")]
+        [InlineData("RQL: Node | first 1")]
+        [InlineData("XRQL: int")]
+        [InlineData("RQL: int (how many)")]
+        [InlineData("RQL: int\n")]
+        [InlineData("rql: int")]
+        public void APlainText_IsStillNoNumber(string description)
+        {
+            foreach (var value in new[] { "5", "true" })
+                Assert.Contains("argument 'v' must be a string", ValidateDescribed(description, value));
+        }
+
+        [Fact]
+        public void OnlyTextMayBeAnRqlValue()
+            => Assert.Contains("argument 'v' must be an integer", ValidateDescribed("RQL: int", "\"x\"", "integer"));
+
         // The plugin reads every 64-bit integer from its text.
         [Theory]
         [InlineData("18446744073709551615", true)]

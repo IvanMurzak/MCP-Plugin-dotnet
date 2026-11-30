@@ -388,7 +388,7 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
 
         [Theory]
         [InlineData(false, "(1, 2, 3)")]
-        [InlineData(true, "!only on the main thread. Expected Vec3 — Vec3: [x, y, z]")]
+        [InlineData(true, "!InvalidOperationException: only on the main thread. Expected Vec3 — Vec3: [x, y, z]")]
         public void WhatThrowsElsewhereIsConvertedOnTheMainThread(bool always, string expected)
         {
             var host = new MainThreadEngineHost();

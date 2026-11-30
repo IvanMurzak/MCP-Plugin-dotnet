@@ -265,9 +265,10 @@ namespace com.IvanMurzak.McpPlugin.Rql
             Host.Run(Host.IsPlainResult(value), engine =>
             {
                 var presented = engine.Present(value, declared);
-                ok = presented.Ok;
+                // The value itself could not be shown: one part of a value that could not is an error cell of it.
+                ok = presented.Ok && !(presented.Items is { Count: 1 } only && !IsList(engine.Types.Info(value.GetType())) && only[0] is JsonObject { Count: 1 } cell && cell.ContainsKey("$error") && presented.CellErrors.Count > 0);
                 // One object (not a list) reads as the object itself, without a "1 result" header.
-                shown = ok && !IsList(engine.Types.Info(value.GetType())) && presented.Items is { Count: 1 } one
+                shown = presented.Ok && !IsList(engine.Types.Info(value.GetType())) && presented.Items is { Count: 1 } one
                     ? AgentFormat.Cell(one[0]) + Shortened(presented)
                     : Show(presented);
                 foreach (var note in presented.CellErrors) shown += "\nnote: error cell " + note;

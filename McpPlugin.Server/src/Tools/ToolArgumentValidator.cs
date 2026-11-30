@@ -34,7 +34,8 @@ namespace com.IvanMurzak.McpPlugin.Server.Tools
     /// Lenient where the plugin's deserializer is: a numeric string passes for
     /// <c>integer</c>/<c>number</c>, a number or <c>"true"</c>/<c>"false"</c> for <c>boolean</c>, an object or
     /// array for <c>string</c> (passed as its JSON text) and an integer for a string <c>enum</c>. A plain number
-    /// or boolean never passes for <c>string</c>.
+    /// or boolean never passes for <c>string</c>, except for an RQL value given as text (<c>McpPlugin.Rql</c>: its
+    /// description ends with <c>"RQL: "</c> and its type), which may be one: the plugin decides.
     /// </para>
     /// </summary>
     public static class ToolArgumentValidator
@@ -163,7 +164,8 @@ namespace com.IvanMurzak.McpPlugin.Server.Tools
         {
             // The plugin passes an object/array to a string parameter as its JSON text, and reads an enum from its number.
             "string" => value.ValueKind is JsonValueKind.String or JsonValueKind.Object or JsonValueKind.Array
-                || (value.ValueKind == JsonValueKind.Number && propertySchema.TryGetProperty("enum", out _) && IsInteger(value)),
+                || (value.ValueKind == JsonValueKind.Number && propertySchema.TryGetProperty("enum", out _) && IsInteger(value))
+                || (value.ValueKind is JsonValueKind.Number or JsonValueKind.True or JsonValueKind.False && IsRqlValue(propertySchema)),
             "integer" => IsInteger(value),
             "number" => value.ValueKind == JsonValueKind.Number
                 || (value.ValueKind == JsonValueKind.String && double.TryParse(value.GetString(), NumberStyles.Float, CultureInfo.InvariantCulture, out _)),
@@ -174,6 +176,22 @@ namespace com.IvanMurzak.McpPlugin.Server.Tools
             "null" => value.ValueKind == JsonValueKind.Null,
             _ => true,
         };
+
+        /// <summary>The parameter's description ends with <c>RQL: type</c>, as <c>McpPlugin.Rql</c> lists a value that RQL reads (a type has spaces only after <c>:</c> and <c>,</c>).</summary>
+        static bool IsRqlValue(JsonElement propertySchema)
+        {
+            const string mark = "RQL: ";
+            if (!propertySchema.TryGetProperty("description", out var description) || description.ValueKind != JsonValueKind.String)
+                return false;
+            var text = description.GetString()!;
+            var at = text.LastIndexOf(mark, StringComparison.Ordinal);
+            if (at < 0 || (at > 0 && text[at - 1] != ' ') || at + mark.Length == text.Length)
+                return false;
+            for (var i = at + mark.Length; i < text.Length; i++)
+                if (char.IsWhiteSpace(text[i]) && (text[i] != ' ' || i == at + mark.Length || i == text.Length - 1 || text[i - 1] is not (':' or ',')))
+                    return false;
+            return true;
+        }
 
         static bool IsInteger(JsonElement value)
         {

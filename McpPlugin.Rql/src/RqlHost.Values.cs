@@ -97,11 +97,14 @@ namespace com.IvanMurzak.McpPlugin.Rql
             if (target == typeof(object) && Parsed(text) is OpExpr { Op: not "neg" }) return engine.TryEvaluateValue(RqlText.Quote(text), type, out result, out error);
             if (engine.TryEvaluateValue(text, type, out result, out error)) return true; // the declared type: "null" is a value of a Vector3?
             if (error?.EndsWith(RqlEngine.DestroyedValue, StringComparison.Ordinal) == true) return false;
+            // Too deep to be read: no name either, unless it is a line ("--------") or a path.
+            var deep = error != null && TooDeep.IsMatch(error);
+            if (deep && (IsLiteral(text) || text.IndexOf('(') >= 0)) return false;
             // A reference that did not resolve is an error, never a name or a path; so is what a result shows of another value.
             if (ReferenceCall.IsMatch(text) || IsReference(engine, text, target) || IsValue(engine, text, target, ref error)) return false;
             // Not an expression (e.g. "Root/Lamp" reads as a division): the text itself is the value.
             if (engine.TryEvaluateValue(RqlText.Quote(text), type, out result, out var textError)) return true;
-            if (ExplainsPlainText && !IsLiteral(text) && (error == MissingValue || !IsExpression(text))) error = textError;
+            if (!deep && ExplainsPlainText && !IsLiteral(text) && (error == MissingValue || !IsExpression(text))) error = textError;
             return false;
         }
 
@@ -116,6 +119,10 @@ namespace com.IvanMurzak.McpPlugin.Rql
 
         // An enum's names are RQL's too, and an adapter of values takes RQL values.
         private static bool ReadsJson(RqlEngine engine, Type target) => !target.IsEnum && engine.Types.Info(target).JsonConverterName != null && !HasAdapters(engine, target);
+
+        // RqlEngine.TryEvaluateValue / TryConvertValue: what a host's code threw.
+        private static readonly Regex Thrown = new Regex(@"^\w*Exception: ", RegexOptions.CultureInvariant);
+        private static readonly Regex TooDeep = new Regex("deeper than [0-9]+ levels|more than [0-9]+ operators|nested too deep", RegexOptions.CultureInvariant);
 
         private static bool IsLiteral(string text)
         {
@@ -240,7 +247,11 @@ namespace com.IvanMurzak.McpPlugin.Rql
             if (IsPlainValue(target) && IsPlainJson(json) && !IsRefObject(json, target))
             {
                 // What may only be read on the main thread the first time (the names of an enum in an editor): again there.
-                try { return TryFromJson(EngineForPlainValuesNow, json, type, target, out var result, out var refusal) ? result : throw new JsonException(refusal); }
+                try
+                {
+                    if (TryFromJson(EngineForPlainValuesNow, json, type, target, out var result, out var refusal, out var threw)) return result;
+                    if (!threw) throw new JsonException(refusal);
+                }
                 catch (Exception e) when (!(e is OutOfMemoryException || e is JsonException)) { }
             }
             return FromJsonOnMainThread(json.Clone(), type, target); // its own copy: the caller may dispose the document
@@ -254,17 +265,19 @@ namespace com.IvanMurzak.McpPlugin.Rql
             RunOnMainThread(() =>
             {
                 var engine = EngineNow;
-                try { TryFromJson(engine, json, type, target, out result, out refusal); }
+                try { TryFromJson(engine, json, type, target, out result, out refusal, out _); }
                 catch (Exception e) when (!(e is OutOfMemoryException)) { refusal = RefusalOf(engine, e.GetBaseException().Message, target); }
             });
             return refusal == null ? result : throw new JsonException(refusal);
         }
 
-        private bool TryFromJson(RqlEngine engine, JsonElement json, Type type, Type target, out object? result, out string? refusal)
+        /// <param name="threw">Code of the host failed: the reason is its exception.</param>
+        private bool TryFromJson(RqlEngine engine, JsonElement json, Type type, Type target, out object? result, out string? refusal, out bool threw)
         {
             string? error;
             var ok = TryEvaluate(engine, json, type, out result, out error) || TryNumberAsText(engine, json, type, target, out result)
                 || (TryFiniteForm(engine, json, target, out var finite) && engine.TryEvaluateValue(finite, type, out result, out error));
+            threw = !ok && error != null && Thrown.IsMatch(error);
             refusal = ok ? null : RefusalOf(engine, error, target);
             return ok;
         }
