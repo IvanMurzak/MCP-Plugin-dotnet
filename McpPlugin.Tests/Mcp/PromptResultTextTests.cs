@@ -12,6 +12,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -109,7 +110,7 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
         {
             "text", "", "{\"a\":1}", "[1]", "\"quoted\"", "Текст",
             42, -1L, (byte)7, 1.5, 1.5f, 1.10m, true, 'c', double.NaN,
-            Mode.On, DayOfWeek.Friday, BindingFlagsSample,
+            Mode.On, DayOfWeek.Friday, BindingFlags.Public | BindingFlags.Static,
             new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc), new DateTimeOffset(2026, 1, 2, 3, 4, 5, TimeSpan.FromHours(2)), TimeSpan.FromSeconds(90),
             Guid.Parse("0f8fad5b-d9cb-469f-a165-70867728950e"),
             new Uri("https://ai-game.dev/a b"), new Version(1, 2, 3), new System.Numerics.BigInteger(123), typeof(string), new StringBuilder("built"),
@@ -117,8 +118,6 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
             new Named(), new Point(1, 2), new PointStruct(1, "n"), new Custom(new List<int>()), (1, "a"), Tuple.Create(1, "a"), new { A = 1, B = "b" },
             new KeyValuePair<string, int>("k", 1), new KeyValuePair<string, Point>("k", new Point(1, 2)), (1, (2, Mode.On)), (1, (string?)null),
         }.Select(v => new[] { v });
-
-        const System.Reflection.BindingFlags BindingFlagsSample = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static;
 
         [Theory]
         [MemberData(nameof(Unchanged), DisableDiscoveryEnumeration = true)]

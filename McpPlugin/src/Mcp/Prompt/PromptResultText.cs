@@ -13,7 +13,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using System.Text.Json;
 using com.IvanMurzak.ReflectorNet;
 using com.IvanMurzak.ReflectorNet.Utils;
 using Microsoft.Extensions.Logging;
@@ -28,12 +27,12 @@ namespace com.IvanMurzak.McpPlugin
     {
         public static string From(object result, Reflector reflector, ILogger? logger)
         {
-            if (ReadsWell(result, reflector.JsonSerializerOptions))
+            if (ReadsWell(result, reflector))
                 return result.ToString()!;
 
             try
             {
-                var json = System.Text.Json.JsonSerializer.Serialize(result, result.GetType(), reflector.JsonSerializerOptions);
+                var json = reflector.JsonSerializer.Serialize(result, result.GetType());
                 return json.StartsWith("\"", StringComparison.Ordinal)
                     ? System.Text.Json.JsonSerializer.Deserialize<string>(json)!
                     : json;
@@ -51,7 +50,7 @@ namespace com.IvanMurzak.McpPlugin
         /// lose precision. A type that writes its own ToString does, unless that text only lists the members (records, tuples,
         /// key-value pairs, anonymous types) and one of them does not read well. Anything else has just its type name.
         /// </summary>
-        private static bool ReadsWell(object? value, JsonSerializerOptions options)
+        private static bool ReadsWell(object? value, Reflector reflector)
         {
             if (value == null)
                 return true;
@@ -60,7 +59,7 @@ namespace com.IvanMurzak.McpPlugin
             if (TypeUtils.IsPrimitive(type))
                 return true;
 
-            var converter = options.Converters.FirstOrDefault(c => c.CanConvert(type));
+            var converter = reflector.JsonSerializer.GetJsonConverter(type);
             if (converter != null && converter.GetType().Assembly != typeof(Reflector).Assembly)
                 return false;
 
@@ -68,7 +67,7 @@ namespace com.IvanMurzak.McpPlugin
             if (toString.DeclaringType == typeof(object) || toString.DeclaringType == typeof(ValueType))
                 return false;
 
-            return !ListsMembers(type, toString) || Members(value, type).All(member => ReadsWell(member, options));
+            return !ListsMembers(type, toString) || Members(value, type).All(member => ReadsWell(member, reflector));
         }
 
         private static bool ListsMembers(Type type, MethodInfo toString)
