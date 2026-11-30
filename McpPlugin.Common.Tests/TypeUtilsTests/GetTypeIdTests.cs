@@ -223,7 +223,7 @@ namespace com.IvanMurzak.ReflectorNet.Tests.TypeUtilsTests
         #region Test Data - This Assembly Types
 
         /// <summary>
-        /// Types from ReflectorNet.Tests assembly.
+        /// Types of this assembly.
         /// </summary>
         public static readonly Dictionary<string, Type> ThisAssemblyTypes = new Dictionary<string, Type>
         {
@@ -252,7 +252,7 @@ namespace com.IvanMurzak.ReflectorNet.Tests.TypeUtilsTests
         #region Test Data - ReflectorNet Types
 
         /// <summary>
-        /// Types from the main ReflectorNet library.
+        /// Types of McpPlugin.Common.
         /// </summary>
         public static readonly Dictionary<string, Type> ReflectorNetTypes = new Dictionary<string, Type>
         {
@@ -260,7 +260,6 @@ namespace com.IvanMurzak.ReflectorNet.Tests.TypeUtilsTests
             ["com.IvanMurzak.ReflectorNet.Reflector"] = typeof(Reflector),
             ["com.IvanMurzak.ReflectorNet.Model.MethodRef"] = typeof(MethodRef),
             ["com.IvanMurzak.ReflectorNet.Model.Logs"] = typeof(Logs),
-            ["com.IvanMurzak.ReflectorNet.Model.MethodRef"] = typeof(MethodRef),
             ["com.IvanMurzak.ReflectorNet.Model.MethodData"] = typeof(MethodData),
 
             // Arrays
@@ -276,7 +275,7 @@ namespace com.IvanMurzak.ReflectorNet.Tests.TypeUtilsTests
         #region Test Data - Outer Assembly Types
 
         /// <summary>
-        /// Types from ReflectorNet.Tests.OuterAssembly (cross-assembly testing).
+        /// Types of McpPlugin.Common.Tests.OuterAssembly (cross-assembly testing).
         /// </summary>
         public static readonly Dictionary<string, Type> OuterAssemblyTypes = new Dictionary<string, Type>
         {

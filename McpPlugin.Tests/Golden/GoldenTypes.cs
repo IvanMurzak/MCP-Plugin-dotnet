@@ -153,6 +153,8 @@ namespace com.IvanMurzak.McpPlugin.Tests.Golden
         public static readonly Type[] Framework = { typeof(MethodInfo), typeof(PropertyInfo), typeof(FieldInfo), typeof(ParameterInfo), typeof(ConstructorInfo), typeof(Exception), typeof(ArgumentException) };
 
         public static IEnumerable<Type> Schemas => Scalars.Concat(Nullables).Concat(Objects).Concat(Collections).Concat(Special);
+        /// <summary>A smaller set, for prompts and resources.</summary>
+        public static IEnumerable<Type> Common => Scalars.Concat(Nullables).Concat(Objects).Concat(Collections.Take(8));
         public static IEnumerable<Type> All => Schemas.Concat(Framework);
     }
 }

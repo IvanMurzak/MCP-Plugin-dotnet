@@ -10,8 +10,6 @@
 
 using System;
 using System.Text.Json;
-using com.IvanMurzak.ReflectorNet.Model;
-using Microsoft.Extensions.Logging;
 
 namespace com.IvanMurzak.ReflectorNet
 {

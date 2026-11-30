@@ -23,6 +23,7 @@ using com.IvanMurzak.McpPlugin.Common;
 using com.IvanMurzak.McpPlugin.Common.Model;
 using com.IvanMurzak.ReflectorNet;
 using com.IvanMurzak.ReflectorNet.Json;
+using com.IvanMurzak.ReflectorNet.Model;
 using com.IvanMurzak.ReflectorNet.Utils;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
@@ -32,8 +33,8 @@ namespace com.IvanMurzak.McpPlugin.Tests.Golden
 {
     /// <summary>
     /// What an agent sees of a reflected tool, prompt or resource, for a wide set of types: schemas, how every form of an argument
-    /// is read, errors, results and the SignalR JSON. Recorded with ReflectorNet
-    /// as a package, before its code moved into McpPlugin.Common and McpPlugin.
+    /// is read, errors, results and the SignalR JSON. Recorded when this was the ReflectorNet package; changed since only
+    /// where its object layer went (mostly <c>serialized-member-arguments</c>).
     /// </summary>
     [Collection("McpPlugin")]
     public class ToolJsonGoldenTests
@@ -165,6 +166,23 @@ namespace com.IvanMurzak.McpPlugin.Tests.Golden
             catch (Exception ex) { return $"!!{ex.GetType().Name}: {ex.Message}"; }
         }
 
+        // The type as a parameter without and with a default value.
+        static bool TryTools(GoldenFile golden, Type type, out RunTool tool, out RunTool withDefault)
+        {
+            tool = withDefault = null!;
+            try
+            {
+                tool = Tool(new Reflector(), Closed(nameof(Methods.Take), type));
+                withDefault = Tool(new Reflector(), Closed(nameof(Methods.TakeDefault), type));
+                return true;
+            }
+            catch (Exception ex)
+            {
+                golden.Line($"no tool: {ex.Message}");
+                return false;
+            }
+        }
+
         [Fact]
         public void Arguments()
         {
@@ -172,13 +190,8 @@ namespace com.IvanMurzak.McpPlugin.Tests.Golden
             foreach (var type in GoldenTypes.All)
             {
                 golden.Section(Dump.Name(type));
-                RunTool tool, withDefault;
-                try
-                {
-                    tool = Tool(new Reflector(), Closed(nameof(Methods.Take), type));
-                    withDefault = Tool(new Reflector(), Closed(nameof(Methods.TakeDefault), type));
-                }
-                catch (Exception ex) { golden.Line($"no tool: {ex.Message}"); continue; }
+                if (!TryTools(golden, type, out var tool, out var withDefault))
+                    continue;
                 golden.Line($"omitted | {Answer(() => tool.Run("r", new Dictionary<string, JsonElement>()))} | default {Answer(() => withDefault.Run("r", new Dictionary<string, JsonElement>()))} | no arguments {Answer(() => tool.Run("r", (IReadOnlyDictionary<string, JsonElement>?)null))}");
                 golden.Grouped(GoldenTypes.Values, json => Answer(() => tool.Run("r", new Dictionary<string, JsonElement> { ["value"] = Element(json) })));
                 golden.Line($"other case | {Answer(() => tool.Run("r", new Dictionary<string, JsonElement> { ["VALUE"] = Element("1") }))}");
@@ -217,13 +230,8 @@ namespace com.IvanMurzak.McpPlugin.Tests.Golden
             foreach (var type in GoldenTypes.All)
             {
                 golden.Section(Dump.Name(type));
-                RunTool tool, withDefault;
-                try
-                {
-                    tool = Tool(new Reflector(), Closed(nameof(Methods.Take), type));
-                    withDefault = Tool(new Reflector(), Closed(nameof(Methods.TakeDefault), type));
-                }
-                catch (Exception ex) { golden.Line($"no tool: {ex.Message}"); continue; }
+                if (!TryTools(golden, type, out var tool, out var withDefault))
+                    continue;
                 golden.Line($"omitted | {Answer(() => tool.Run("r", CancellationToken.None))} | default {Answer(() => withDefault.Run("r", CancellationToken.None))}");
                 golden.Grouped(Raw(), raw => Answer(() => tool.Run("r", CancellationToken.None, new[] { raw })), raw => Dump.Of(raw));
                 golden.Line($"too many | {Answer(() => tool.Run("r", CancellationToken.None, new object?[] { 1, 2 }))}");
@@ -265,8 +273,8 @@ namespace com.IvanMurzak.McpPlugin.Tests.Golden
             yield return new List<Vec3?> { null, new Vec3() }; yield return new int[,] { { 1, 2 }, { 3, 4 } }; yield return new Complex(1, 2); yield return System.Net.IPAddress.Loopback; yield return new System.Net.IPEndPoint(System.Net.IPAddress.Loopback, 80);
             yield return DateOnly.FromDateTime(new DateTime(2024, 2, 3)); yield return new TimeOnly(1, 2, 3); yield return DateTimeOffset.UnixEpoch; yield return (IntPtr)5; yield return (UIntPtr)6; yield return new InvalidOperationException("boom", new ArgumentException("inner"));
             yield return typeof(Outer.Inner); yield return typeof(Person).Assembly; yield return typeof(Person).GetProperty("Name"); yield return typeof(Node).GetField("x"); yield return typeof(Signatures).GetMethod("Mixed"); yield return typeof(Frozen).GetConstructors()[0]; yield return typeof(Signatures).GetMethod("Mixed")!.GetParameters()[0];
-            yield return new com.IvanMurzak.ReflectorNet.Model.MethodRef(typeof(Signatures).GetMethod("Described")!); yield return new com.IvanMurzak.ReflectorNet.Model.MethodData(new Reflector(), typeof(Signatures).GetMethod("Described")!);
-            yield return new com.IvanMurzak.ReflectorNet.Model.LogEntry { Message = "m", Depth = 1, Type = com.IvanMurzak.ReflectorNet.Model.LogType.Error };
+            yield return new MethodRef(typeof(Signatures).GetMethod("Described")!); yield return new MethodData(new Reflector(), typeof(Signatures).GetMethod("Described")!);
+            yield return new LogEntry { Message = "m", Depth = 1, Type = LogType.Error };
             yield return ResponseCallTool.Success("raw"); yield return ResponseCallTool.Error("bad"); yield return ResponseCallValueTool<Vec3>.Error("typed");
         }
 
@@ -292,7 +300,7 @@ namespace com.IvanMurzak.McpPlugin.Tests.Golden
         public void Prompts()
         {
             var golden = new GoldenFile();
-            foreach (var type in GoldenTypes.Scalars.Concat(GoldenTypes.Nullables).Concat(GoldenTypes.Objects).Concat(GoldenTypes.Collections.Take(8)))
+            foreach (var type in GoldenTypes.Common)
             {
                 var prompt = RunPrompt.CreateFromStaticMethod(new Reflector(), "prompt", NullLogger.Instance, Closed(nameof(Methods.Take), type));
                 golden.Section(Dump.Name(type));
@@ -322,7 +330,7 @@ namespace com.IvanMurzak.McpPlugin.Tests.Golden
         public void Resources()
         {
             var golden = new GoldenFile();
-            foreach (var type in GoldenTypes.Scalars.Concat(GoldenTypes.Nullables).Concat(GoldenTypes.Objects).Concat(GoldenTypes.Collections.Take(8)))
+            foreach (var type in GoldenTypes.Common)
             {
                 var resource = RunResourceContent.CreateFromStaticMethod(new Reflector(), NullLogger.Instance, typeof(ResourceMethods).GetMethod(nameof(ResourceMethods.Read))!.MakeGenericMethod(type));
                 golden.Section(Dump.Name(type));

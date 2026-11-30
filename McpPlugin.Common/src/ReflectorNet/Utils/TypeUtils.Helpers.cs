@@ -10,7 +10,6 @@
 
 using System;
 using System.Collections.Generic;
-using com.IvanMurzak.ReflectorNet.Model;
 
 namespace com.IvanMurzak.ReflectorNet.Utils
 {

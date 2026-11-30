@@ -49,8 +49,6 @@ namespace com.IvanMurzak.ReflectorNet.Tests.SchemaTests
                 reflector: null,
                 methodInfo: methodInfo,
                 typeof(GameObjectRef),
-                typeof(GameObjectRefList),
-                typeof(GameObjectRef),
                 typeof(GameObjectRefList));
 
             TestMethodInputs_PropertyRefs(

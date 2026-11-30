@@ -64,7 +64,6 @@ namespace com.IvanMurzak.ReflectorNet.Tests.Model
                 typeof(MethodRef),
                 typeof(Logs),
                 typeof(MethodData),
-                typeof(MethodRef),
                 typeof(MethodInfo)
             };
 

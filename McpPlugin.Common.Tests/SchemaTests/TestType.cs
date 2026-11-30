@@ -17,7 +17,7 @@ using Xunit.Abstractions;
 
 namespace com.IvanMurzak.ReflectorNet.Tests.SchemaTests
 {
-    public partial class TestType : BaseTest
+    public class TestType : BaseTest
     {
         public TestType(ITestOutputHelper output) : base(output) { }
 

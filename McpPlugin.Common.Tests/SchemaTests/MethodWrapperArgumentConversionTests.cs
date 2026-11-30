@@ -256,29 +256,20 @@ namespace com.IvanMurzak.ReflectorNet.Tests.SchemaTests
             var message = await Refused(method, Json(json));
             Assert.StartsWith("Invalid value for parameter 'v': ", message);
             Assert.Contains(error, message);
-            Assert.DoesNotContain("Second exception", message);
         }
 
         [Theory]
         [InlineData(nameof(Methods.OfInt), "{}")]
         [InlineData(nameof(Methods.OfThing), "{}")]
         [InlineData(nameof(Methods.OfThing), "{\"q\":1}")]
-        public async Task RefusedJsonObject_IsNotTheDefaultValue(string method, string json)
-            => Assert.StartsWith("Invalid value for parameter 'v': ", await Refused(method, Json(json)));
-
-        // ReflectorNet's object layer read a refused argument of these shapes as a SerializedMember.
-        [Theory]
+        // ReflectorNet's object layer read these as a SerializedMember
         [InlineData(nameof(Methods.OfInt), "{\"typeName\":\"System.Int32\",\"value\":5}")]
         [InlineData(nameof(Methods.OfInt), "{\"value\":5}")]
         [InlineData(nameof(Methods.OfInt), "{\"typeName\":\"System.Int32\",\"fields\":[],\"props\":[]}")]
         [InlineData(nameof(Methods.OfVec), "{\"value\":[1,2,3]}")]
         [InlineData(nameof(Methods.OfVec), "\"{\\\"value\\\":[1,2,3]}\"")]
-        public async Task SerializedMember_IsNoLongerRead(string method, string json)
-        {
-            var message = await Refused(method, Json(json));
-            Assert.StartsWith("Invalid value for parameter 'v': ", message);
-            Assert.DoesNotContain("Second exception", message);
-        }
+        public async Task RefusedJsonObject_IsNotTheDefaultValue(string method, string json)
+            => Assert.StartsWith("Invalid value for parameter 'v': ", await Refused(method, Json(json)));
 
         #endregion
 

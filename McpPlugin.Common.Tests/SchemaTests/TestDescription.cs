@@ -66,15 +66,9 @@ namespace com.IvanMurzak.ReflectorNet.Tests.SchemaTests
             TestClassMembersDescription(typeof(MethodRef), reflector);
             TestClassMembersDescription(typeof(MethodData), reflector);
 
-            // MethodRef and Logs use custom converters with descriptions
-            // Let's test their schema generation separately
-            var serializedMemberSchema = reflector.GetSchema(typeof(MethodRef));
-            Assert.NotNull(serializedMemberSchema);
-            _output.WriteLine($"MethodRef schema: {serializedMemberSchema}");
-
-            var serializedMemberListSchema = reflector.GetSchema(typeof(Logs));
-            Assert.NotNull(serializedMemberListSchema);
-            _output.WriteLine($"Logs schema: {serializedMemberListSchema}");
+            var logsSchema = reflector.GetSchema(typeof(Logs));
+            Assert.NotNull(logsSchema);
+            _output.WriteLine($"Logs schema: {logsSchema}");
         }
 
         [Fact]

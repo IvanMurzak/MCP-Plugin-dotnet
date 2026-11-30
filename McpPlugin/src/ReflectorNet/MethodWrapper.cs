@@ -273,11 +273,11 @@ namespace com.IvanMurzak.ReflectorNet
         }
 
         protected virtual object? GetParameterValue(Reflector reflector, ParameterInfo methodParameter, object? value)
-            => ConvertParameterValue(reflector, methodParameter, value);
+            => ConvertParameterValue(methodParameter, value);
 
         // The conversion both GetParameterValue overloads share. Not virtual: a subclass overrides both overloads, so one must
         // not reach the other's override.
-        private object? ConvertParameterValue(Reflector reflector, ParameterInfo parameter, object? value)
+        private object? ConvertParameterValue(ParameterInfo parameter, object? value)
         {
             var underlyingType = Nullable.GetUnderlyingType(parameter.ParameterType) ?? parameter.ParameterType;
 
@@ -375,7 +375,7 @@ namespace com.IvanMurzak.ReflectorNet
         {
             if (namedParameters != null && namedParameters.TryGetValue(parameter.Name!, out var value))
             {
-                return ConvertParameterValue(reflector, parameter, value);
+                return ConvertParameterValue(parameter, value);
             }
             else if (parameter.HasDefaultValue)
             {

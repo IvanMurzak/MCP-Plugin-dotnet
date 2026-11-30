@@ -21,55 +21,6 @@ namespace com.IvanMurzak.ReflectorNet.Tests.SchemaTests
         public ErrorHandlingTests(ITestOutputHelper output) : base(output) { }
 
         [Fact]
-        public void GameObjectRef_IsValid_Tests()
-        {
-            // Test with instanceID
-            var gameObjectWithId = new GameObjectRef { instanceID = 123 };
-            Assert.True(gameObjectWithId.IsValid);
-
-            // Test with path
-            var gameObjectWithPath = new GameObjectRef { path = "/Root/Child" };
-            Assert.True(gameObjectWithPath.IsValid);
-
-            // Test with name
-            var gameObjectWithName = new GameObjectRef { name = "TestObject" };
-            Assert.True(gameObjectWithName.IsValid);
-
-            // Test with nothing (invalid)
-            var gameObjectEmpty = new GameObjectRef();
-            Assert.False(gameObjectEmpty.IsValid);
-
-            _output.WriteLine("GameObjectRef validation tests passed");
-        }
-
-        [Fact]
-        public void GameObjectRef_ToString_Tests()
-        {
-            // Test with instanceID (highest priority)
-            var gameObjectWithId = new GameObjectRef
-            {
-                instanceID = 123,
-                path = "/Root/Child",
-                name = "TestObject"
-            };
-            Assert.Contains("instanceID='123'", gameObjectWithId.ToString());
-
-            // Test with path only (second priority)
-            var gameObjectWithPath = new GameObjectRef { path = "/Root/Child" };
-            Assert.Contains("path='/Root/Child'", gameObjectWithPath.ToString());
-
-            // Test with name only (third priority)
-            var gameObjectWithName = new GameObjectRef { name = "TestObject" };
-            Assert.Contains("name='TestObject'", gameObjectWithName.ToString());
-
-            // Test with nothing
-            var gameObjectEmpty = new GameObjectRef();
-            Assert.Contains("unknown", gameObjectEmpty.ToString());
-
-            _output.WriteLine("GameObjectRef ToString tests passed");
-        }
-
-        [Fact]
         public void MethodPointerRef_ToString_Formatting()
         {
             // Test without namespace

@@ -102,7 +102,6 @@ namespace com.IvanMurzak.ReflectorNet.Tests.TypeUtilsTests
                 ["com.IvanMurzak.ReflectorNet.Reflector"] = typeof(Reflector),
                 ["com.IvanMurzak.ReflectorNet.Model.MethodRef"] = typeof(MethodRef),
                 ["com.IvanMurzak.ReflectorNet.Model.Logs"] = typeof(Logs),
-                ["com.IvanMurzak.ReflectorNet.Model.MethodRef"] = typeof(MethodRef),
                 ["com.IvanMurzak.ReflectorNet.Model.MethodData"] = typeof(MethodData),
             };
 
@@ -217,7 +216,7 @@ namespace com.IvanMurzak.ReflectorNet.Tests.TypeUtilsTests
         public void GetType_GenericArrayTypes_WithBroadPrefix()
         {
             // Generic array types with System type arguments need a broader prefix
-            // because System.Int32 is not in ReflectorNet assemblies
+            // because System.Int32 is in neither of these assemblies
             // Using no prefix (delegates to standard GetType) for these cases
             var testCases = new Dictionary<string, Type>
             {
@@ -232,7 +231,7 @@ namespace com.IvanMurzak.ReflectorNet.Tests.TypeUtilsTests
         public void GetType_ArrayTypes_WithNonMatchingPrefix()
         {
             // Array of OuterAssembly type should NOT be found with Test assembly prefix only
-            // Note: ReflectorNet.Tests does NOT start with "McpPlugin.Common.Tests.OuterAssembly"
+            // Note: McpPlugin.Common.Tests does NOT start with "McpPlugin.Common.Tests.OuterAssembly"
             var typeName = "com.IvanMurzak.ReflectorNet.OuterAssembly.Model.OuterSimpleClass[]";
 
             // This should return null because OuterSimpleClass is in OuterAssembly, not in Tests
@@ -297,7 +296,7 @@ namespace com.IvanMurzak.ReflectorNet.Tests.TypeUtilsTests
         public void GetType_VerifyAssemblyFiltering_TypeNotFoundInWrongAssembly()
         {
             // Verify that types are actually filtered by assembly
-            // Vector3 is in ReflectorNet.Tests, so it should NOT be found with OuterAssembly prefix
+            // Vector3 is in McpPlugin.Common.Tests, so it should NOT be found with OuterAssembly prefix
             var vectorTypeName = "com.IvanMurzak.ReflectorNet.Tests.Model.Vector3";
 
             var withCorrectPrefix = TypeUtils.GetType(ReflectorNetTestsPrefix, vectorTypeName);
@@ -348,7 +347,7 @@ namespace com.IvanMurzak.ReflectorNet.Tests.TypeUtilsTests
             var testCases = new (Type type, string assemblyPrefix)[]
             {
                 (typeof(MethodRef), ReflectorNetPrefix),
-                (typeof(MethodRef), ReflectorNetPrefix),
+                (typeof(Logs), ReflectorNetPrefix),
                 (typeof(OuterSimpleClass), ReflectorNetOuterPrefix),
                 (typeof(OuterGenericClass<int>), ReflectorNetOuterPrefix),
                 (typeof(Vector3), ReflectorNetTestsPrefix),

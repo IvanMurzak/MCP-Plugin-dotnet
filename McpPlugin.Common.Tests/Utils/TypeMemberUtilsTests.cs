@@ -22,9 +22,8 @@ namespace com.IvanMurzak.ReflectorNet.Tests.Utils
     /// <c>TypeMemberUtils</c> caches into PROCESS-GLOBAL statics, and xunit runs test classes in
     /// parallel, so these tests assert on cache CONTENT - "is this key cached, and is the cached
     /// instance reused?" - never on the cache's total <c>Count</c>. A count assertion silently
-    /// depends on no other test class touching the cache at that moment; since
-    /// <c>TypeMemberUtils.GetField</c>/<c>GetProperty</c> sit on the main <c>TryModify</c> path,
-    /// that is a race any new test elsewhere can lose (observed: a red CI run on exactly that).
+    /// depends on no other test class touching the cache at that moment:
+    /// a race any new test elsewhere can lose (observed: a red CI run on exactly that).
     /// The content assertions are also strictly stronger - they pin WHICH key was cached, and that
     /// a cached null really is a cached null, where a count only claimed that something was cached.
     /// </summary>

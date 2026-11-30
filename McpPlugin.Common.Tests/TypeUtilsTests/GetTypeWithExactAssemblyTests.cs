@@ -124,23 +124,7 @@ namespace com.IvanMurzak.ReflectorNet.Tests.TypeUtilsTests
         [Fact]
         public void GetType_GenericType_StandardNotation_Found()
         {
-            // Note: C# notation List<int> is usually resolved by special logic if supported,
-            // but standard reflection expects `1 notations or assembly qualified ones.
-            // Our implementation has TryResolveCSharpGenericType support.
-
-            // Testing List<MethodRef>
-            // Since List<> is in System.Private.CoreLib (or similar) but T is in ReflectorNet,
-            // finding this via "Assembly" based lookup is tricky.
-            // The method signature is GetType(Assembly assembly, ...)
-            // If we ask for List<MethodRef> on SystemAssembly, it might fail because it can't resolve MethodRef easily
-            // unless fully qualified.
-
-            // Let's test a generic type DEFINED in the target assembly.
-            // We need a generic type in one of our assemblies.
-            // Let's look for one or generic usage.
-            // Assuming TypeUtils.Cache.cs uses LruCache<K,V> which is in ReflectorNet assembly?
-            // No, LruCache is in Utils namespace.
-
+            // A generic type defined in the assembly: List<MethodRef> is not one of them.
             var expectedType = typeof(com.IvanMurzak.ReflectorNet.Utils.LruCache<string, Type>);
 
             // Test C# syntax

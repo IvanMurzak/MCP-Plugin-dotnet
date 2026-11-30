@@ -265,7 +265,7 @@ namespace com.IvanMurzak.ReflectorNet.Tests.ReflectorTests
         public void GetSerializableFields_PrimitiveType_ReturnsNull()
         {
             var reflector = new Reflector();
-            // PrimitiveReflectionConverter returns null for fields
+            // a primitive has no members
             var fields = reflector.GetSerializableFields(typeof(int));
             Assert.Null(fields);
         }
@@ -274,7 +274,7 @@ namespace com.IvanMurzak.ReflectorNet.Tests.ReflectorTests
         public void GetSerializableProperties_PrimitiveType_ReturnsNull()
         {
             var reflector = new Reflector();
-            // PrimitiveReflectionConverter returns null for properties
+            // a primitive has no members
             var props = reflector.GetSerializableProperties(typeof(int));
             Assert.Null(props);
         }

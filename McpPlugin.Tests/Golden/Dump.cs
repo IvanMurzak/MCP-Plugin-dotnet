@@ -10,7 +10,6 @@
 
 using System;
 using System.Collections;
-using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
@@ -45,9 +44,11 @@ namespace com.IvanMurzak.McpPlugin.Tests.Golden
             }
             var type = value.GetType();
             if (type.IsEnum) return $"{type.Name}.{value}";
-            if (value is IFormattable f && (type.Namespace ?? "").StartsWith("System", StringComparison.Ordinal)) return $"{type.Name} {f.ToString(null, CultureInfo.InvariantCulture)}";
-            if ((type.Namespace ?? "").StartsWith("System", StringComparison.Ordinal) && !(value is IEnumerable) && (type.IsPrimitive || type == typeof(Uri) || type == typeof(Version) || type.Namespace == "System.Net"))
-                return $"{type.Name} {value}";
+            if ((type.Namespace ?? "").StartsWith("System", StringComparison.Ordinal))
+            {
+                if (value is IFormattable f) return $"{type.Name} {f.ToString(null, CultureInfo.InvariantCulture)}";
+                if (value is Uri || value is Version || (type.Namespace == "System.Net" && !(value is IEnumerable))) return $"{type.Name} {value}";
+            }
             if (depth > 5) return "…";
             if (value is IEnumerable items)
                 return Name(type) + "[" + string.Join(", ", items.Cast<object?>().Take(20).Select(i => Of(i, depth + 1))) + "]";

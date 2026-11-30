@@ -112,8 +112,7 @@ namespace com.IvanMurzak.ReflectorNet.Utils
                 && (!_inputSchemaScope || TypeMemberUtils.IsDeserializerWritable(member));
 
         /// <summary>
-        /// Generate a JSON schema from a type using ReflectorNet's introspection capabilities.
-        /// This method uses the Reflector's converter system to understand the type structure.
+        /// The schema of a type without a converter that describes it: its items, or its serializable fields and properties.
         /// </summary>
         JsonNode GenerateSchemaFromType(Reflector reflector, Type type, JsonObject defines)
         {
