@@ -41,7 +41,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
             // Handle direct number tokens
             if (reader.TokenType == JsonTokenType.Number)
             {
-                return reader.GetDouble();
+                return RoundTripNumber.ReadDouble(ref reader);
             }
 
             // Handle string tokens
@@ -70,7 +70,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
         private static double ParseDouble(string stringValue)
         {
             if (double.TryParse(stringValue, NumberStyles.Float, CultureInfo.InvariantCulture, out var result))
-                return result;
+                return result == 0 && RoundTripNumber.IsNegative(stringValue) ? -0d : result;
             throw new JsonException($"Unable to convert '{stringValue}' to {typeof(double).GetTypeId()}.");
         }
     }

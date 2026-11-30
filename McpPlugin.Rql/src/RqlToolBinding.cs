@@ -182,15 +182,14 @@ namespace com.IvanMurzak.McpPlugin.Rql
             throw Refused(parameter, name == null ? error : error + Host.RefByNameHint(name), expected);
         }
 
-        // Null for a struct: a value only where its JSON converter takes it.
+        // Null for a struct: a value only where its JSON converter or its adapter takes it.
         private object? Null(ParameterInfo parameter)
         {
             object? result = null;
             string? expected = null;
             Host.Run(Host.IsPlainArgument(parameter.ParameterType, default), engine =>
             {
-                expected = engine.Types.Info(parameter.ParameterType).JsonConverterName != null && engine.TryConvertValue(null, parameter.ParameterType, out result, out _)
-                    ? null : Host.TypeText(engine, parameter.ParameterType);
+                expected = engine.TryConvertValue(null, parameter.ParameterType, out result, out _) ? null : Host.TypeText(engine, parameter.ParameterType);
                 return true;
             });
             return expected == null ? result : throw Refused(parameter, "null is not allowed", expected);
@@ -208,6 +207,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
 
         // ------------------------------------------------------------ results
 
+        // A host may show a value that no method returned: it has no method.
         public virtual ResponseCallTool? Result(MethodInfo method, object? value)
         {
             switch (value)
@@ -237,11 +237,11 @@ namespace com.IvanMurzak.McpPlugin.Rql
         }
 
         // What a method gives the agent: the value a task has, not the task.
-        private static Type Returned(MethodInfo method)
+        private static Type? Returned(MethodInfo? method)
         {
-            for (var type = method.ReturnType; type != null; type = type.BaseType)
+            for (var type = method?.ReturnType; type != null; type = type.BaseType)
                 if (type.IsGenericType && (type.GetGenericTypeDefinition() == typeof(Task<>) || type.GetGenericTypeDefinition() == typeof(ValueTask<>))) return type.GetGenericArguments()[0];
-            return method.ReturnType;
+            return method?.ReturnType;
         }
 
         /// <summary>

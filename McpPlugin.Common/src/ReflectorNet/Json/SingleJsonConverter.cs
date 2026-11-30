@@ -41,8 +41,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
             // Handle direct number tokens
             if (reader.TokenType == JsonTokenType.Number)
             {
-                // As a float: 3.4028235E+38, the shortest text of the largest float, is more than it as a double.
-                var value = reader.TryGetSingle(out var single) ? single : (float)reader.GetDouble();
+                var value = RoundTripNumber.ReadSingle(ref reader);
                 if (float.IsInfinity(value))
                     throw new JsonException(FormattableString.Invariant($"Value {reader.GetDouble()} is out of range for {typeof(float).GetTypeId()}."));
                 return value;
@@ -74,7 +73,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
         private static float ParseSingle(string stringValue)
         {
             if (float.TryParse(stringValue, NumberStyles.Float, CultureInfo.InvariantCulture, out var result))
-                return result;
+                return result == 0 && RoundTripNumber.IsNegative(stringValue) ? -0f : result;
             throw new JsonException($"Unable to convert '{stringValue}' to {typeof(float).GetTypeId()}.");
         }
     }

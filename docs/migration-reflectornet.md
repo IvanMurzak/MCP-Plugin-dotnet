@@ -65,7 +65,7 @@ Rebuild everything that was compiled against ReflectorNet, extensions too.
 | `Reflector.Deserialize`, `DeserializeValueSerializedMember` | `Reflector.JsonSerializer.Deserialize` |
 | `Reflector.TryModify`, `TryPatch`, `TryModifyAt` | RQL `set` (`rql-mutate`, `RqlEngine`), or assign the members |
 | `Reflector.TryReadAt`, `View`, `Grep` | An RQL query (`rql-query`, `RqlEngine`) |
-| `Reflector.FindMethod`, `MethodCall`, `AllMethods` | RQL `call`; `MethodWrapper.Create` invokes a `MethodInfo` you have |
+| `Reflector.FindMethod`, `MethodCall`, `AllMethods` | RQL `call`; for a `MethodInfo` you have, `MethodWrapper.Create` / `CreateFromInstance` and `InvokeDict` |
 | `Reflector.AreEqual` | `object.Equals`; RQL `==` |
 | `Reflector.Error`, `ExtensionsMethodInfo`, `ExtensionsMethodPointerRef`, `ExtensionsSerializedMemberList`, `Print`, `Printer` | Your own text |
 | `TypeUtils.GetTypeWithNamePriority`, `GetTypeWithObjectPriority`, `GetTypeWithValuePriority` | `TypeUtils.GetType(name)` and `obj.GetType()` |
@@ -88,7 +88,7 @@ public sealed class MyModule : IRqlModule
 sealed class HealthAdapter : RqlTypeAdapter<Health>
 {
     public override string Description => "Health: {current, max}";
-    protected override void Members(MemberTable<Health> m) => m.Untyped.Hide("Cache");
+    protected override void Members(MemberTable<Health> m) => m.Hide("Cache");
 }
 ```
 
@@ -98,8 +98,8 @@ Every line names the assembly, module or tool it is about. `{…}` stands for wh
 
 ### `Assembly '{Assembly}' cannot be loaded completely. Missing: {Missing}. Skipped: {Skipped}.`
 
-Warning. Types of the assembly need types that do not exist: those tools are not registered, all others are. When it was compiled
-against ReflectorNet, the line adds `Types of ReflectorNet's object layer (SerializedMember, reflection converters) no longer exist`:
+Warning (debug for an assembly that uses neither McpPlugin nor ReflectorNet). Types of the assembly need types that do not exist: those tools are not registered, all others are. When it was compiled
+against ReflectorNet and what is missing is ReflectorNet's, the line adds `Types of ReflectorNet's object layer (SerializedMember, reflection converters) no longer exist`:
 replace what `Missing` names ([Removed API](#removed-api)) and rebuild. `Missing: ReflectorNet`: the assembly itself is not there;
 [change the references](#change-the-references) and rebuild, or [add the facade](#the-600-facade).
 

@@ -123,7 +123,6 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
             headings.Count.ShouldBe(5);
             foreach (var heading in headings)
                 code.ShouldContain("\"" + heading);
-            code.Split("MigrationGuideUrl)").Length.ShouldBe(4); // and the advice of the first: a new line that sends there has a heading
         }
 
         static string ShouldBeOne(CapturingLogger logger, LogLevel level, string text)

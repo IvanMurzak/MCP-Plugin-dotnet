@@ -63,6 +63,22 @@ namespace com.IvanMurzak.ReflectorNet.Tests.JsonConverterTests
             Assert.Equal(BitConverter.DoubleToInt64Bits(value), BitConverter.DoubleToInt64Bits(Json.Deserialize<double>(text)));
         }
 
+        static void IsTextOf(float value)
+        {
+            var text = RoundTripNumber.Text(value);
+            Assert.Equal(value, float.Parse(text, CultureInfo.InvariantCulture));
+            Assert.Equal(JsonSerializer.Serialize(value), text);
+        }
+
+        static void IsTextOf(double value)
+        {
+            var text = RoundTripNumber.Text(value);
+            Assert.Equal(value, double.Parse(text, CultureInfo.InvariantCulture));
+            var dotNet = JsonSerializer.Serialize(value);
+            if (value.Equals(double.Parse(dotNet, CultureInfo.InvariantCulture))) // .NET 9 writes 2^-25 as another number
+                Assert.Equal(dotNet, text);
+        }
+
         [Fact]
         public void AnyNumberIsTheTextOfDotNet()
         {
@@ -73,21 +89,21 @@ namespace com.IvanMurzak.ReflectorNet.Tests.JsonConverterTests
                 random.NextBytes(bytes);
                 var single = BitConverter.ToSingle(bytes, 0);
                 if (!float.IsNaN(single) && !float.IsInfinity(single))
-                    Assert.Equal(JsonSerializer.Serialize(single), RoundTripNumber.Text(single));
+                    IsTextOf(single);
                 var number = BitConverter.ToDouble(bytes, 0);
                 if (!double.IsNaN(number) && !double.IsInfinity(number))
-                    Assert.Equal(JsonSerializer.Serialize(number), RoundTripNumber.Text(number));
+                    IsTextOf(number);
                 var near = (float)Math.Round((random.NextDouble() - 0.5) * Math.Pow(10, random.Next(12)), random.Next(8));
-                Assert.Equal(JsonSerializer.Serialize(near), RoundTripNumber.Text(near));
+                IsTextOf(near);
             }
             for (var exponent = 0; exponent < 255; exponent++)
                 foreach (var bits in new[] { 0, 1, 0x7FFFFF })
                     if ((exponent | bits) != 0)
-                        Assert.Equal(JsonSerializer.Serialize(Float(exponent << 23 | bits)), RoundTripNumber.Text(Float(exponent << 23 | bits)));
+                        IsTextOf(Float(exponent << 23 | bits));
             for (var exponent = 0L; exponent < 2047; exponent++)
                 foreach (var bits in new[] { 0, 1, 0xFFFFFFFFFFFFF })
                     if ((exponent | bits) != 0)
-                        Assert.Equal(JsonSerializer.Serialize(BitConverter.Int64BitsToDouble(exponent << 52 | bits)), RoundTripNumber.Text(BitConverter.Int64BitsToDouble(exponent << 52 | bits)));
+                        IsTextOf(BitConverter.Int64BitsToDouble(exponent << 52 | bits));
         }
 
         [Theory]
@@ -95,6 +111,43 @@ namespace com.IvanMurzak.ReflectorNet.Tests.JsonConverterTests
         [InlineData("-1e39")]
         public void BeyondTheLargestFloatIsRefused(string json)
             => Assert.Contains("is out of range for", Assert.ThrowsAny<Exception>(() => Json.Deserialize<float>(json)).Message);
+
+        // What a runtime without exact formatting writes with: the layout is that of any number.
+        [Theory]
+        [InlineData(false), InlineData(true)]
+        public void NumbersAreLaidOutAsOthers(bool indented)
+        {
+            string Written(Action<Utf8JsonWriter, double> write)
+            {
+                using var stream = new System.IO.MemoryStream();
+                using (var writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = indented }))
+                {
+                    writer.WriteStartObject();
+                    writer.WritePropertyName("a");
+                    write(writer, 1.5);
+                    writer.WriteStartArray("b");
+                    write(writer, -0d);
+                    write(writer, 1e-5);
+                    writer.WriteEndArray();
+                    writer.WriteEndObject();
+                }
+                return System.Text.Encoding.UTF8.GetString(stream.ToArray());
+            }
+            var expected = Written((writer, value) => writer.WriteNumberValue(value));
+            Assert.Equal(expected, Written((writer, value) => RoundTripNumber.WriteText(writer, RoundTripNumber.Text(value))));
+            Assert.Equal(expected, Written(RoundTripNumber.Write));
+        }
+
+        [Fact]
+        public void TheSignOfZeroIsKept()
+        {
+            Assert.True(float.IsNegative(Json.Deserialize<float>("-0.0")));
+            Assert.True(double.IsNegative(Json.Deserialize<double>("\"-0\"")));
+            Assert.False(double.IsNegative(Json.Deserialize<double>("0")));
+            var complex = Json.Deserialize<System.Numerics.Complex>(Json.Serialize(new System.Numerics.Complex(-0d, 0.1)));
+            Assert.True(double.IsNegative(complex.Real));
+            Assert.Equal(0.1, complex.Imaginary);
+        }
 
         [Fact]
         public void TextOfNoCulture()

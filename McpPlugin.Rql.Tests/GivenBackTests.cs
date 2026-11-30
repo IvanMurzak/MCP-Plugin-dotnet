@@ -17,6 +17,8 @@ using com.IvanMurzak.McpPlugin.Common;
 using com.IvanMurzak.McpPlugin.Common.Model;
 using Shouldly;
 using Xunit;
+using global::Rql.Execution;
+using TypeInfo = global::Rql.Execution.TypeInfo;
 
 namespace com.IvanMurzak.McpPlugin.Rql.Tests
 {
@@ -125,6 +127,19 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
         [InlineData("\"ref(\\\"FakeNode#1\\\")\"", "!without quotes")]
         [InlineData("{$ref: \"Lamp\"}", "!malformed reference 'Lamp'")]
         [InlineData("[a,b]", "!")]
+        [InlineData("[[FakeNode#9(Gone)]]", "!")]
+        [InlineData("[[FakeNode#1(Lamp)]]", "!")]
+        [InlineData("[[1,2]]", "!")]
+        [InlineData("[[{Text:a}]]", "!")]
+        [InlineData("[ref(\"FakeNode#9\").Name]", "!")]
+        [InlineData("[fake.find(\"Gone\").Name - 1]", "!")]
+        [InlineData("[\"a]\",…+2", "!shortened")]
+        [InlineData("[[Managers]]", "[[Managers]]")]
+        [InlineData("[[Level-1]]", "[[Level-1]]")]
+        [InlineData("[[[x]]]", "[[[x]]]")]
+        [InlineData("[Loading…]", "[Loading…]")]
+        [InlineData("[UI] Loading…", "[UI] Loading…")]
+        [InlineData("{0} wait…", "{0} wait…")]
         [InlineData("[]", "!")]
         [InlineData("12 results", "12 results")]
         [InlineData("3 results found:\nx", "3 results found:\nx")]
@@ -170,10 +185,35 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
         [InlineData("Loading…", "Loading…")]
         [InlineData("Issue#12(fix)", "Issue#12(fix)")]
         [InlineData("3 results\na", "3 results\na")]
+        [InlineData("( Issue#12 )", "( Issue#12 )")]
+        [InlineData("[Issue#12]", "[Issue#12]")]
+        [InlineData("[Loading…]", "[Loading…]")]
+        [InlineData("[INFO] a: [loading…]", "[INFO] a: [loading…]")]
+        [InlineData("{count:N0} items loading…", "{count:N0} items loading…")]
+        [InlineData("{user: hi} please wait…", "{user: hi} please wait…")]
+        [InlineData("[UI] Loading…", "[UI] Loading…")]
+        [InlineData("{x}", "{x}")]
+        [InlineData("Page#1(x).Title", "Page#1(x).Title")]
         [InlineData("-5", -5d)]
         [InlineData("5", 5d)]
         [InlineData("Enemy#2", "Enemy#2")]
         public void AnyValueOfAText(string text, object expected) => Given(typeof(object), Json(text)).ShouldBe(expected);
+
+        // What names an object, a type or what was left out is no text.
+        [Theory]
+        [InlineData("{$type:\"com.IvanMurzak.McpPlugin.Rql.Tests.GivenBackTests+Dog\",Nope:1}")]
+        [InlineData("[{$type:\"com.IvanMurzak.McpPlugin.Rql.Tests.GivenBackTests+Dog\",Nope:1}]")]
+        [InlineData("{Age:3,X:error(getter-threw)}")]
+        [InlineData("{Age: 3, Bark: …}")]
+        [InlineData("{Age:3, X: …, B: 1}")]
+        [InlineData("[FakeNode#1(Lamp),…+3]")]
+        [InlineData("{a: FakeNode#9(Gone), b: …}")]
+        [InlineData("( FakeNode#9 )")]
+        [InlineData("( ref(\"Gone#9\") )")]
+        [InlineData("{a: fake.find(\"Gone\")}")]
+        [InlineData("[fake.find(\"Gone\")]")]
+        [InlineData("{a: ref(\"FakeNode#9\").Name}")]
+        public void NoTextWhereAnyValueIsTaken(string text) => Refused(typeof(object), Json(text));
 
         [Theory]
         [InlineData(typeof(Uri), "http://x/a…")]
@@ -246,5 +286,75 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
             var shown = Calls.Text(Binding.Result(typeof(Tools).GetMethod(nameof(Tools.Any))!, new ResponseCallTool { StructuredContent = json, Content = new List<ContentBlock>() })!);
             shown.ShouldBe("id: a-1\nof: {id: \"a-1\", path: \"a/b\", word: up, yes: \"True\", \"é\": 1}\nlist: [\"a.b\", c]");
         }
+
+        // ------------------------------------------------------------ what is gone
+
+        public struct Handle { public int Value { get; set; } }
+        public struct Def { public Handle A { get; set; } public int N { get; set; } }
+        private sealed class HandleAdapter : RqlTypeAdapter<Handle> { protected override bool? Alive(Handle h) => h.Value != 0; }
+        private sealed class NamedHandleAdapter : RqlTypeAdapter
+        {
+            public NamedHandleAdapter() : base(typeof(Handle)) { }
+            public override AdapterOutcome TryCoerce(object? value, Type target, RqlKernel kernel, out object? result, out string? reason)
+            {
+                (result, reason) = (null, value == null ? "a handle is not null" : null);
+                return reason == null ? AdapterOutcome.NotHandled : AdapterOutcome.Failed;
+            }
+        }
+        private sealed class HandleHost : FakeHost
+        {
+            public HandleHost() { Rql!.AddAdapter(new HandleAdapter()); }
+            protected internal override bool IsEngineType(Type type) => base.IsEngineType(type) || type == typeof(Def) || type == typeof(Handle);
+            protected internal override IReadOnlyList<KeyValuePair<string, MemberAccessor>>? JsonMembers(TypeInfo info) => LiteralMembers(info);
+        }
+
+        [Fact]
+        public void ADeadHandleIsNullInJson()
+        {
+            var options = new JsonSerializerOptions { Converters = { new RqlJsonConverter(new HandleHost()) } };
+            JsonSerializer.Serialize(default(Def), options).ShouldBe("{\"A\":null,\"N\":0}");
+            JsonSerializer.Serialize(new Def { A = new Handle { Value = 5 } }, options).ShouldBe("{\"A\":{\"Value\":5},\"N\":0}");
+            Should.Throw<JsonException>(() => JsonSerializer.Deserialize<Def>("{\"A\":null}", options)).Message.ShouldContain("leave the key out");
+            var host = new HandleHost();
+            host.Rql!.AddAdapter(new NamedHandleAdapter());
+            options = new JsonSerializerOptions { Converters = { new RqlJsonConverter(host) } };
+            foreach (var (type, json) in new[] { (typeof(Def), "{\"A\":null}"), (typeof(Handle), "null") })
+            {
+                Should.Throw<JsonException>(() => JsonSerializer.Deserialize(json, type, options)).Message.ShouldContain("a handle is not null");
+                Should.Throw<ArgumentException>(() => Calls.TryConvert(new RqlToolBinding(host), type, json, out _)).Message.ShouldContain(type == typeof(Def) ? "a handle is not null" : "null is not allowed");
+            }
+            Should.Throw<ArgumentException>(() => Calls.TryConvert(new RqlToolBinding(new HandleHost()), typeof(Handle), "null", out _)).Message.ShouldStartWith("'value': null is not allowed.");
+        }
+
+        [Fact]
+        public void AReferenceToWhatIsGoneIsStaleNotNull()
+        {
+            var host = new FakeHost();
+            var gone = new FakeNode { Id = -1, Name = "Gone" };
+            host.Rql!.ResolveStableRef = (type, id) => id == "3" ? gone : null;
+            host.Rql.AddFunction("fake.find", _ => gone);
+            var binding = new RqlToolBinding(host);
+            string Why(Type type, string json) => Should.Throw<ArgumentException>(() => Calls.TryConvert(binding, type, json, out _), type + json).Message;
+            foreach (var text in new[] { "ref(\"FakeNode#3\")", "FakeNode#3(Gone)", "FakeNode#3", "{$ref: \"FakeNode#3\"}", "fake.find(\"Gone\")" })
+            {
+                foreach (var type in new[] { typeof(FakeNode), typeof(NodeName), typeof(object) }) Why(type, Json(text)).ShouldContain("destroyed");
+                Why(typeof(Zoo), Json("{Keeper: " + text + "}")).ShouldContain("destroyed");
+                Why(typeof(FakeNode[]), Json("[" + text + "]")).ShouldContain("destroyed");
+            }
+            Why(typeof(FakeNode), "{\"$ref\": \"FakeNode#3\"}").ShouldContain("destroyed");
+            host.Rql.AddFunction("other.get", _ => gone);
+            foreach (var text in new[] { "other.get(\"x\")", "other.get()", "( fake.find(\"Gone\") )", "coalesce(fake.find(\"Gone\"), null)", "fake.find(x)" })
+                foreach (var type in new[] { typeof(object), typeof(NodeName), typeof(FakeNode) }) Why(type, Json(text)).ShouldContain("destroyed");
+            foreach (var json in new[] { "null", "\"null\"" })
+            {
+                Calls.TryConvert(binding, typeof(FakeNode), json, out var none).ShouldBeTrue();
+                none.ShouldBeNull();
+            }
+            Calls.TryConvert(binding, typeof(Zoo), "{\"Keeper\": null}", out var zoo).ShouldBeTrue();
+            ((Zoo)zoo!).Keeper.ShouldBeNull();
+        }
+
+        [Fact]
+        public void AValueThatNoMethodReturnedIsShown() => Calls.Text(Binding.Result(null!, new Dog { Age = 3 })!).ShouldStartWith("{Age:3,");
     }
 }

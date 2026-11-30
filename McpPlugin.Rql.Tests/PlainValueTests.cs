@@ -154,11 +154,13 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
             public override string Description => "described";
             public override void ConfigureMembers(MemberTable members)
             {
+                if (members.Contains("Label")) members.Wrap("Label", get: _ => "label " + ++Reads).Display("Label");
                 if (members.Contains("Read")) members.Wrap("Read", get: _ => ++Reads);
                 if (members.Contains("Named")) members.Add("Title", typeof(string), _ => "title " + ++Reads).Display("Title");
             }
         }
         public class Wrapped { public int Read { get; set; } }
+        public class Shown { public int A { get; set; } [System.Text.Json.Serialization.JsonIgnore] public string Label { get; set; } = "l"; }
         public class Titled { public int Named { get; set; } }
         sealed class Anything : RqlTypeAdapter { public Anything() : base(typeof(object)) { } public override bool? IsAlive(object value) => null; }
         [System.Text.Json.Serialization.JsonConverter(typeof(RawConverter))] public class Raw { public string Json = ""; }
@@ -221,7 +223,7 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
         [Fact]
         public void MembersThatAnAdapterReadsNeedTheMainThread()
         {
-            foreach (var value in new object[] { new Wrapped(), new[] { new { a = new Titled() } }, new Titled() })
+            foreach (var value in new object[] { new Wrapped(), new[] { new { a = new Titled() } }, new Titled(), new Shown(), new { a = new Shown() } })
             {
                 var members = new AnyMembers(typeof(object));
                 var host = new FakeHost();

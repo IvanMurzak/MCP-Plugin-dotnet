@@ -73,12 +73,12 @@ namespace com.IvanMurzak.ReflectorNet.Json
 
                     if (string.Equals(propertyName, RealProperty, StringComparison.OrdinalIgnoreCase))
                     {
-                        real = reader.GetDouble();
+                        real = RoundTripNumber.ReadDouble(ref reader);
                         realSet = true;
                     }
                     else if (string.Equals(propertyName, ImaginaryProperty, StringComparison.OrdinalIgnoreCase))
                     {
-                        imaginary = reader.GetDouble();
+                        imaginary = RoundTripNumber.ReadDouble(ref reader);
                         imaginarySet = true;
                     }
                     else

@@ -151,12 +151,12 @@ namespace com.IvanMurzak.McpPlugin.Rql
         {
             var type = info.Type;
             if (IsPlainValue(type) || IsPlainScalar(engine, type) || info.IsJsonValue) return Shape.Scalar;
-            if (IsEngineObject(type) || info.ValueAdapters.Count > 0 || HasConverter(type)) return Shape.Other;
+            if (IsEngineObject(type) || HasAdapters(engine, type) || HasConverter(type)) return Shape.Other;
+            if (info.ImplicitMembers.Any(m => m.HasHostGetter) || info.DisplayMember?.HasHostGetter == true) return Shape.Other; // also of a collection that the host shows as an object
             if (type.IsArray) return type.GetArrayRank() == 1 ? Shape.List : Shape.Other;
             if (type.IsGenericType && type.GetGenericTypeDefinition() is var g && typeof(IEnumerable).IsAssignableFrom(type))
                 return g == typeof(List<>) || g == typeof(HashSet<>) ? Shape.List : g == typeof(Dictionary<,>) ? Shape.Map : Shape.Other;
             // The host's liveness hook is asked about objects: on the main thread.
-            if (info.ImplicitMembers.Any(m => m.HasHostGetter) || info.DisplayMember?.HasHostGetter == true) return Shape.Other;
             return (info.IsObject || info.IsStruct) && info.IdMember == null && (info.IsStruct || engine.IsAlive == null) && HoldsOnlyData(type) ? Shape.Data : Shape.Other;
         }
 
