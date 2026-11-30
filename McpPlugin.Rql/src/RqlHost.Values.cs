@@ -97,7 +97,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
             if (target == typeof(object) && Parsed(text) is OpExpr { Op: not "neg" }) return engine.TryEvaluateValue(RqlText.Quote(text), type, out result, out error);
             if (engine.TryEvaluateValue(text, type, out result, out error)) return true; // the declared type: "null" is a value of a Vector3?
             // A reference that did not resolve is an error, never a name or a path; so is what a result shows of another value.
-            if (ReferenceCall.IsMatch(text) || engine.IsReference(text, target) || IsValue(text, type, ref error)) return false;
+            if (ReferenceCall.IsMatch(text) || IsReference(engine, text, target) || IsValue(text, target, ref error)) return false;
             // Not an expression (e.g. "Root/Lamp" reads as a division): the text itself is the value.
             if (engine.TryEvaluateValue(RqlText.Quote(text), type, out result, out var textError)) return true;
             if (ExplainsPlainText && !IsLiteral(text) && (error == MissingValue || !IsExpression(text))) error = textError;
@@ -110,7 +110,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
             var target = Nullable.GetUnderlyingType(type) ?? type;
             if (!Scalars.IsWide(target) && !ReadsJson(engine, target)) return false;
             var start = text.TrimStart();
-            return start.Length > 0 && start[0] != '{' && start[0] != '[' && start[0] != '"' && start[0] != '\'' && start.TrimEnd() != "null" && !ReferenceCall.IsMatch(text) && !engine.IsReference(text, target);
+            return start.Length > 0 && start[0] != '{' && start[0] != '[' && start[0] != '"' && start[0] != '\'' && start.TrimEnd() != "null" && !ReferenceCall.IsMatch(text);
         }
 
         // An enum's names are RQL's too, and an adapter takes RQL values.
@@ -130,30 +130,43 @@ namespace com.IvanMurzak.McpPlugin.Rql
             catch (Exception) { return null; }
         }
 
-        // The first line of a list of results, a text that was shortened.
-        private static readonly Regex Results = new Regex(@"^\s*[0-9]+ (results?|of [0-9]+ \()[^\n]*\n", RegexOptions.CultureInvariant);
-        private static readonly Regex Marker = new Regex(@"…(\+([0-9]+|\?))?[\]}\s]*$", RegexOptions.CultureInvariant);
+        // Where an object may be the value: a Uri or a class with its own text form may be "Page#1(x)".
+        private bool IsReference(RqlEngine engine, string text, Type target) =>
+            !TypeModel.IsScalarType(target) && (IsEngineObject(target) || !ReadsJson(engine, target)) && engine.IsReference(text, target);
 
-        /// <summary>Whether a text is what results show of a value with parts, of several, of an error or of what was left out: no name, no path.</summary>
-        private static bool IsValue(string text, Type type, ref string? error)
+        // The first line of a list of results, what was left out.
+        private static readonly Regex Results = new Regex(@"^\s*([0-9]+ results?( \(of [0-9]+\))?( of \$type [^\n]+)?|[0-9]+ of ([0-9]+|an unknown total) \(truncated[^\n]*)\r?\n", RegexOptions.CultureInvariant);
+        private static readonly Regex Marker = new Regex(@"^\s*…\s*$|…\+([0-9]+|\?)\s*$|^\s*[\[{].*…(\+([0-9]+|\?))?[\]}\s]*$", RegexOptions.CultureInvariant | RegexOptions.Singleline);
+        private static readonly Regex Failed = new Regex(@"^\s*error\([a-z]+(-[a-z]+)+\)\s*$", RegexOptions.CultureInvariant);
+
+        /// <summary>Whether a text that is no value of the type is what results show of another one, of several, of an error or of what was left out: no name, no path.</summary>
+        private static bool IsValue(string text, Type target, ref string? error)
         {
-            var is_ = Parsed(text) switch
+            if (TypeModel.IsScalarType(target)) return false;
+            var parsed = Parsed(text);
+            if (target == typeof(object)) return (parsed is ObjectExpr || parsed is ListExpr) && HasReference(parsed); // any other text is one
+            switch (parsed)
             {
-                ObjectExpr _ => true,
-                ListExpr list => list.Items.Any(i => !(i is PathExpr { On: null } word && word.Segments.Count == 1)), // "[Managers]" may be a name
+                case ObjectExpr _: return true;
+                // "[Managers]", "[Level-1]" and "[1]" may be names; "[]", "[a,b]", "[\"a\"]" and "[Node3D#1]" are lists.
+                case ListExpr list: return list.Items.Count != 1 || !(list.Items[0] is PathExpr || list.Items[0] is OpExpr || list.Items[0] is ListExpr || list.Items[0] is LitExpr { Value: not string });
                 // As written: "Enemy#2", which is read as a reference too, may be a name (RqlEngine.IsReference).
-                CallExpr call => call.On == null && (call.Name == "ref" || call.Name == "error") && !ReferenceText.TryParse(text, out _, out var _),
-                LitExpr literal => literal.Value is string,
-                null => ObjectLiteral.IsMatch(text),
-                _ => false,
-            };
-            if (!is_ && (Results.IsMatch(text) || Marker.IsMatch(text)))
-            {
-                is_ = true;
-                error = "the text of a result that was shortened or has several values is no value: give one whole value";
+                case CallExpr { On: null, Name: "ref", Args: { Count: 1 } args } when args[0] is LitExpr && !ReferenceText.TryParse(text, out _, out var _): return true;
+                case LitExpr { Value: string _ }: return true;
             }
-            return is_;
+            if (ObjectLiteral.IsMatch(text) || Failed.IsMatch(text)) return true;
+            if (!Results.IsMatch(text) && !Marker.IsMatch(text)) return false;
+            error = "the text of a result that was shortened or has several values is no value: give one whole value";
+            return true;
         }
+
+        private static bool HasReference(Expr e) => e switch
+        {
+            CallExpr call => call.On == null && call.Name == "ref",
+            ListExpr list => list.Items.Any(HasReference),
+            ObjectExpr o => o.Entries.Any(kv => kv.Key == "$ref" || HasReference(kv.Value)),
+            _ => false,
+        };
 
         /// <summary>One type as the agent sees it in a tool's schema (for error messages).</summary>
         internal string TypeText(RqlEngine engine, Type type)

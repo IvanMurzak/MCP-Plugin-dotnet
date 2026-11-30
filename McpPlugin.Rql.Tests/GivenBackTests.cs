@@ -124,7 +124,15 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
         [InlineData("FakeNode#1 copy", "!")]
         [InlineData("\"ref(\\\"FakeNode#1\\\")\"", "!without quotes")]
         [InlineData("{$ref: \"Lamp\"}", "!malformed reference 'Lamp'")]
+        [InlineData("[a,b]", "!")]
+        [InlineData("[]", "!")]
         [InlineData("12 results", "12 results")]
+        [InlineData("3 results found:\nx", "3 results found:\nx")]
+        [InlineData("Loading…", "Loading…")]
+        [InlineData("[Level-1]", "[Level-1]")]
+        [InlineData("[1]", "[1]")]
+        [InlineData("error(1)", "error(1)")]
+        [InlineData("ref(x)", "ref(x)")]
         [InlineData("Enemy#2", "Enemy#2")]
         [InlineData("Root/Lamp", "Root/Lamp")]
         [InlineData("[Managers]/Player", "[Managers]/Player")]
@@ -159,18 +167,27 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
         [InlineData("2020-01-02", "2020-01-02")]
         [InlineData("12-3", "12-3")]
         [InlineData("a/b", "a/b")]
+        [InlineData("Loading…", "Loading…")]
+        [InlineData("Issue#12(fix)", "Issue#12(fix)")]
+        [InlineData("3 results\na", "3 results\na")]
         [InlineData("-5", -5d)]
         [InlineData("5", 5d)]
         [InlineData("Enemy#2", "Enemy#2")]
         public void AnyValueOfAText(string text, object expected) => Given(typeof(object), Json(text)).ShouldBe(expected);
+
+        [Theory]
+        [InlineData(typeof(Uri), "http://x/a…")]
+        [InlineData(typeof(Uri), "Page#1(x)")]
+        [InlineData(typeof(char), "…")]
+        public void TextsOfScalars(Type type, string text) => Given(type, Json(text))!.ToString().ShouldBe(text);
 
         [Fact]
         public void AnyValueOfAReference()
         {
             Given(typeof(object), Json("FakeNode#1(Lamp)")).ShouldBeSameAs(FakeHost.Lamp);
             Given(typeof(List<object>), Json("[FakeNode#1(Lamp)]")).ShouldBeOfType<List<object?>>()[0].ShouldBeSameAs(FakeHost.Lamp);
-            foreach (var (type, text) in new[] { (typeof(object), "FakeNode#9(Gone)"), (typeof(object), "FakeNode#9"), (typeof(object), "Gone#9(x)"), (typeof(List<object>), "[FakeNode#9(Gone)]"), (typeof(object[]), "[FakeNode#9(Gone)]") })
-                Refused(type, Json(text)).ShouldContain("does not resolve");
+            foreach (var (type, text) in new[] { (typeof(object), "FakeNode#9(Gone)"), (typeof(object), "FakeNode#9"), (typeof(object), "{$ref: FakeNode#9}"), (typeof(object[]), "[{$ref: FakeNode#9}]"), (typeof(Dictionary<string, object>), "{a:{$ref: FakeNode#9}}"), (typeof(List<object>), "[FakeNode#9(Gone)]"), (typeof(object[]), "[FakeNode#9(Gone)]") })
+                Should.Throw<ArgumentException>(() => Given(type, Json(text)), type + text).Message.ShouldContain("does not resolve");
         }
 
         // An object of the host's is never read by its class's converter.
@@ -201,7 +218,7 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
                 Calls.TryConvert(binding, typeof(Marked), json, out var value).ShouldBeTrue();
                 value.ShouldBeSameAs(marked);
             }
-            Should.Throw<ArgumentException>(() => Calls.TryConvert(binding, typeof(Word), "\"FakeNode#9(Gone)\"", out _));
+            foreach (var text in new[] { "C#1(x)", "Page#1", "a…", "FakeNode#hi there" }) Given(typeof(Word), Json(text)).ShouldBeOfType<Word>().Text.ShouldBe(text);
             Given(typeof(Word), "\"a b\"").ShouldBeOfType<Word>().Text.ShouldBe("a b");
         }
 
