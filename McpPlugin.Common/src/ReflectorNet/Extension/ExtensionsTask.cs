@@ -14,7 +14,7 @@ using System.Threading.Tasks;
 
 namespace com.IvanMurzak.ReflectorNet.Utils
 {
-    // ConfigureAwait(true): a caller on its (engine) main thread continues there, as it always did.
+    // ConfigureAwait(true): the continuations here stay on the caller's (engine main) thread, as they always did.
     public static class ExtensionsTask
     {
         public static async Task WithCancellation(this Task task, CancellationToken cancellationToken)

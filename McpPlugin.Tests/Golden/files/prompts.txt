@@ -166,19 +166,17 @@ UIntPtr 1   <=  " 1 "
 
 ## DateTime
 schema {"type":"object","properties":{"value":{"type":"string","format":"date-time"}},"required":["value"]}
-"<not called>"   <=  null  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+"<not called>"   <=  null  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
 DateTime 1970-01-01T00:00:00.0000000 Unspecified   <=  0
 DateTime 1970-01-01T00:00:00.0050000 Unspecified   <=  5
 DateTime 2024-02-03T04:05:06.0000000Z Utc   <=  "2024-02-03T04:05:06Z"
-DateTime 2026-11-30T04:05:06.0000000 Unspecified   <=  "04:05:06"
 
 ## DateTimeOffset
 schema {"type":"object","properties":{"value":{"type":"string","format":"date-time"}},"required":["value"]}
-"<not called>"   <=  null  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+"<not called>"   <=  null  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
 DateTimeOffset 1970-01-01T00:00:00.0000000+00:00   <=  0
 DateTimeOffset 1970-01-01T00:00:00.0050000+00:00   <=  5
 DateTimeOffset 2024-02-03T04:05:06.0000000+00:00   <=  "2024-02-03T04:05:06Z"
-DateTimeOffset 2026-11-30T04:05:06.0000000-08:00   <=  "04:05:06"
 
 ## DateOnly
 schema {"type":"object","properties":{"value":{"$ref":"#/$defs/System.DateOnly"}},"$defs":{"System.DateOnly":{"type":"object","properties":{"Year":{"type":"integer"},"Month":{"type":"integer"},"Day":{"type":"integer"},"DayOfWeek":{"type":"string","enum":["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]},"DayOfYear":{"type":"integer"},"DayNumber":{"type":"integer"}}}},"required":["value"]}
@@ -315,9 +313,8 @@ schema {"type":"object","properties":{"value":{"$ref":"#/$defs/System.DateTime"}
 null   <=  null
 DateTime 1970-01-01T00:00:00.0000000 Unspecified   <=  0
 DateTime 1970-01-01T00:00:00.0050000 Unspecified   <=  5
-"<not called>"   <=  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+"<not called>"   <=  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
 DateTime 2024-02-03T04:05:06.0000000Z Utc   <=  "2024-02-03T04:05:06Z"
-DateTime 2026-11-30T04:05:06.0000000 Unspecified   <=  "04:05:06"
 
 ## Nullable<Guid>
 schema {"type":"object","properties":{"value":{"$ref":"#/$defs/System.Guid"}},"$defs":{"System.Guid":{"type":"string","format":"uuid"}}}
@@ -615,7 +612,7 @@ Double NaN | Success User NaN
 Color.Green | Success User Green
 Sides.Both | Success User Both
 StringComparison.Ordinal | Success User Ordinal
-DateTime 2024-02-03T04:05:06.0000000Z Utc | Success User 2/3/2024 4:05:06 AM
+DateTime 2024-02-03T04:05:06.0000000Z Utc | Success User 02/03/2024 04:05:06
 Guid 00000000-0000-0000-0000-000000000000 | Success User 00000000-0000-0000-0000-000000000000
 TimeSpan 00:00:01 | Success User 00:00:01
 Uri https://e.com/ | Success User https://e.com/
@@ -666,9 +663,9 @@ Int32[,][Int32 1, Int32 2, Int32 3, Int32 4] | Success User System.Int32[,]
 Complex <1; 2> | Success User <1; 2>
 ReadOnlyIPAddress 127.0.0.1 | Success User 127.0.0.1
 IPEndPoint 127.0.0.1:80 | Success User 127.0.0.1:80
-DateOnly 02/03/2024 | Success User 2/3/2024
-TimeOnly 01:02 | Success User 1:02 AM
-DateTimeOffset 1970-01-01T00:00:00.0000000+00:00 | Success User 1/1/1970 12:00:00 AM +00:00
+DateOnly 02/03/2024 | Success User 02/03/2024
+TimeOnly 01:02 | Success User 01:02
+DateTimeOffset 1970-01-01T00:00:00.0000000+00:00 | Success User 01/01/1970 00:00:00 +00:00
 IntPtr 5 | Success User 5
 UIntPtr 6 | Success User 6
 InvalidOperationException(boom) | Success User System.InvalidOperationException: boom⏎ ---> System.ArgumentException: inner⏎   --- End of inner exception stack trace ---

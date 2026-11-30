@@ -29,7 +29,7 @@ namespace com.IvanMurzak.McpPlugin.Tests.Golden
                 case string s: return "\"" + s + "\"";
                 case bool b: return b ? "true" : "false";
                 case char c: return "'" + (c == '\0' ? "\\0" : c.ToString()) + "'";
-                case DateTime d: return $"DateTime {d:O} {d.Kind}";
+                case DateTime d: return $"DateTime {(d.Kind == DateTimeKind.Local ? d.ToUniversalTime() : d):O} {d.Kind}"; // a local time as UTC: the same everywhere
                 case DateTimeOffset o: return $"DateTimeOffset {o:O}";
                 case Type t: return "type " + t.FullName;
                 case MemberInfo m: return $"{m.MemberType} {m.DeclaringType?.FullName}.{m.Name}";

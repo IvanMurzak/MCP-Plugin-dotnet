@@ -193,7 +193,7 @@ namespace com.IvanMurzak.McpPlugin.Tests.Golden
                 if (!TryTools(golden, type, out var tool, out var withDefault))
                     continue;
                 golden.Line($"omitted | {Answer(() => tool.Run("r", new Dictionary<string, JsonElement>()))} | default {Answer(() => withDefault.Run("r", new Dictionary<string, JsonElement>()))} | no arguments {Answer(() => tool.Run("r", (IReadOnlyDictionary<string, JsonElement>?)null))}");
-                golden.Grouped(GoldenTypes.Values, json => Answer(() => tool.Run("r", new Dictionary<string, JsonElement> { ["value"] = Element(json) })));
+                golden.Grouped(GoldenTypes.Values.Where(json => GoldenTypes.SameEverywhere(type, json)), json => Answer(() => tool.Run("r", new Dictionary<string, JsonElement> { ["value"] = Element(json) })));
                 golden.Line($"other case | {Answer(() => tool.Run("r", new Dictionary<string, JsonElement> { ["VALUE"] = Element("1") }))}");
                 golden.Line($"unknown | {Answer(() => tool.Run("r", new Dictionary<string, JsonElement> { ["other"] = Element("1") }))}");
             }
@@ -208,7 +208,7 @@ namespace com.IvanMurzak.McpPlugin.Tests.Golden
             foreach (var type in GoldenTypes.All)
             {
                 golden.Section(Dump.Name(type));
-                golden.Grouped(GoldenTypes.Values, json => Try(() => Dump.Of(reflector.JsonSerializer.Deserialize(json, type))));
+                golden.Grouped(GoldenTypes.Values.Where(json => GoldenTypes.SameEverywhere(type, json)), json => Try(() => Dump.Of(reflector.JsonSerializer.Deserialize(json, type))));
             }
             golden.Check("conversions");
         }
@@ -233,7 +233,7 @@ namespace com.IvanMurzak.McpPlugin.Tests.Golden
                 if (!TryTools(golden, type, out var tool, out var withDefault))
                     continue;
                 golden.Line($"omitted | {Answer(() => tool.Run("r", CancellationToken.None))} | default {Answer(() => withDefault.Run("r", CancellationToken.None))}");
-                golden.Grouped(Raw(), raw => Answer(() => tool.Run("r", CancellationToken.None, new[] { raw })), raw => Dump.Of(raw));
+                golden.Grouped(Raw().Where(raw => !(raw is string || raw is TimeSpan || raw is System.Version) || GoldenTypes.SameEverywhere(type, raw.ToString()!)), raw => Answer(() => tool.Run("r", CancellationToken.None, new[] { raw })), raw => Dump.Of(raw));
                 golden.Line($"too many | {Answer(() => tool.Run("r", CancellationToken.None, new object?[] { 1, 2 }))}");
             }
             golden.Check("raw-arguments");
@@ -305,7 +305,7 @@ namespace com.IvanMurzak.McpPlugin.Tests.Golden
                 var prompt = RunPrompt.CreateFromStaticMethod(new Reflector(), "prompt", NullLogger.Instance, Closed(nameof(Methods.Take), type));
                 golden.Section(Dump.Name(type));
                 golden.Line($"schema {Try(() => Json(prompt.InputSchema))}");
-                golden.Grouped(GoldenTypes.Values.Where((_, i) => i % 3 == 0), json =>
+                golden.Grouped(GoldenTypes.Values.Where((json, i) => i % 3 == 0 && GoldenTypes.SameEverywhere(type, json)), json =>
                 {
                     _received = "<not called>";
                     return Try(() => { var r = prompt.Run("r", new Dictionary<string, JsonElement> { ["value"] = Element(json) }).GetAwaiter().GetResult(); return (r.Status == ResponseStatus.Success ? "ok " : "") + Dump.Of(_received) + " " + string.Join("~", r.Messages?.Select(m => m.Content?.Text) ?? Enumerable.Empty<string>()); });
@@ -334,7 +334,7 @@ namespace com.IvanMurzak.McpPlugin.Tests.Golden
             {
                 var resource = RunResourceContent.CreateFromStaticMethod(new Reflector(), NullLogger.Instance, typeof(ResourceMethods).GetMethod(nameof(ResourceMethods.Read))!.MakeGenericMethod(type));
                 golden.Section(Dump.Name(type));
-                golden.Grouped(new[] { "", "1", "1.5", "-1", "true", "x", "Green", "purple", "null", "2024-02-03", "3f2504e0-4f89-11d3-9a0c-0305e82c3301", "00:00:01", "1.2.3", "[1,2]", "{\"x\":1}", "{\"Name\":\"n\"}", "12.5C", "https://e.com" }, text =>
+                golden.Grouped(new[] { "", "1", "1.5", "-1", "true", "x", "Green", "purple", "null", "2024-02-03", "3f2504e0-4f89-11d3-9a0c-0305e82c3301", "00:00:01", "1.2.3", "[1,2]", "{\"x\":1}", "{\"Name\":\"n\"}", "12.5C", "https://e.com" }.Where(text => GoldenTypes.SameEverywhere(type, text)), text =>
                 {
                     _received = "<not called>";
                     return Try(() => { var r = resource.Run(new Dictionary<string, object?> { ["uri"] = "test://x", ["value"] = text }).GetAwaiter().GetResult(); return Dump.Of(_received) + " " + r[0].Text; });

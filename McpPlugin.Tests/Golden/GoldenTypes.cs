@@ -149,6 +149,17 @@ namespace com.IvanMurzak.McpPlugin.Tests.Golden
             "\"{\\\"x\\\":1}\"", "\"{\\\"Name\\\":\\\"s\\\"}\"", "\"\\\"{}\\\"\"", "{\"x\":\"bad\"}", "{\"Age\":\"many\"}", "{\"typeName\":\"System.Int32\",\"methodName\":\"Parse\",\"inputParameters\":[{\"typeName\":\"System.String\",\"name\":\"s\"}]}", "{\"Message\":\"m\",\"Depth\":2,\"Type\":\"Error\"}",
         };
 
+        static readonly Type[] Dates = { typeof(DateTime), typeof(DateTime?), typeof(DateTimeOffset) };
+
+        /// <summary>False for a text that becomes a date of today or of this machine's time zone.</summary>
+        public static bool SameEverywhere(Type type, string text)
+        {
+            text = text.Trim('"');
+            return Array.IndexOf(Dates, type) < 0
+                || text.EndsWith("Z", StringComparison.Ordinal) || text.EndsWith("+02:00", StringComparison.Ordinal)
+                || !DateTime.TryParse(text, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out _);
+        }
+
         // Their schemas are the framework's own members, different in every .NET version.
         public static readonly Type[] Framework = { typeof(MethodInfo), typeof(PropertyInfo), typeof(FieldInfo), typeof(ParameterInfo), typeof(ConstructorInfo), typeof(Exception), typeof(ArgumentException) };
 

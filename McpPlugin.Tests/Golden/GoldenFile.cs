@@ -10,6 +10,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -33,6 +34,9 @@ namespace com.IvanMurzak.McpPlugin.Tests.Golden
         const string Tfm = "net8.0";
 #endif
         readonly StringBuilder _text = new StringBuilder();
+
+        // The machine's culture is in some messages.
+        public GoldenFile() => CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
 
         public void Line(string line) => _text.Append(Normalize(line)).Append('\n');
         public void Section(string title) => _text.Append("\n## ").Append(title).Append('\n');

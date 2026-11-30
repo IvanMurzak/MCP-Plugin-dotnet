@@ -762,7 +762,6 @@ DateTime 1970-01-01T00:00:00.0070000 Unspecified  <=  Byte 7
 !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.DateTime', but got 'System.Double'.  <=  Double NaN
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert '' to System.DateTime.  <=  ""
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert '1' to System.DateTime.  <=  "1"
-DateTime 2026-01-05T00:00:00.0000000 Unspecified  <=  "1.5"
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'true' to System.DateTime.  <=  "true"
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'Green' to System.DateTime.  <=  "Green"  Color.Green
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'purple' to System.DateTime.  <=  "purple"
@@ -770,16 +769,13 @@ DateTime 2026-01-05T00:00:00.0000000 Unspecified  <=  "1.5"
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert '[1,2]' to System.DateTime.  <=  "[1,2]"
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert '{"x":1}' to System.DateTime.  <=  "{"x":1}"
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert '{"Name":"n"}' to System.DateTime.  <=  "{"Name":"n"}"
-DateTime 2024-02-03T00:00:00.0000000 Unspecified  <=  "2024-02-03"
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'null' to System.DateTime.  <=  "null"
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'Both' to System.DateTime.  <=  Sides.Both
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'Ordinal' to System.DateTime.  <=  StringComparison.Ordinal
 DateTime 2024-02-03T04:05:06.0000000Z Utc  <=  DateTime 2024-02-03T04:05:06.0000000Z Utc
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert '00000000-0000-0000-0000-000000000000' to System.DateTime.  <=  Guid 00000000-0000-0000-0000-000000000000
-DateTime 2026-11-30T00:00:01.0000000 Unspecified  <=  TimeSpan 00:00:01
 !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.DateTime', but got 'System.Uri'.  <=  Uri https://e.com/
 !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.DateTime', but got 'System.RuntimeType'.  <=  type System.Int32
-!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.DateTime', but got 'System.Version'.  <=  Version 1.2
 !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.DateTime', but got 'com.IvanMurzak.McpPlugin.Tests.Golden.Vec3'.  <=  Vec3{Length=Single 1, x=Single 1, y=Single 0, z=Single 0}
 !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.DateTime', but got 'com.IvanMurzak.McpPlugin.Tests.Golden.Person'.  <=  Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="p", Nick=null, Old=null, ReadOnly="p!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]}
 !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.DateTime', but got 'com.IvanMurzak.McpPlugin.Tests.Golden.Circle'.  <=  Circle{Kind="shape", Radius=Double 1}
@@ -807,7 +803,6 @@ DateTimeOffset 1970-01-01T00:00:00.0070000+00:00  <=  Byte 7
 !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.DateTimeOffset', but got 'System.Double'.  <=  Double NaN
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert '' to System.DateTimeOffset.  <=  ""
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert '1' to System.DateTimeOffset.  <=  "1"
-DateTimeOffset 2026-01-05T00:00:00.0000000-08:00  <=  "1.5"
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'true' to System.DateTimeOffset.  <=  "true"
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'Green' to System.DateTimeOffset.  <=  "Green"  Color.Green
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'purple' to System.DateTimeOffset.  <=  "purple"
@@ -815,16 +810,13 @@ DateTimeOffset 2026-01-05T00:00:00.0000000-08:00  <=  "1.5"
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert '[1,2]' to System.DateTimeOffset.  <=  "[1,2]"
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert '{"x":1}' to System.DateTimeOffset.  <=  "{"x":1}"
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert '{"Name":"n"}' to System.DateTimeOffset.  <=  "{"Name":"n"}"
-DateTimeOffset 2024-02-03T00:00:00.0000000-08:00  <=  "2024-02-03"
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'null' to System.DateTimeOffset.  <=  "null"
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'Both' to System.DateTimeOffset.  <=  Sides.Both
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'Ordinal' to System.DateTimeOffset.  <=  StringComparison.Ordinal
 DateTimeOffset 2024-02-03T04:05:06.0000000+00:00  <=  DateTime 2024-02-03T04:05:06.0000000Z Utc
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert '00000000-0000-0000-0000-000000000000' to System.DateTimeOffset.  <=  Guid 00000000-0000-0000-0000-000000000000
-DateTimeOffset 2026-11-30T00:00:01.0000000-08:00  <=  TimeSpan 00:00:01
 !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.DateTimeOffset', but got 'System.Uri'.  <=  Uri https://e.com/
 !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.DateTimeOffset', but got 'System.RuntimeType'.  <=  type System.Int32
-!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.DateTimeOffset', but got 'System.Version'.  <=  Version 1.2
 !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.DateTimeOffset', but got 'com.IvanMurzak.McpPlugin.Tests.Golden.Vec3'.  <=  Vec3{Length=Single 1, x=Single 1, y=Single 0, z=Single 0}
 !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.DateTimeOffset', but got 'com.IvanMurzak.McpPlugin.Tests.Golden.Person'.  <=  Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="p", Nick=null, Old=null, ReadOnly="p!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]}
 !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.DateTimeOffset', but got 'com.IvanMurzak.McpPlugin.Tests.Golden.Circle'.  <=  Circle{Kind="shape", Radius=Double 1}
@@ -1527,7 +1519,6 @@ DateTime 1970-01-01T00:00:00.0070000 Unspecified  <=  Byte 7
 !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.DateTime', but got 'System.Double'.  <=  Double NaN
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert '' to System.DateTime.  <=  ""
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert '1' to System.DateTime.  <=  "1"
-DateTime 2026-01-05T00:00:00.0000000 Unspecified  <=  "1.5"
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'true' to System.DateTime.  <=  "true"
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'Green' to System.DateTime.  <=  "Green"  Color.Green
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'purple' to System.DateTime.  <=  "purple"
@@ -1535,16 +1526,13 @@ DateTime 2026-01-05T00:00:00.0000000 Unspecified  <=  "1.5"
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert '[1,2]' to System.DateTime.  <=  "[1,2]"
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert '{"x":1}' to System.DateTime.  <=  "{"x":1}"
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert '{"Name":"n"}' to System.DateTime.  <=  "{"Name":"n"}"
-DateTime 2024-02-03T00:00:00.0000000 Unspecified  <=  "2024-02-03"
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'null' to System.DateTime.  <=  "null"
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'Both' to System.DateTime.  <=  Sides.Both
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'Ordinal' to System.DateTime.  <=  StringComparison.Ordinal
 DateTime 2024-02-03T04:05:06.0000000Z Utc  <=  DateTime 2024-02-03T04:05:06.0000000Z Utc
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert '00000000-0000-0000-0000-000000000000' to System.DateTime.  <=  Guid 00000000-0000-0000-0000-000000000000
-DateTime 2026-11-30T00:00:01.0000000 Unspecified  <=  TimeSpan 00:00:01
 !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.DateTime', but got 'System.Uri'.  <=  Uri https://e.com/
 !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.DateTime', but got 'System.RuntimeType'.  <=  type System.Int32
-!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.DateTime', but got 'System.Version'.  <=  Version 1.2
 !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.DateTime', but got 'com.IvanMurzak.McpPlugin.Tests.Golden.Vec3'.  <=  Vec3{Length=Single 1, x=Single 1, y=Single 0, z=Single 0}
 !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.DateTime', but got 'com.IvanMurzak.McpPlugin.Tests.Golden.Person'.  <=  Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="p", Nick=null, Old=null, ReadOnly="p!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]}
 !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.DateTime', but got 'com.IvanMurzak.McpPlugin.Tests.Golden.Circle'.  <=  Circle{Kind="shape", Radius=Double 1}
