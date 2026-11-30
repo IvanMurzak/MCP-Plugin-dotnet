@@ -31,7 +31,7 @@ namespace com.IvanMurzak.ReflectorNet.Utils
     {
         static readonly bool IsMono = Type.GetType("Mono.RuntimeStructs") != null;
 
-        static readonly ConditionalWeakTable<Assembly, LoadableTypes> loadableTypes = new();
+        static readonly ConditionalWeakTable<Assembly, LoadableTypes> _loadableTypes = new();
 
         sealed class LoadableTypes
         {
@@ -39,21 +39,13 @@ namespace com.IvanMurzak.ReflectorNet.Utils
             public readonly SortedSet<string> Missing = new(StringComparer.Ordinal);
         }
 
-        static bool TryGetLoadableTypes(Assembly assembly, out Type[] types, out IReadOnlyCollection<string> missing)
-        {
-            // Once per assembly: a type that fails for another reason must not be asked for again either.
-            var loadable = IsMono && References(assembly, ReflectorNetName)
-                ? loadableTypes.GetValue(assembly, ReadLoadableTypes)
-                : null;
-            types = loadable?.Types.ToArray() ?? Array.Empty<Type>();
-            missing = loadable?.Missing ?? (IReadOnlyCollection<string>)Array.Empty<string>();
-            return loadable != null;
-        }
-
-        /// <summary>The types of an assembly without those that need a type which is not in the loaded ReflectorNet.</summary>
+        /// <summary>
+        /// The types of an assembly without those that need a type which is not in the loaded ReflectorNet. Read once per assembly: a
+        /// type that fails for another reason must not be asked for again either.
+        /// </summary>
         internal static Type[] GetLoadableTypes(Assembly assembly, out IReadOnlyCollection<string> missing)
         {
-            var loadable = ReadLoadableTypes(assembly);
+            var loadable = _loadableTypes.GetValue(assembly, ReadLoadableTypes);
             missing = loadable.Missing;
             return loadable.Types.ToArray();
         }
@@ -97,13 +89,14 @@ namespace com.IvanMurzak.ReflectorNet.Utils
                     return null;
 
                 file = new PEReader(File.OpenRead(assembly.Location));
-                return file.HasMetadata && IsFileOf(file.GetMetadataReader(), assembly) ? file : null;
+                if (file.HasMetadata && IsFileOf(file.GetMetadataReader(), assembly))
+                    return file;
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is BadImageFormatException || ex is NotSupportedException)
             {
-                file?.Dispose();
-                return null;
             }
+            file?.Dispose();
+            return null;
         }
 
         // The file may have been built again since.

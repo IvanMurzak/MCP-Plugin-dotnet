@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.ExceptionServices;
 using System.Runtime.Loader;
 using System.Threading.Tasks;
 using com.IvanMurzak.McpPlugin.Common.Model;
@@ -206,6 +207,7 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
         public void AnIgnoredOldPlugin_IsNotReported()
         {
             var assembly = LoadPlugin(Old);
+            assembly.GetType("Old.MoneyConverter").ShouldNotBeNull(); // loads the old ReflectorNet
             using var plugin = Build(out var logger, builder => builder
                 .IgnoreAssemblies("OldPlugin")
                 .WithToolsFromAssembly(assembly)
@@ -261,6 +263,37 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
             names.ShouldContain("Old.OtherFunctionList");
             foreach (var name in new[] { "MoneyConverter", "RicherMoneyConverter+Nested", "ConverterByInterface", "Constrained`1", "MemberList", "MatrixList", "NestedList", "FunctionList", "Outer+NestedConverter" })
                 names.Contains("Old." + name).ShouldBe(reflectorNet == Old, name);
+        }
+
+        [Theory]
+        [InlineData(Facade)]
+        [InlineData(Old)]
+        public void ReadFromMetadata_NoTypeIsAskedForThatDoesNotLoad(string reflectorNet)
+        {
+            var assembly = LoadPlugin(reflectorNet);
+            var thread = Environment.CurrentManagedThreadId;
+            var failures = new List<Exception>();
+            void Record(object? sender, FirstChanceExceptionEventArgs e)
+            {
+                if (e.Exception is TypeLoadException && !e.Exception.Message.Contains("Invalid_Token") /* after the last type */ && Environment.CurrentManagedThreadId == thread)
+                    failures.Add(e.Exception);
+            }
+
+            AppDomain.CurrentDomain.FirstChanceException += Record;
+            try
+            {
+                AssemblyUtils.GetLoadableTypes(assembly, out _);
+                failures.ShouldBeEmpty();
+                if (reflectorNet == Facade)
+                {
+                    Should.Throw<ReflectionTypeLoadException>(() => assembly.GetTypes());
+                    failures.ShouldNotBeEmpty(); // the types are there, and they do fail
+                }
+            }
+            finally
+            {
+                AppDomain.CurrentDomain.FirstChanceException -= Record;
+            }
         }
 
         [Fact]

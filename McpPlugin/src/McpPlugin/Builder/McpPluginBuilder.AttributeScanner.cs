@@ -70,11 +70,7 @@ namespace com.IvanMurzak.McpPlugin
                         if (!hasToolTypeAttr && !hasPromptTypeAttr && !hasResourceTypeAttr && !hasSkillTypeAttr)
                             continue;
 
-                        // Scan methods once, extract all attributes
-                        ProcessTypeMethods(type, hasToolTypeAttr, hasPromptTypeAttr, hasResourceTypeAttr);
-
-                        if (hasSkillTypeAttr)
-                            ProcessTypeMembers(type);
+                        ProcessType(type, hasToolTypeAttr, hasPromptTypeAttr, hasResourceTypeAttr, hasSkillTypeAttr);
                     }
                     catch (Exception ex) when (AssemblyUtils.IsLoadFailure(ex))
                     {
@@ -102,10 +98,8 @@ namespace com.IvanMurzak.McpPlugin
                 var inPromptTypes = promptTypeSet.Contains(type);
                 var inResourceTypes = resourceTypeSet.Contains(type);
 
-                ProcessTypeMethods(type, processTool: true, processPrompt: inPromptTypes, processResource: inResourceTypes);
-
-                if (skillTypeSet.Contains(type) && processedSkillTypes.Add(type))
-                    ProcessTypeMembers(type);
+                ProcessType(type, processTool: true, processPrompt: inPromptTypes, processResource: inResourceTypes,
+                    processSkill: skillTypeSet.Contains(type) && processedSkillTypes.Add(type));
             }
 
             foreach (var type in _promptTypes)
@@ -116,10 +110,8 @@ namespace com.IvanMurzak.McpPlugin
                 processedTypes.Add(type);
                 var inResourceTypes = resourceTypeSet.Contains(type);
 
-                ProcessTypeMethods(type, processTool: false, processPrompt: true, processResource: inResourceTypes);
-
-                if (skillTypeSet.Contains(type) && processedSkillTypes.Add(type))
-                    ProcessTypeMembers(type);
+                ProcessType(type, processTool: false, processPrompt: true, processResource: inResourceTypes,
+                    processSkill: skillTypeSet.Contains(type) && processedSkillTypes.Add(type));
             }
 
             foreach (var type in _resourceTypes)
@@ -128,10 +120,8 @@ namespace com.IvanMurzak.McpPlugin
                     continue;
 
                 processedTypes.Add(type);
-                ProcessTypeMethods(type, processTool: false, processPrompt: false, processResource: true);
-
-                if (skillTypeSet.Contains(type) && processedSkillTypes.Add(type))
-                    ProcessTypeMembers(type);
+                ProcessType(type, processTool: false, processPrompt: false, processResource: true,
+                    processSkill: skillTypeSet.Contains(type) && processedSkillTypes.Add(type));
             }
 
             foreach (var type in _skillTypes)
@@ -139,7 +129,7 @@ namespace com.IvanMurzak.McpPlugin
                 if (_ignoreConfig.IsIgnored(type) || !processedSkillTypes.Add(type))
                     continue;
 
-                ProcessTypeMembers(type);
+                ProcessType(type, processTool: false, processPrompt: false, processResource: false, processSkill: true);
             }
         }
 
@@ -149,9 +139,26 @@ namespace com.IvanMurzak.McpPlugin
                 .Cast<AiToolAttribute>()
                 .FirstOrDefault();
 
+        private void ProcessType(Type type, bool processTool, bool processPrompt, bool processResource, bool processSkill)
+        {
+            try
+            {
+                if (processTool || processPrompt || processResource)
+                    ProcessTypeMethods(type, processTool, processPrompt, processResource);
+
+                if (processSkill)
+                    ProcessTypeMembers(type);
+            }
+            catch (Exception ex) when (AssemblyUtils.IsLoadFailure(ex))
+            {
+                RecordUnloadable(type.Assembly, ex, type.FullName);
+            }
+        }
+
+        // Scans methods once, extracts all attributes
         private void ProcessTypeMethods(Type type, bool processTool, bool processPrompt, bool processResource)
         {
-            foreach (var method in GetMethods(type))
+            foreach (var method in type.GetMethods(MethodBindingFlags))
             {
                 try
                 {
@@ -162,19 +169,6 @@ namespace com.IvanMurzak.McpPlugin
                     // One tool whose signature uses a missing type does not take the others with it.
                     RecordUnloadable(type.Assembly, ex, $"{type.FullName}.{method.Name}");
                 }
-            }
-        }
-
-        private MethodInfo[] GetMethods(Type type)
-        {
-            try
-            {
-                return type.GetMethods(MethodBindingFlags);
-            }
-            catch (Exception ex) when (AssemblyUtils.IsLoadFailure(ex))
-            {
-                RecordUnloadable(type.Assembly, ex, type.FullName);
-                return Array.Empty<MethodInfo>();
             }
         }
 

@@ -121,8 +121,8 @@ namespace com.IvanMurzak.ReflectorNet.Utils
             try
             {
 #if NET8_0_OR_GREATER
-                if (TryGetLoadableTypes(assembly, out var types, out missing))
-                    return types;
+                if (IsMono && References(assembly, ReflectorNetName))
+                    return GetLoadableTypes(assembly, out missing);
 #endif
                 return assembly.GetTypes();
             }
@@ -163,12 +163,12 @@ namespace com.IvanMurzak.ReflectorNet.Utils
 
         internal const string ReflectorNetName = "ReflectorNet";
 
-        static readonly ConditionalWeakTable<Assembly, string[]> referenceNames = new();
+        static readonly ConditionalWeakTable<Assembly, string[]> _referenceNames = new();
 
         /// <summary>Whether the metadata of <paramref name="assembly"/> references an assembly of that name. Loads nothing.</summary>
         internal static bool References(Assembly assembly, string name)
         {
-            var names = referenceNames.GetValue(assembly, key =>
+            var names = _referenceNames.GetValue(assembly, key =>
             {
                 try
                 {

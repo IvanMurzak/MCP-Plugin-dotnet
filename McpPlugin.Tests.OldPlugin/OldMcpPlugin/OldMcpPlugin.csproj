@@ -2,13 +2,8 @@
 
   <!-- The part of an old McpPlugin that OldPlugin was compiled against; at run time it meets the real one. -->
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
     <AssemblyName>McpPlugin</AssemblyName>
     <PackageId>McpPlugin.Tests.OldMcpPlugin</PackageId>
-    <LangVersion>11.0</LangVersion>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-    <IsPackable>false</IsPackable>
   </PropertyGroup>
 
   <ItemGroup>

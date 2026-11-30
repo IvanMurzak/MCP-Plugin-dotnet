@@ -89,6 +89,11 @@ namespace com.IvanMurzak.ReflectorNet.Tests.JsonConverterTests
 
         [Theory]
         [MemberData(nameof(Cultures))]
+        public void ABigIntegerAsANumber_IsReadTheSame(string culture)
+            => Assert.Equal(new BigInteger(-5), In(culture, () => new Reflector().JsonSerializer.Deserialize<BigInteger>("-5")));
+
+        [Theory]
+        [MemberData(nameof(Cultures))]
         public void AnError_IsTheSame(string culture)
         {
             var json = new Reflector().JsonSerializer;

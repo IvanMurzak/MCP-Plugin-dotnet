@@ -30,7 +30,6 @@ namespace com.IvanMurzak.McpPlugin
         const string ReflectorNetName = AssemblyUtils.ReflectorNetName;
 
         readonly Dictionary<Assembly, Unloadable> _unloadable = new();
-        bool _oldReflectorNetReported;
 
         /// <summary>What of one scanned assembly could not be loaded.</summary>
         sealed class Unloadable
@@ -100,12 +99,8 @@ namespace com.IvanMurzak.McpPlugin
         /// <summary>True, and logged, when a module compiled against ReflectorNet failed because a member or type it uses is gone.</summary>
         bool ReportRemovedMember(Type module, Exception error)
         {
-            while (error is TargetInvocationException || error is TypeInitializationException)
-            {
-                if (error.InnerException == null)
-                    return false;
-                error = error.InnerException;
-            }
+            while ((error is TargetInvocationException || error is TypeInitializationException) && error.InnerException is Exception inner)
+                error = inner;
 
             if (!(error is MissingMemberException) && !AssemblyUtils.IsLoadFailure(error))
                 return false;
@@ -125,15 +120,12 @@ namespace com.IvanMurzak.McpPlugin
         /// </summary>
         void ReportOldReflectorNet()
         {
-            if (_oldReflectorNetReported || _logger == null)
+            if (_logger == null)
                 return;
 
-            var loaded = new List<Assembly>();
-            foreach (var assembly in AssemblyUtils.AllAssemblies)
-            {
-                if (assembly.FullName?.StartsWith(ReflectorNetName + ",", StringComparison.Ordinal) == true)
-                    loaded.Add(assembly);
-            }
+            var loaded = AssemblyUtils.AllAssemblies
+                .Where(assembly => assembly.FullName?.StartsWith(ReflectorNetName + ",", StringComparison.Ordinal) == true)
+                .ToList();
             if (loaded.Count == 0)
                 return;
 
@@ -147,7 +139,6 @@ namespace com.IvanMurzak.McpPlugin
             if (users.Count == 0)
                 return;
 
-            _oldReflectorNetReported = true;
             _logger.LogWarning(
                 "An old ReflectorNet is loaded ({ReflectorNet}) and used by: {Assemblies}. Its types are not those of this McpPlugin, so what these assemblies set there "
                 + "(MainThread.Instance, JSON converters) has no effect. Replace com.IvanMurzak.ReflectorNet with its last version (type forwards), or remove it and rebuild against com.IvanMurzak.McpPlugin. See {Url}",

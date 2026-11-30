@@ -2,13 +2,8 @@
 
   <!-- An old ReflectorNet, with its own types: what OldPlugin was compiled against. -->
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
     <AssemblyName>ReflectorNet</AssemblyName>
     <PackageId>McpPlugin.Tests.OldReflectorNet</PackageId>
-    <LangVersion>11.0</LangVersion>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-    <IsPackable>false</IsPackable>
   </PropertyGroup>
 
 </Project>

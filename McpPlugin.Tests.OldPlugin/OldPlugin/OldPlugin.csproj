@@ -2,14 +2,9 @@
 
   <!-- A plugin compiled before ReflectorNet became part of McpPlugin. OldPluginTests loads it next to the facade, the old ReflectorNet or none. -->
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
     <AssemblyName>OldPlugin</AssemblyName>
     <PackageId>McpPlugin.Tests.OldPlugin</PackageId>
-    <LangVersion>11.0</LangVersion>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <IsPackable>false</IsPackable>
   </PropertyGroup>
 
   <ItemGroup>

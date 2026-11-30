@@ -328,7 +328,6 @@ namespace com.IvanMurzak.McpPlugin
             // Process all assemblies with caching optimization
             ProcessAllAssemblies();
             ReportUnloadable();
-            ReportOldReflectorNet();
 
             _services.AddSingleton(reflector);
 
@@ -373,9 +372,15 @@ namespace com.IvanMurzak.McpPlugin
             ServiceProvider = _services.BuildServiceProvider();
             isBuilt = true;
 
-            var plugin = ServiceProvider.GetRequiredService<IMcpPlugin>();
-            ReportOldReflectorNet(); // again: creating the tools loads the assemblies their signatures use
-            return plugin;
+            try
+            {
+                return ServiceProvider.GetRequiredService<IMcpPlugin>();
+            }
+            finally
+            {
+                // Last, also when it failed: creating the tools loads the assemblies their signatures use.
+                ReportOldReflectorNet();
+            }
         }
 
         /// <summary>

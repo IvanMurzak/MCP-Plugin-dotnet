@@ -41,7 +41,9 @@ namespace com.IvanMurzak.ReflectorNet.Json
             // Handle direct number tokens
             if (reader.TokenType == JsonTokenType.Number)
             {
-                return ReadNumber(ref reader);
+                return reader.TryGetInt64(out var integer)
+                    ? integer
+                    : (long)WholeNumber.Read(ref reader, long.MinValue, long.MaxValue, typeof(long));
             }
 
             // Handle string tokens
@@ -72,22 +74,6 @@ namespace com.IvanMurzak.ReflectorNet.Json
             if (long.TryParse(stringValue, NumberStyles.Integer, CultureInfo.InvariantCulture, out var result))
                 return result;
             throw new JsonException($"Unable to convert '{stringValue}' to {typeof(long).GetTypeId()}.");
-        }
-
-        // A whole number in any JSON form (5, 5.0, 5e0), exactly: a double has only 53 bits. The double only says whether the number
-        // is whole (a decimal drops a fraction past its 28 digits), and stands for a number beyond decimal, which is out of range.
-        private static long ReadNumber(ref Utf8JsonReader reader)
-        {
-            if (reader.TryGetInt64(out var integer))
-                return integer;
-
-            var value = reader.GetDouble();
-            var isDecimal = reader.TryGetDecimal(out var exact);
-            if (isDecimal && exact >= long.MinValue && exact <= long.MaxValue && exact == Math.Floor(exact) && value == Math.Floor(value))
-                return (long)exact;
-
-            var number = isDecimal ? exact.ToString(CultureInfo.InvariantCulture) : value.ToString(CultureInfo.InvariantCulture);
-            throw new JsonException($"Value {number} is out of range for {typeof(long).GetTypeId()}.");
         }
     }
 }
