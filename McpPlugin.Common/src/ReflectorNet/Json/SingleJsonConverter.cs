@@ -41,8 +41,11 @@ namespace com.IvanMurzak.ReflectorNet.Json
             // Handle direct number tokens
             if (reader.TokenType == JsonTokenType.Number)
             {
-                var doubleValue = reader.GetDouble();
-                return ConvertToFloat(doubleValue);
+                // As a float: 3.4028235E+38, the shortest text of the largest float, is more than it as a double.
+                var value = reader.TryGetSingle(out var single) ? single : (float)reader.GetDouble();
+                if (float.IsInfinity(value))
+                    throw new JsonException(FormattableString.Invariant($"Value {reader.GetDouble()} is out of range for {typeof(float).GetTypeId()}."));
+                return value;
             }
 
             // Handle string tokens
@@ -65,7 +68,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
 
         public override void Write(Utf8JsonWriter writer, object value, JsonSerializerOptions options)
         {
-            writer.WriteNumberValue((float)value);
+            RoundTripNumber.Write(writer, (float)value);
         }
 
         private static float ParseSingle(string stringValue)
@@ -73,13 +76,6 @@ namespace com.IvanMurzak.ReflectorNet.Json
             if (float.TryParse(stringValue, NumberStyles.Float, CultureInfo.InvariantCulture, out var result))
                 return result;
             throw new JsonException($"Unable to convert '{stringValue}' to {typeof(float).GetTypeId()}.");
-        }
-
-        private static float ConvertToFloat(double value)
-        {
-            if (value >= float.MinValue && value <= float.MaxValue)
-                return (float)value;
-            throw new JsonException(FormattableString.Invariant($"Value {value} is out of range for {typeof(float).GetTypeId()}."));
         }
     }
 }

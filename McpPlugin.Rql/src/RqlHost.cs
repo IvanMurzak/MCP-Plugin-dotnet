@@ -36,7 +36,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
         /// <summary>
         /// The engine for values that need no main thread: arguments that are numbers, bools, texts, enums, dates, ids (and lists
         /// of them) or <see cref="IsPlainValue">plain values</see>, and results of plain data. Read on any thread; by default the engine last read on the
-        /// main thread (<see cref="Engine"/> before that). What the host says of types (<see cref="RqlEngine.TypeDisplayName"/>, excluded types, the literal kinds of
+        /// main thread (<see cref="Engine"/> before that). What the host says of types (<see cref="RqlEngine.TypeDisplayName"/>, excluded types, <see cref="RqlTypeAdapter.ConfigureMembers"/>, the literal kinds of
         /// <see cref="MutationPolicy"/>) is asked on that thread then, from the type alone; where converting throws, the main thread is used. A tool must not
         /// return collections that another thread goes on changing.
         /// </summary>

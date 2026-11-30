@@ -57,6 +57,8 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
                 : name.Name == "OldPlugin" ? LoadFromAssemblyPath(PathOf("OldPlugin", "OldPlugin"))
                 : null;
 
+            public static string Directory => Metadata("OldPluginDirectory");
+
             static string Metadata(string key)
                 => typeof(OldPluginTests).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().Single(x => x.Key == key).Value!;
 
@@ -106,6 +108,22 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
             var json = System.Text.Json.JsonSerializer.SerializeToElement(arguments ?? new { }).EnumerateObject().ToDictionary(x => x.Name, x => x.Value.Clone());
             var result = await plugin.McpManager.ToolManager!.RunCallTool(new RequestCallTool(tool, json));
             return result.Value!.GetMessage()!;
+        }
+
+        // The page the log lines send to has each of them, in the words of the log.
+        [Fact]
+        public void TheMigrationPageHasEveryLogLine()
+        {
+            var root = Path.GetFullPath(Path.Combine(PluginContext.Directory, ".."));
+            McpPluginBuilder.MigrationGuideUrl.ShouldEndWith("/blob/main/docs/migration-reflectornet.md");
+            var page = File.ReadAllText(Path.Combine(root, "docs", "migration-reflectornet.md"));
+            var builder = Path.Combine(root, "McpPlugin", "src", "McpPlugin", "Builder");
+            var code = File.ReadAllText(Path.Combine(builder, "McpPluginBuilder.Migration.cs")) + File.ReadAllText(Path.Combine(builder, "Data", "Unloadable.cs"));
+            var headings = page.Split('\n').Where(line => line.StartsWith("### `")).Select(line => line.Trim().Substring(5).TrimEnd('`')).ToList();
+            headings.Count.ShouldBe(5);
+            foreach (var heading in headings)
+                code.ShouldContain("\"" + heading);
+            code.Split("MigrationGuideUrl)").Length.ShouldBe(4); // and the advice of the first: a new line that sends there has a heading
         }
 
         static string ShouldBeOne(CapturingLogger logger, LogLevel level, string text)

@@ -38,7 +38,8 @@ RQL adapter). `engine.SerializerAttributes = false` switches this off.
 
 Arguments that are numbers, bools, texts, enums, dates or ids (and lists of them) and results of plain data need no main
 thread (names of enums where the engine has no `EnumAliases`, dates and ids where it has no `CoerceText`: those are asked there), so such tools work while it hangs; code of the engine or the game (expressions, adapters, converters, computed
-getters, lazy sequences, liveness) runs on the main thread. See `RqlHost.EngineForPlainValues`.
+getters, lazy sequences, liveness) runs on the main thread. An adapter that only configures members, such as one for
+`typeof(object)`, runs none for a value. See `RqlHost.EngineForPlainValues`.
 
 Works without code generation (IL2CPP): use `AccessorMode.Reflection` for the engine
 there. No static state: several plugins in one process each have their own host.

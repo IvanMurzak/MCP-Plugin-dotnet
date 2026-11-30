@@ -113,8 +113,8 @@ namespace com.IvanMurzak.McpPlugin.Rql
             return start.Length > 0 && start[0] != '{' && start[0] != '[' && start[0] != '"' && start[0] != '\'' && start.TrimEnd() != "null" && !ReferenceCall.IsMatch(text);
         }
 
-        // An enum's names are RQL's too, and an adapter takes RQL values.
-        private static bool ReadsJson(RqlEngine engine, Type target) => !target.IsEnum && engine.Types.Info(target) is var info && info.JsonConverterName != null && info.Adapters.Count == 0;
+        // An enum's names are RQL's too, and an adapter of values takes RQL values.
+        private static bool ReadsJson(RqlEngine engine, Type target) => !target.IsEnum && engine.Types.Info(target) is var info && info.JsonConverterName != null && info.ValueAdapters.Count == 0;
 
         private static bool IsLiteral(string text)
         {

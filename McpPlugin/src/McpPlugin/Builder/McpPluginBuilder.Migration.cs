@@ -24,7 +24,7 @@ namespace com.IvanMurzak.McpPlugin
     // (SerializedMember, reflection converters, Reflector.Converters) is gone. Each case is one log line that says what to do.
     public partial class McpPluginBuilder
     {
-        /// <summary>Where the log lines about the move send a plugin's author. Placeholder: the page is not written yet.</summary>
+        /// <summary>Where the log lines about the move send a plugin's author.</summary>
         internal const string MigrationGuideUrl = "https://github.com/IvanMurzak/MCP-Plugin-dotnet/blob/main/docs/migration-reflectornet.md";
 
         const string ReflectorNetName = AssemblyUtils.ReflectorNetName;

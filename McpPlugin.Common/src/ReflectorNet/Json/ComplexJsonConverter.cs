@@ -97,8 +97,10 @@ namespace com.IvanMurzak.ReflectorNet.Json
         public override void Write(Utf8JsonWriter writer, Complex value, JsonSerializerOptions options)
         {
             writer.WriteStartObject();
-            writer.WriteNumber(RealProperty, value.Real);
-            writer.WriteNumber(ImaginaryProperty, value.Imaginary);
+            writer.WritePropertyName(RealProperty);
+            RoundTripNumber.Write(writer, value.Real);
+            writer.WritePropertyName(ImaginaryProperty);
+            RoundTripNumber.Write(writer, value.Imaginary);
             writer.WriteEndObject();
         }
     }

@@ -75,7 +75,8 @@ namespace com.IvanMurzak.McpPlugin.Rql
             return Nullable.GetUnderlyingType(type) ?? type;
         }
 
-        private static bool HasAdapters(RqlEngine engine, Type type) => engine.Types.Info(type).Adapters.Count > 0;
+        // Whose code runs for a value: an adapter that only configures members (of every type, in Unity) says nothing of it.
+        private static bool HasAdapters(RqlEngine engine, Type type) => engine.Types.Info(type).ValueAdapters.Count > 0;
 
         /// <summary>Numbers, bools, texts, enums, dates, ids …, unless code of the author or the host converts them (it may read the scene).</summary>
         /// <param name="argument">What is given for it; null: it is shown, which asks for no names and no text forms (type display names are asked wherever a type is described).</param>
@@ -130,7 +131,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
 
         /// <summary>
         /// Whether a returned value is plain data, which no code of the engine or the game is run to show: scalars, the base library's
-        /// collections of them, and objects that only hold such values (fields and auto-properties, no identity, no adapter, no converter).
+        /// collections of them, and objects that only hold such values (fields and auto-properties, read by no adapter, no identity, no adapter of values, no converter).
         /// </summary>
         internal bool IsPlainResult(object? value)
         {
@@ -150,11 +151,12 @@ namespace com.IvanMurzak.McpPlugin.Rql
         {
             var type = info.Type;
             if (IsPlainValue(type) || IsPlainScalar(engine, type) || info.IsJsonValue) return Shape.Scalar;
-            if (IsEngineObject(type) || info.Adapters.Count > 0 || HasConverter(type)) return Shape.Other;
+            if (IsEngineObject(type) || info.ValueAdapters.Count > 0 || HasConverter(type)) return Shape.Other;
             if (type.IsArray) return type.GetArrayRank() == 1 ? Shape.List : Shape.Other;
             if (type.IsGenericType && type.GetGenericTypeDefinition() is var g && typeof(IEnumerable).IsAssignableFrom(type))
                 return g == typeof(List<>) || g == typeof(HashSet<>) ? Shape.List : g == typeof(Dictionary<,>) ? Shape.Map : Shape.Other;
             // The host's liveness hook is asked about objects: on the main thread.
+            if (info.ImplicitMembers.Any(m => m.HasHostGetter) || info.DisplayMember?.HasHostGetter == true) return Shape.Other;
             return (info.IsObject || info.IsStruct) && info.IdMember == null && (info.IsStruct || engine.IsAlive == null) && HoldsOnlyData(type) ? Shape.Data : Shape.Other;
         }
 
@@ -202,7 +204,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
                         return true;
                     default:
                         foreach (var member in _engine.Types.Info(type).ImplicitMembers)
-                            if (member.JsonConverterName != null || !IsPlain(member.Getter(value), depth + 1)) return false;
+                            if (member.JsonConverterName != null || !IsPlain(member.StoredGetter(value), depth + 1)) return false;
                         return true;
                 }
             }

@@ -3,6 +3,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="McpPlugin" />
     <InternalsVisibleTo Include="McpPlugin.Tests" />
+    <InternalsVisibleTo Include="McpPlugin.Common.Tests" />
   </ItemGroup>
 
   <PropertyGroup>

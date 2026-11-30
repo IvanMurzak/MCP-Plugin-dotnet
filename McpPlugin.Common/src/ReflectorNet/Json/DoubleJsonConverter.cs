@@ -64,7 +64,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
 
         public override void Write(Utf8JsonWriter writer, object value, JsonSerializerOptions options)
         {
-            writer.WriteNumberValue((double)value);
+            RoundTripNumber.Write(writer, (double)value);
         }
 
         private static double ParseDouble(string stringValue)

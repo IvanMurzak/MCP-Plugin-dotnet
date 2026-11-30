@@ -146,13 +146,109 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
             Should.Throw<ArgumentException>(() => Calls.TryConvert(new RqlToolBinding(buffers), typeof(StringBuilder), "\"x\"", out _)).Message.ShouldStartWith("'value': bad text");
         }
 
+        // Of every type, as Unity's: only members, or only a text.
+        sealed class AnyMembers : RqlTypeAdapter
+        {
+            public AnyMembers(Type target) : base(target) { }
+            public int Reads;
+            public override string Description => "described";
+            public override void ConfigureMembers(MemberTable members)
+            {
+                if (members.Contains("Read")) members.Wrap("Read", get: _ => ++Reads);
+                if (members.Contains("Named")) members.Add("Title", typeof(string), _ => "title " + ++Reads).Display("Title");
+            }
+        }
+        public class Wrapped { public int Read { get; set; } }
+        public class Titled { public int Named { get; set; } }
+        sealed class Anything : RqlTypeAdapter { public Anything() : base(typeof(object)) { } public override bool? IsAlive(object value) => null; }
+        [System.Text.Json.Serialization.JsonConverter(typeof(RawConverter))] public class Raw { public string Json = ""; }
+        public class RawConverter : System.Text.Json.Serialization.JsonConverter<Raw>
+        {
+            public override Raw Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options) { using var d = JsonDocument.ParseValue(ref reader); return new Raw { Json = d.RootElement.GetRawText() }; }
+            public override void Write(Utf8JsonWriter writer, Raw value, JsonSerializerOptions options) => writer.WriteRawValue(value.Json);
+        }
+
+        static FakeHost WithMemberAdapters()
+        {
+            var host = new FakeHost();
+            host.Rql!.AddAdapter(new AnyMembers(typeof(object))).AddAdapter(new AnyMembers(typeof(ValueType)));
+            return host;
+        }
+
+        [Theory]
+        [InlineData(typeof(int), "5"), InlineData(typeof(int), "\"10-5\""), InlineData(typeof(string), "\"10-5\""), InlineData(typeof(Mode), "\"Slow\""), InlineData(typeof(List<int>), "[1]"), InlineData(typeof(DateTime), "\"2020-01-02\""), InlineData(typeof(Guid[]), "[\"00000000-0000-0000-0000-000000000001\"]"), InlineData(typeof(StringBuilder), "\"x\""), InlineData(typeof(int), "\"a b\""), InlineData(typeof(long), "\"10-5\""), InlineData(typeof(double), "\"10-5\""), InlineData(typeof(Mode), "\"1-1\"")]
+        public void AdaptersOfMembersChangeNoArgument(Type type, string json)
+        {
+            string Given(FakeHost host)
+            {
+                try { Calls.TryConvert(Hanging(host), type, json, out var value).ShouldBeTrue(); return JsonSerializer.Serialize(value is StringBuilder s ? s.ToString() : value); }
+                catch (ArgumentException e) { return e.Message; }
+            }
+            Given(WithMemberAdapters()).ShouldBe(Given(new FakeHost()));
+        }
+
+        // A text given for a number is RQL, with and without adapters.
+        [Fact]
+        public void TheTextOfANumberIsAnExpression()
+        {
+            foreach (var host in new[] { new FakeHost(), WithMemberAdapters() })
+            {
+                Calls.TryConvert(Hanging(host), typeof(int), "\"10-5\"", out var value).ShouldBeTrue();
+                value.ShouldBe(5);
+            }
+        }
+
+        [Fact]
+        public void AConverterGetsTheJsonAsItIs()
+        {
+            foreach (var host in new[] { new FakeHost(), WithMemberAdapters() })
+                foreach (var json in new[] { "0.12345678901234567890123", "\"10-5\"", "{\"a\":1.10}" })
+                {
+                    Calls.TryConvert(new RqlToolBinding(host), typeof(Raw), json, out var value).ShouldBeTrue();
+                    ((Raw)value!).Json.ShouldBe(json);
+                }
+        }
+
+        [Theory, MemberData(nameof(Results))]
+        public void AdaptersOfMembersChangeNoResult(object value, string? text)
+        {
+            if (text == null) return;
+            Hanging(WithMemberAdapters()).TryPresent(value, out var shown).ShouldBeTrue();
+            shown.ShouldBe(text);
+        }
+
+        // What an adapter reads is read on the main thread; so is what it names the value by.
+        [Fact]
+        public void MembersThatAnAdapterReadsNeedTheMainThread()
+        {
+            foreach (var value in new object[] { new Wrapped(), new[] { new { a = new Titled() } }, new Titled() })
+            {
+                var members = new AnyMembers(typeof(object));
+                var host = new FakeHost();
+                host.Rql!.AddAdapter(members);
+                Should.Throw<TimeoutException>(() => Hanging(host).TryPresent(value, out _));
+                members.Reads.ShouldBe(0);
+            }
+            // Looking at what a value holds asks nobody whether it is alive.
+            var alive = new FakeHost();
+            var asked = new Dead();
+            alive.Rql!.AddAdapter(asked);
+            Should.Throw<TimeoutException>(() => Hanging(alive).TryPresent(new { node = (object)new Impl() }, out _));
+            asked.Calls.ShouldBe(0);
+            // An adapter of values is one, whatever it is of.
+            var anything = new FakeHost();
+            anything.Rql!.AddAdapter(new Anything());
+            Should.Throw<TimeoutException>(() => Calls.TryConvert(Hanging(anything), typeof(int), "5", out _));
+        }
+        sealed class Dead : RqlTypeAdapter { public Dead() : base(typeof(Impl)) { } public int Calls; public override bool? IsAlive(object value) { Calls++; return true; } }
+
         public static IEnumerable<object?[]> Results() => new (object value, string? text)[]
         {
             (5, "5"), (1.5f, "1.5"), (true, "true"), (Mode.Slow, "Slow"), (new DateTime(2020, 1, 2), "2020-01-02T00:00:00.0000000"), (new[] { 1, 2 }, "2 results\n1\n2"), (new List<string> { "a" }, "1 result\na"), (new Dictionary<string, int> { ["a"] = 1 }, "{a:1}"), (new Vec3(1, 2, 3), "(1, 2, 3)"),
             (new { a = 1, b = new[] { "x" } }, "{a:1,b:[x]}"), (new Rec(1, new DateTime(2020, 1, 2)), "{A:1,At:\"2020-01-02T00:00:00.0000000\"}"), ((1, "x"), "{Item1:1,Item2:x}"), (new KeyValuePair<string, int>("k", 1), "{Key:k,Value:1}"), (new Data { Count = 1, Parts = new() { new Data() } }, "{Text:null,Count:1,Parts:[{Text:null,Count:0,Parts:null,Mode:Fast,At:\"(0, 0, 0)\"}],Mode:Fast,At:\"(0, 0, 0)\"}"),
             // Code that may read the engine, its objects, a lazy sequence, an identity that is looked up.
             (Enumerable.Range(0, 5000).ToList(), "5000 results\n" + string.Join("\n", Enumerable.Range(0, 5000))), (new int?[] { 1, null }, "2 results\n1\nnull"), (new Memory<char>("ab".ToCharArray()), "ab"),
-            (new Computed(), null), (new Contract(), null), (new Impl(), null), (new DerivedC(), null), (new List<IFoo> { new Impl() }, null), (new List<object> { new Computed() }, null), (new Identified(), null), (FakeHost.Lamp, null), (new object[] { 1, FakeHost.Lamp }, null), (Enumerable.Range(0, 2).Where(_ => true), null), (new { node = FakeHost.Lamp }, null), (new Service(), null), (new Options(), null), (Enumerable.Range(0, 3000).Select(i => new Data()).ToList(), null),
+            (new Computed(), null), (new Contract(), null), (new Impl(), null), (new DerivedC(), null), (new List<IFoo> { new Impl() }, null), (new List<object> { new Computed() }, null), (new Identified(), null), (FakeHost.Lamp, null), (new object[] { 1, FakeHost.Lamp }, null), (Enumerable.Range(0, 2).Where(_ => true), null), (new { node = FakeHost.Lamp }, null), (new Service(), null), (new Options(), "{Size:0}"), (Enumerable.Range(0, 3000).Select(i => new Data()).ToList(), null),
         }.Select(r => new object?[] { r.value, r.text });
 
         [Theory, MemberData(nameof(Results))]
