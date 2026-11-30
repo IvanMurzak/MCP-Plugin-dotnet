@@ -116,9 +116,10 @@ namespace com.IvanMurzak.McpPlugin.Rql
                 try { member = kv.Value.Getter(value); }
                 catch (Exception e) when (!(e is OutOfMemoryException)) { continue; }
                 writer.WritePropertyName(kv.Key);
-                // NaN and the infinities as text (ReflectorNet's converters for numbers refuse them).
+                // A member with a converter of its own is read by it, so written by it; NaN and the infinities as text (ReflectorNet's converters for numbers refuse them).
                 if (member is float f && (float.IsNaN(f) || float.IsInfinity(f))) writer.WriteStringValue(f.ToString(CultureInfo.InvariantCulture));
                 else if (member is double d && (double.IsNaN(d) || double.IsInfinity(d))) writer.WriteStringValue(d.ToString(CultureInfo.InvariantCulture));
+                else if (member != null && kv.Value.ToJson(member, options) is JsonElement own) own.WriteTo(writer);
                 else JsonSerializer.Serialize(writer, member, kv.Value.Type, options);
             }
             writer.WriteEndObject();

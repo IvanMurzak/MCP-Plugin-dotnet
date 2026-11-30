@@ -146,7 +146,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
             {
                 if (target == typeof(JsonElement)) return false; // null is a value of it
                 // Refused here: ReflectorNet's conversion would refuse it too, with a message about its own types.
-                if (type.IsValueType && target == type) throw RefusedNull(parameter);
+                if (type.IsValueType && target == type) converted = Null(parameter);
                 return true;
             }
             if (target == typeof(JsonElement) || typeof(JsonNode).IsAssignableFrom(target)) return false; // the JSON itself
@@ -181,11 +181,18 @@ namespace com.IvanMurzak.McpPlugin.Rql
             throw Refused(parameter, name == null ? error : error + Host.RefByNameHint(name), expected);
         }
 
-        private ArgumentException RefusedNull(ParameterInfo parameter)
+        // Null for a struct: a value only where its JSON converter takes it.
+        private object? Null(ParameterInfo parameter)
         {
+            object? result = null;
             string? expected = null;
-            Host.RunOnMainThread(() => expected = Host.TypeText(Host.EngineNow, parameter.ParameterType));
-            return Refused(parameter, "null is not allowed", expected!);
+            Host.RunOnMainThread(() =>
+            {
+                var engine = Host.EngineNow;
+                if (engine.Types.Info(parameter.ParameterType).JsonConverterName == null || !engine.TryConvertValue(null, parameter.ParameterType, out result, out _))
+                    expected = Host.TypeText(engine, parameter.ParameterType);
+            });
+            return expected == null ? result : throw Refused(parameter, "null is not allowed", expected);
         }
 
         private ArgumentException Refused(ParameterInfo parameter, string? reason, string expected) =>
@@ -220,6 +227,8 @@ namespace com.IvanMurzak.McpPlugin.Rql
                     return response;
                 case string s:
                     return ResponseCallTool.Success(s);
+                case object buffer when Scalars.IsText(buffer.GetType()):
+                    return ResponseCallTool.Success(buffer.ToString()!);
                 default:
                     // A value RQL could not present is reported as an error, not as success with error text.
                     return TryPresent(value, out var text) ? ResponseCallTool.Success(text) : ResponseCallTool.Error(text);
@@ -234,6 +243,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
         {
             if (value == null) { text = "null"; return true; }
             if (value is string s) { text = s; return true; }
+            if (Scalars.IsText(value.GetType())) { text = value.ToString()!; return true; } // whole, as a string
             var ok = false;
             var shown = "";
             Host.RunOnMainThread(() =>
@@ -252,7 +262,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
         }
 
         // Also a memory and a JSON array, which are shown by their elements.
-        private static bool IsList(global::Rql.Execution.TypeInfo info) => info.Kind == TypeKind.List || info.IsJsonValue || info.MemoryElementType != null;
+        private static bool IsList(global::Rql.Execution.TypeInfo info) => info.Kind == TypeKind.List || (info.IsJsonValue && info.Kind != TypeKind.Map) || info.MemoryElementType != null;
 
         /// <summary>
         /// A presented value as text: a list of flat objects as rows ("2 results / name|count / a|1 …", like rql-query

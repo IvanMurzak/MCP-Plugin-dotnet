@@ -81,6 +81,39 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
         }
         [JsonConverter(typeof(CodeConverter))] public enum Code { Red, Blue }
         [JsonConverter(typeof(JsonStringEnumConverter))] public enum Plain { Fast, Slow }
+        public sealed class VersionConverter : JsonConverter<Ver>
+        {
+            public override Ver Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options) => reader.GetString() switch { "1" => Ver.First, "2" => Ver.Second, "true" => Ver.Third, _ => throw new JsonException("?") };
+            public override void Write(Utf8JsonWriter writer, Ver value, JsonSerializerOptions options) => writer.WriteStringValue(value == Ver.Third ? "true" : ((int)value + 1).ToString());
+        }
+        [JsonConverter(typeof(VersionConverter))] public enum Ver { First, Second, Third }
+        public sealed class OptionalConverter : JsonConverter<Optional>
+        {
+            public override Optional Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options) => new() { Is = reader.TokenType != JsonTokenType.Null };
+            public override void Write(Utf8JsonWriter writer, Optional value, JsonSerializerOptions options) => writer.WriteStringValue(value.Is ? "some" : "none");
+        }
+        [JsonConverter(typeof(OptionalConverter))] public struct Optional { public bool Is; }
+        public sealed class ExactConverter : JsonConverter<Exact>
+        {
+            public override Exact Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options) => new() { Text = JsonElement.ParseValue(ref reader).GetRawText().Replace("\n", "").Replace(" ", "") };
+            public override void Write(Utf8JsonWriter writer, Exact value, JsonSerializerOptions options) => writer.WriteStringValue(value.Text);
+        }
+        [JsonConverter(typeof(ExactConverter))] public class Exact { public string Text { get; set; } = ""; }
+        // An adapter takes RQL values: its type's text is an expression, as without the attribute.
+        [JsonConverter(typeof(ExactConverterOfAdapted))] public class Adapted { public string Text { get; set; } = ""; }
+        public sealed class ExactConverterOfAdapted : JsonConverter<Adapted>
+        {
+            public override Adapted Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options) => throw new InvalidOperationException("ran");
+            public override void Write(Utf8JsonWriter writer, Adapted value, JsonSerializerOptions options) => writer.WriteStringValue(value.Text);
+        }
+        public sealed class AdaptedAdapter : RqlTypeAdapter<Adapted>
+        {
+            public override AdapterOutcome TryCoerce(object? value, Type target, RqlKernel kernel, out object? result, out string? reason)
+            {
+                (result, reason) = (new Adapted { Text = value is FakeNode n ? "node " + n.Name : "text " + value }, null);
+                return AdapterOutcome.Ok;
+            }
+        }
         public sealed class NumberConverter : JsonConverter<Numbered>
         {
             public override Numbered Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options) => (Numbered)(reader.GetInt32() / 10);
@@ -151,17 +184,21 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
             (typeof(Order), "{\"Price\": \"5 USD\", \"Parts\": [1], \"Color\": \"ff\", \"Mode\": \"slow\", \"klass\": \"a\"}", "{Price:\"5 USD\",Parts:[\"1 EUR\"],Color:ff,Mode:Slow,Class:a}"),
             (typeof(Order), "{\"Color\": 255}", "!'value': 'Color': HexConverter (JSON converter of int) does not read it: InvalidOperationException: Cannot get the value of a token type 'Number' as a string.~"),
             (typeof(Order), "{\"Secret\": \"a\"}", "!'value': member 'Secret' of Order is marked [JsonIgnore]: a literal cannot set it.~"), (typeof(Order), "{\"Cache\": 1}", "!'value': no member 'Cache' on Order.~"),
+            // every digit of the JSON; null where the converter takes it; texts an enum's converter writes, whatever they look like
+            (typeof(Exact), "{\"b\":0.1234567890123456789,\"c\":100000000000000000000001}", "{\"b\":0.1234567890123456789,\"c\":100000000000000000000001}"), (typeof(Optional), "null", "none"), (typeof(Optional), "1", "some"), (typeof(List<Optional>), "[null, 1]", "2 results\nnone\nsome"),
+            (typeof(Ver), Quoted("1"), "1"), (typeof(Ver?), Quoted("2"), "2"), (typeof(Ver), "1", "1"), (typeof(Ver), "true", "true"), (typeof(Ver), Quoted("First"), "1"), (typeof(List<Ver>), "[\"1\", \"2\"]", "2 results\n1\n2"),
+            (typeof(Temp), Quoted("1 + fake.find(\"Nope\").Id"), "!'value': no node 'Nope'.~"), (typeof(Adapted), Quoted("fake.find(\"Lamp\")"), "node Lamp"), (typeof(Adapted), Quoted("(fake.find(\"Lamp\"))"), "node Lamp"),
             // engine types keep the engine's rules
             (typeof(OwnNode), Quoted("Lamp"), "!'value': no object named 'Lamp'. Expected OwnNode — ref(\"OwnNode#12\") from a query"),
             // JSON, text buffers, memory, wide numbers
             (typeof(JsonDocument), "{\"a\": [1, \"x\"]}", "{a:[1,x]}"), (typeof(JsonDocument), Quoted("a b"), "a b"), (typeof(Box<JsonElement>), "{\"Value\": {\"a\": 1}}", "{Value:{a:1}}"), (typeof(Box<JsonNode>), "{\"Value\": [1]}", "{Value:[1]}"), (typeof(List<JsonElement>), "[{\"a\": 1}, 2]", "2 results\n{a:1}\n2"), (typeof(Box<JsonObject>), "{\"Value\": [1]}", "!'value': 'Value': expected JsonObject.~"),
             (typeof(StringBuilder), Quoted("1 + 2"), "1 + 2"), (typeof(StringBuilder), Quoted("{a: 1}"), "{a: 1}"), (typeof(StringBuilder), "{\"a\": 1}", "{\"a\": 1}"), (typeof(StringBuilder), "null", "null"), (typeof(ReadOnlyMemory<char>), Quoted("'a'"), "'a'"), (typeof(List<StringBuilder>), "[\"a\", \"b\"]", "2 results\na\nb"),
             (typeof(Memory<int>), "[1, 2]", "2 results\n1\n2"), (typeof(ReadOnlyMemory<Money>), "[1]", "1 result\n1 EUR"), (typeof(Memory<int>), Quoted("x"), "!'value': expected int[]. Expected [int]"),
-            (typeof(BigInteger), "100000000000000000000001", "100000000000000000000001"), (typeof(BigInteger), Quoted("100000000000000000000001"), "100000000000000000000001"), (typeof(BigInteger), Quoted("2 + 3"), "5"), (typeof(Int128), "100000000000000000000001", "100000000000000000000001"), (typeof(Half), "1.5", "1.5"),
+            (typeof(BigInteger), "100000000000000000000001", "100000000000000000000001"), (typeof(BigInteger), Quoted("100000000000000000000001"), "100000000000000000000001"), (typeof(BigInteger), Quoted("2 + 3"), "5"), (typeof(BigInteger), Quoted(" 100000000000000000000001"), "100000000000000000000001"), (typeof(BigInteger?), "100000000000000000000001", "100000000000000000000001"), (typeof(UInt128), "5", "5"), (typeof(Memory<char>), Quoted("ab"), "ab"), (typeof(JsonDocument), "[5]", "1 result\n5"), (typeof(JsonDocument), "{}", "{}"), (typeof(Money), Quoted(" {amount: 5}"), "5 JPY"), (typeof(Int128), "100000000000000000000001", "100000000000000000000001"), (typeof(Half), "1.5", "1.5"),
             (typeof(DateTime), Quoted("2020-01-02"), "2020-01-02T00:00:00.0000000"), (typeof(Guid), Quoted("00000000-0000-0000-0000-000000000001"), "00000000-0000-0000-0000-000000000001"), (typeof(DateTime), Quoted("soon"), "!'value': expected DateTime as text, e.g. \"2026-01-31T12:30:00Z\". Expected DateTime — text, e.g. \"2026-01-31T12:30:00Z\""),
         }.SelectMany(c => Modes.Select(m => new object[] { m, c.type, c.json, c.expected }));
 
-        sealed class OptionsHost : FakeHost
+        class OptionsHost : FakeHost
         {
             public OptionsHost(AccessorMode mode = AccessorMode.Compiled) : base(mode) { }
             public readonly Reflector Reflector = new();
@@ -183,7 +220,7 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
         [MemberData(nameof(Arguments))]
         public void AnArgumentIsReadAndAResultWrittenByTheTypesOwnRules(AccessorMode mode, Type type, string json, string expected)
         {
-            var answer = Answer(new RqlToolBinding(new OptionsHost(mode)), type, json);
+            var answer = Answer(new RqlToolBinding(new AdaptedHost(mode)), type, json);
             if (expected.EndsWith("~")) answer.ShouldStartWith(expected.TrimEnd('~'));
             else answer.ShouldBe(expected);
         }
@@ -217,6 +254,50 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
         // ------------------------------------------------------------ results, options, logger, switch
 
         [Fact]
+        public void JsonAndTextResultsAreShownWhole()
+        {
+            var binding = new RqlToolBinding(new FakeHost());
+            foreach (var (value, expected) in new (object, string)[]
+            {
+                (JsonNode.Parse("{\"a\":1}")!, "{a:1}"), (new JsonObject(), "{}"), (JsonNode.Parse("[5]")!, "1 result\n5"), (JsonDocument.Parse("[5]").RootElement, "1 result\n5"), (JsonDocument.Parse("{\"a\":[1]}"), "{a:[1]}"), (JsonValue.Create("x")!, "x"),
+                (new StringBuilder(new string('x', 100_000)), new string('x', 100_000)), ("abc".AsMemory(), "abc"), (new Memory<int>(new[] { 5 }), "1 result\n5"),
+            })
+            {
+                binding.TryPresent(value, out var text).ShouldBeTrue();
+                text.ShouldBe(expected);
+                Calls.Text(binding.Result(Calls.Taking(typeof(int)), value)!).ShouldBe(expected);
+            }
+        }
+
+        [Fact]
+        public void HostsOfOneEngineEachGiveTheirOptions()
+        {
+            OptionsHost first = new(), second = new() { Rql = first.Rql };
+            var plain = new FakeHost { Rql = first.Rql };
+            foreach (var (host, expected) in new (RqlHost, string)[] { (plain, "false"), (first, "true"), (second, "true"), (plain, "false") })
+            {
+                Answer(new RqlToolBinding(host), typeof(Temp), "1").ShouldBe($"{{C:1,Host:{expected}}}");
+                new RqlToolBinding(host).TryPresent(new Temp(1, false), out _).ShouldBeTrue();
+                first.Rql!.JsonOptions!.Target.ShouldBe(host);
+            }
+            // Results, descriptions and JSON too.
+            foreach (var use in new Action<OptionsHost>[]
+            {
+                h => new RqlToolBinding(h).TryPresent(1, out _), h => new RqlToolBinding(h).Describe("t", Calls.Taking(typeof(Temp)), null), h => new RqlToolBinding(h).Result(Calls.Taking(typeof(int)), 1),
+                h => JsonSerializer.Serialize(new Hit(), Converting(h)), h => JsonSerializer.Serialize(new Vec3(), Converting(h)), h => JsonSerializer.Deserialize<Vec3>("[1, 2, 3]", Converting(h)), h => JsonSerializer.Deserialize<FakeNode>("{\"$ref\": \"FakeNode#1\"}", Converting(h)),
+            })
+            {
+                var host = new OptionsHost();
+                use(host);
+                host.Rql!.JsonOptions.ShouldNotBeNull().Target.ShouldBe(host);
+            }
+        }
+
+        static JsonSerializerOptions Converting(RqlHost host) => new() { Converters = { new RqlJsonConverter(host) } };
+
+        sealed class AdaptedHost : OptionsHost { public AdaptedHost(AccessorMode mode) : base(mode) { Rql!.AddAdapter(new AdaptedAdapter()); } }
+
+        [Fact]
         public void AConverterThatFailsIsTheToolsError()
         {
             var binding = new RqlToolBinding(new FakeHost());
@@ -233,6 +314,11 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
             Answer(new RqlToolBinding(new OptionsHost()), typeof(Temp), "1").ShouldBe("{C:1,Host:true}");
             var host = new OptionsHost();
             host.Rql!.JsonOptions = () => new JsonSerializerOptions();
+            var own = new List<string>();
+            host.Log = new Log();
+            host.Rql!.TypeWarning = (_, text) => own.Add(text);
+            Answer(new RqlToolBinding(host), typeof(Dated), "{}");
+            (own.Count, ((Log)host.Log).Lines.Count).ShouldBe((1, 0));
             Answer(new RqlToolBinding(host), typeof(Temp), "1").ShouldBe("{C:1,Host:false}");
             host.Rql = FakeHost.NewEngine(); // another engine, the same host
             Answer(new RqlToolBinding(host), typeof(Temp), "1").ShouldBe("{C:1,Host:true}");
@@ -301,15 +387,16 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
             (response.Status + ": " + string.Join("|", response.Messages.Select(m => m.Content.Text))).ShouldStartWith(expected);
         }
 
-        public struct Tagged { public Money Price { get; set; } public FakeNode? Node { get; set; } }
-        sealed class TaggedHost : FakeHost { protected internal override bool IsEngineType(Type type) => type == typeof(Tagged) || base.IsEngineType(type); }
+        public struct Tagged { public Money Price { get; set; } public FakeNode? Node { get; set; } [JsonConverter(typeof(HexConverter))] public int Color { get; set; } }
+        sealed class TaggedHost : FakeHost { protected internal override IReadOnlyList<KeyValuePair<string, MemberAccessor>>? JsonMembers(global::Rql.Execution.TypeInfo info) => LiteralMembers(info); protected internal override bool IsEngineType(Type type) => type == typeof(Tagged) || base.IsEngineType(type); }
 
         [Fact]
         public void AnEngineValuesMembersInJsonUseTheConverter()
         {
             var reflector = new Reflector();
             reflector.JsonSerializer.AddConverter(new RqlJsonConverter(new TaggedHost()));
-            JsonSerializer.SerializeToNode(new Tagged { Price = new Money { Amount = 5, Currency = "USD" } }, reflector.JsonSerializerOptions)!.ToJsonString().ShouldBe("{\"Price\":\"5 USD\",\"Node\":null}");
+            JsonSerializer.SerializeToNode(new Tagged { Price = new Money { Amount = 5, Currency = "USD" } }, reflector.JsonSerializerOptions)!.ToJsonString().ShouldBe("{\"Price\":\"5 USD\",\"Node\":null,\"Color\":\"0\"}");
+            JsonSerializer.Deserialize<Tagged>(JsonSerializer.Serialize(new Tagged { Color = 255, Price = new Money { Amount = 1, Currency = "A" } }, reflector.JsonSerializerOptions), reflector.JsonSerializerOptions).Color.ShouldBe(255);
             JsonSerializer.Deserialize<Tagged>("{\"Price\": \"5 USD\"}", reflector.JsonSerializerOptions).Price.Amount.ShouldBe(5);
             Should.Throw<JsonException>(() => JsonSerializer.Deserialize<Tagged>("{\"Price\": \"x\"}", reflector.JsonSerializerOptions)).Message.ShouldContain("'Price': MoneyConverter (JSON converter of Money) does not read it");
         }

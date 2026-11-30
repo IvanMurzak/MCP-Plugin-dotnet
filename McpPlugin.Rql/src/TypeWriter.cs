@@ -121,7 +121,8 @@ namespace com.IvanMurzak.McpPlugin.Rql
                 else
                 {
                     if (own != null) sb.Append(" — ").Append(own);
-                    else
+                    else // the keys of its literals
+                       
                     sb.Append(' ').Append(string.Join(" or ", Shapes(t, info).Select(keys => "{" + string.Join(", ", keys.Select(k =>
                         k.name + " " + (k.any ? "any" : Ref(k.type, 1)) + (string.IsNullOrWhiteSpace(k.description) ? "" : " (" + k.description!.Trim() + ")"))) + "}").Distinct()));
                     var typeDescription = t.GetCustomAttribute<DescriptionAttribute>()?.Description;
@@ -188,7 +189,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
                 case Scalar.Float: return new JsonObject { ["type"] = "number" };
             }
             var element = t.IsArray ? t.GetElementType() : t.IsGenericType && t.GetGenericTypeDefinition() == typeof(List<>) ? t.GetGenericArguments()[0] : null;
-            return element != null && engine.Types.Info(t).JsonConverterName == null && Schema(element, engine) is JsonObject item ? new JsonObject { ["type"] = "array", ["items"] = item } : null;
+            return element != null && Schema(element, engine) is JsonObject item ? new JsonObject { ["type"] = "array", ["items"] = item } : null;
         }
     }
 }
