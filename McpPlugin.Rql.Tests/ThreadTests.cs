@@ -11,7 +11,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using com.IvanMurzak.McpPlugin.Common.Model;
@@ -26,8 +25,8 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
     {
         static readonly (string, System.Reflection.MethodInfo)[] Tools = { ("vector", Calls.Taking(typeof(Vec3))), ("item", Calls.Taking(typeof(Item))), ("node", Calls.Taking(typeof(FakeNode))) };
 
-        static async Task<string> Listed(IToolManager manager) =>
-            string.Join("\n", ((McpToolManager)manager).RunListTool(new RequestListTool()) is var list ? (await list).Value!.OrderBy(t => t.Name).Select(t => t.Name + " " + t.Description + " " + t.InputSchema.GetRawText()) : Array.Empty<string>());
+        static async Task<string> Listed(McpToolManager manager) =>
+            string.Join("\n", (await manager.RunListTool(new RequestListTool())).Value!.OrderBy(t => t.Name).Select(t => t.Name + " " + t.Description + " " + t.InputSchema.GetRawText()));
 
         [Fact]
         public async Task ListingToolsDoesNotNeedTheMainThreadAfterInstall()
@@ -106,11 +105,10 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
                     Describe(binding, type).ShouldBe(expected[type]);
                     if (i % 50 == 0) binding.Reset();
                     binding.Escaping = (ToolTextEscaping)(i % 3);
-                    var method = Calls.Taking(typeof(Vec3));
-                    binding.TryConvert(method, method.GetParameters()[0], JsonDocument.Parse($"[{worker}, {i}, 3]").RootElement, out var value).ShouldBeTrue();
+                    Calls.TryConvert(binding, typeof(Vec3), $"[{worker}, {i}, 3]", out var value).ShouldBeTrue();
                     value.ShouldBe(new Vec3(worker, i, 3));
-                    Should.Throw<ArgumentException>(() => binding.TryConvert(method, method.GetParameters()[0], JsonDocument.Parse($"[{i}]").RootElement, out _)).Message.ShouldStartWith("'value': expected (x, y, z)");
-                    Calls.Text(binding.Result(method, value)!).ShouldBe($"({worker}, {i}, 3)");
+                    Should.Throw<ArgumentException>(() => Calls.TryConvert(binding, typeof(Vec3), $"[{i}]", out _)).Message.ShouldStartWith("'value': expected (x, y, z)");
+                    Calls.Text(binding.Result(Calls.Taking(typeof(Vec3)), value)!).ShouldBe($"({worker}, {i}, 3)");
                     System.Text.Json.JsonSerializer.Serialize(value, reflector.JsonSerializerOptions).ShouldBe($"\"({worker}, {i}, 3)\"");
                     System.Text.Json.JsonSerializer.Deserialize<FakeNode>("\"ref('FakeNode#1')\"", reflector.JsonSerializerOptions).ShouldBeSameAs(FakeHost.Lamp);
                 }
@@ -159,7 +157,7 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
             foreach (var call in new Action[]
             {
                 () => binding.Describe("t", method, null),
-                () => binding.TryConvert(method, method.GetParameters()[0], JsonDocument.Parse("[1,2,3]").RootElement, out _),
+                () => Calls.TryConvert(binding, typeof(Vec3), "[1,2,3]", out _),
                 () => binding.Result(method, new Vec3()),
             })
                 Should.Throw<TimeoutException>(call).Message.ShouldBe("the main thread is blocked");

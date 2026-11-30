@@ -10,7 +10,6 @@
 
 #nullable enable
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -22,7 +21,6 @@ using com.IvanMurzak.ReflectorNet.Json;
 using com.IvanMurzak.ReflectorNet.Utils;
 using global::Rql.Execution;
 using JsonSerializer = System.Text.Json.JsonSerializer;
-using TypeInfo = global::Rql.Execution.TypeInfo;
 
 namespace com.IvanMurzak.McpPlugin.Rql
 {
@@ -39,16 +37,8 @@ namespace com.IvanMurzak.McpPlugin.Rql
     public sealed class RqlJsonConverter : JsonConverterFactory
     {
         private readonly RqlHost _host;
-        private readonly ConcurrentDictionary<TypeInfo, IReadOnlyList<KeyValuePair<string, MemberAccessor>>?> _members =
-            new ConcurrentDictionary<TypeInfo, IReadOnlyList<KeyValuePair<string, MemberAccessor>>?>();
 
-        private readonly Func<TypeInfo, IReadOnlyList<KeyValuePair<string, MemberAccessor>>?> _membersOf;
-
-        public RqlJsonConverter(RqlHost host)
-        {
-            _host = host ?? throw new ArgumentNullException(nameof(host));
-            _membersOf = host.JsonMembers;
-        }
+        public RqlJsonConverter(RqlHost host) { _host = host ?? throw new ArgumentNullException(nameof(host)); }
 
         // Nullable<T> too: the built-in converter for it would be a generic instantiation per type.
         public override bool CanConvert(Type typeToConvert)
@@ -84,7 +74,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
 
         private void Write(Utf8JsonWriter writer, RqlEngine engine, object value, JsonSerializerOptions options)
         {
-            var members = _host.IsEngineObject(value.GetType()) ? null : _members.GetOrAdd(engine.Types.Info(value.GetType()), _membersOf);
+            var members = _host.MembersOf(engine.Types.Info(value.GetType()));
             if (members == null)
             {
                 var json = RqlHost.PresentJson(engine, value);
@@ -126,8 +116,14 @@ namespace com.IvanMurzak.McpPlugin.Rql
 
             public override bool CanConvert(Type typeToConvert) => typeToConvert == Target;
 
-            public override object? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
-                Host.FromJson(JsonElement.ParseValue(ref reader), Target);
+            public override object? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+            {
+                // Pooled for what is converted right here; the main thread gets JSON of its own.
+                if (reader.TokenType == JsonTokenType.String || !Host.IsPlainValue(Nullable.GetUnderlyingType(Target) ?? Target))
+                    return Host.FromJson(JsonElement.ParseValue(ref reader), Target);
+                using var json = JsonDocument.ParseValue(ref reader);
+                return Host.FromJson(json.RootElement, Target);
+            }
 
             public override void Write(Utf8JsonWriter writer, object? value, JsonSerializerOptions options)
             {
@@ -137,14 +133,22 @@ namespace com.IvanMurzak.McpPlugin.Rql
             }
 
             // Not left to the base class: for an object converter it asks for the converter of the value's type, this one, forever.
-            public override object? ReadAsPropertyName(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
-                Host.FromJson(JsonSerializer.SerializeToElement(Key(Target, reader.GetString()!)), Target);
+            public override object? ReadAsPropertyName(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+            {
+                RequireKey(Target);
+                return Host.FromJson(JsonSerializer.SerializeToElement(reader.GetString()), Target);
+            }
 
-            public override void WriteAsPropertyName(Utf8JsonWriter writer, object? value, JsonSerializerOptions options) =>
-                writer.WritePropertyName(_rql.ToKey(Key(value!.GetType(), value)));
+            public override void WriteAsPropertyName(Utf8JsonWriter writer, object? value, JsonSerializerOptions options)
+            {
+                RequireKey(value!.GetType());
+                writer.WritePropertyName(_rql.ToKey(value));
+            }
 
-            private T Key<T>(Type type, T key) =>
-                Host.IsJsonKey(Nullable.GetUnderlyingType(type) ?? type) ? key : throw new NotSupportedException($"A {type.Name} cannot be the key of a JSON object");
+            private void RequireKey(Type type)
+            {
+                if (!Host.IsJsonKey(Nullable.GetUnderlyingType(type) ?? type)) throw new NotSupportedException($"A {type.Name} cannot be the key of a JSON object");
+            }
         }
 
         /// <summary>With the type's description in ReflectorNet's schemas: any JSON (RQL takes text, lists and object literals), not its .NET members.</summary>

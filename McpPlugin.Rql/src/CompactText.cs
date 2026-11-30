@@ -25,11 +25,9 @@ namespace com.IvanMurzak.McpPlugin.Rql
         private static readonly char[] Separators = { '|', ',', '\n', '\r', '{', '}', '[', ']', '"', ':' };
         private static readonly char[] RowBreakers = { '|', '\n', '\r' };
 
-        private readonly ToolTextEscaping _escaping;
+        public CompactText(ToolTextEscaping escaping) { Escaping = escaping; }
 
-        public CompactText(ToolTextEscaping escaping) { _escaping = escaping; }
-
-        public ToolTextEscaping Escaping => _escaping;
+        public ToolTextEscaping Escaping { get; }
 
         /// <summary>
         /// The columns of <paramref name="items"/> when they are at least two objects whose values are all scalars (rows), in
@@ -51,7 +49,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
         {
             null => "null",
             JsonValue jv when jv.GetValueKind() == JsonValueKind.String => jv.GetValue<string>() is var s && (s.Length == 0 || s.IndexOfAny(RowBreakers) >= 0)
-                ? ToolText.Quote(s, _escaping) : s,
+                ? ToolText.Quote(s, Escaping) : s,
             _ => v.ToJsonString(),
         };
 
@@ -95,7 +93,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
                     return "[" + string.Join(", ", a.Select(Inline)) + "]";
                 case JsonValue v when v.GetValueKind() == JsonValueKind.String:
                     var s = v.GetValue<string>();
-                    var quoted = ToolText.Quote(s, _escaping);
+                    var quoted = ToolText.Quote(s, Escaping);
                     return NeedsQuotes(s, quoted) ? quoted : s;
                 default:
                     return node.ToJsonString();
@@ -111,7 +109,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
 
         private string Key(string key) =>
             key.Length > 0 && (char.IsLetter(key[0]) || key[0] == '_' || key[0] == '$') && key.All(c => char.IsLetterOrDigit(c) || c == '_' || c == '$')
-                ? key : ToolText.Quote(key, _escaping);
+                ? key : ToolText.Quote(key, Escaping);
 
         private static bool IsEmpty(JsonNode? v) => v == null || (v is JsonArray a && a.Count == 0) || (v is JsonObject o && o.Count == 0);
     }

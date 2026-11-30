@@ -20,8 +20,6 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
 {
     public class ConvertTests
     {
-        public enum How { Base, Texts } // FakeHost, TextsHost
-
         public sealed class Immutable { public Immutable(string id, int size = 3) { Id = id; Size = size; } public string Id { get; } public int Size { get; } public override string ToString() => Id + ":" + Size; }
 
         const string VecExpected = "Expected Vec3 — Vec3: [x, y, z]";
@@ -71,7 +69,7 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
             (typeof(object), "\"fake.find('Nope').Name\"", "!'value': no node 'Nope'. Expected any"),
             (typeof(NodeName), "\"ref(\\\"FakeNode#9\\\")\"", $"!'value': reference 'FakeNode#9' does not resolve to a live object. {NodeNameExpected}"),
             (typeof(FakeNode), "{\"$ref\": \"FakeNode#9\"}", $"!'value': reference 'FakeNode#9' does not resolve to a live object. {NodeExpected}"),
-            (typeof(NodeName), "\"ref(\\\"Lamp\\\")\"", $"!'value': malformed reference 'Lamp' (expected Type#id or Type@handle). {NodeNameExpected}"),
+            (typeof(NodeName), "\"ref(\\\"Lamp\\\")\"", $"!'value': malformed reference 'Lamp' (expected Type#id or Type@handle); ref() takes a $ref from a query result (\"FakeNode#1\"), not a name: find it with fake.find(\"Lamp\"). {NodeNameExpected}"),
             // $ref of a type that is no engine object is data
             (typeof(Dictionary<string, string>), "{\"$ref\": \"FakeNode#1\"}", "{$ref=FakeNode#1}"),
         }.SelectMany(c => new[] { new object[] { c.type, AccessorMode.Compiled, c.json, c.expected }, new object[] { c.type, AccessorMode.Reflection, c.json, c.expected } });
@@ -95,6 +93,12 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
             if (expected[0] == '?') actual.ShouldContain(expected.Substring(1));
             else actual.ShouldBe(expected);
         }
+
+        sealed class NoFindHost : FakeHost { protected internal override string? FindFunction => null; }
+
+        [Fact]
+        public void WithoutAFindFunctionTheHintSaysOnlyWhatRefTakes() => Convert(new NoFindHost(), typeof(FakeNode), "\"ref('Lamp')\"")
+            .ShouldBe($"!'value': malformed reference 'Lamp' (expected Type#id or Type@handle); ref() takes a $ref from a query result (\"FakeNode#1\"), not a name. {NodeExpected}");
 
         [Theory]
         [InlineData("ref(\"Spawner\")", "Spawner")]
@@ -122,8 +126,7 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
 
         static string Convert(RqlToolBinding binding, Type type, string json)
         {
-            var method = Calls.Taking(type);
-            try { return binding.TryConvert(method, method.GetParameters()[0], JsonDocument.Parse(json).RootElement, out var value) ? Show(value) : "declined"; }
+            try { return Calls.TryConvert(binding, type, json, out var value) ? Show(value) : "declined"; }
             catch (ArgumentException e) { return "!" + e.Message; }
         }
 

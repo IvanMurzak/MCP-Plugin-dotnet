@@ -31,7 +31,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
         private readonly RqlHost _host;
         private readonly RqlEngine _engine;
         private readonly List<Type> _named = new List<Type>();
-        private readonly Dictionary<Type, string> _names = new Dictionary<Type, string>();
+        private readonly List<string> _names = new List<string>(); // of the types named before the block is written
 
         public TypeWriter(RqlHost host, RqlEngine engine)
         {
@@ -88,13 +88,15 @@ namespace com.IvanMurzak.McpPlugin.Rql
         public string Block()
         {
             if (_named.Count == 0) return "";
-            var assigned = TypeNames.Assign(_named.Select(TypeNames.FullName));
-            foreach (var t in _named) _names[t] = assigned[TypeNames.FullName(t)];
+            var fullNames = _named.Select(TypeNames.FullName).ToList();
+            var assigned = TypeNames.Assign(fullNames);
+            _names.AddRange(fullNames.Select(n => assigned[n]));
             var sb = new StringBuilder(_host.Preamble).Append('\n');
-            foreach (var t in _named.ToList())
+            for (var i = 0; i < _names.Count; i++)
             {
+                var t = _named[i];
                 var info = _engine.Types.Info(t);
-                sb.Append(_names[t]);
+                sb.Append(_names[i]);
                 var text = string.Join("; ", new[] { info.Description, _host.HowToGive(t, info) }.Where(x => !string.IsNullOrEmpty(x)));
                 if (text.Length > 0) sb.Append(" — ").Append(text);
                 else
@@ -112,9 +114,9 @@ namespace com.IvanMurzak.McpPlugin.Rql
         /// <summary>Text with final type names in place of the placeholders (names are final after <see cref="Block"/>).</summary>
         public string Resolve(string text) => Placeholders.Replace(text, m =>
         {
-            var t = _named[int.Parse(m.Groups[1].Value)];
+            var i = int.Parse(m.Groups[1].Value);
             // A type first met while writing the block (beyond the discovery depth): its plain short name.
-            return _names.TryGetValue(t, out var name) ? name : TypeModel.FriendlyName(t);
+            return i < _names.Count ? _names[i] : TypeModel.FriendlyName(_named[i]);
         });
     }
 

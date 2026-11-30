@@ -10,12 +10,15 @@
 
 #nullable enable
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using global::Rql;
 using global::Rql.Execution;
+using TypeInfo = global::Rql.Execution.TypeInfo;
 
 namespace com.IvanMurzak.McpPlugin.Rql
 {
@@ -24,6 +27,8 @@ namespace com.IvanMurzak.McpPlugin.Rql
     {
         private const string MissingValue = "the value is missing"; // RqlEngine.TryEvaluateValue: an expression of nothing
 
+        private readonly ConditionalWeakTable<TypeInfo, Members> _members = new ConditionalWeakTable<TypeInfo, Members>();
+        private ConditionalWeakTable<TypeInfo, Members>.CreateValueCallback? _membersOf;
         private Regex? _referenceCall;
 
         // ref("…") or the find function at the start of a text, whatever follows.
@@ -50,8 +55,14 @@ namespace com.IvanMurzak.McpPlugin.Rql
             if (ReferenceCall.IsMatch(text)) return false;
             // Not an expression (e.g. "Root/Lamp" reads as a division): the text itself is the value.
             if (engine.TryEvaluateValue(JsonSerializer.Serialize(text), type, out result, out var textError)) return true;
-            error = RefusalReason(text, error, textError);
+            if (ExplainsPlainText && !IsLiteral(text) && (error == MissingValue || !IsExpression(text))) error = textError;
             return false;
+        }
+
+        private static bool IsLiteral(string text)
+        {
+            var literal = text.TrimStart();
+            return literal.Length > 0 && (literal[0] == '{' || literal[0] == '[');
         }
 
         private static bool IsExpression(string text)
@@ -85,7 +96,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
                 try { return TryFromJson(EngineForPlainValues, json, type, target, out var result, out var refusal) ? result : throw new JsonException(refusal); }
                 catch (Exception e) when (!(e is OutOfMemoryException || e is JsonException)) { }
             }
-            return FromJsonOnMainThread(json, type, target);
+            return FromJsonOnMainThread(json.Clone(), type, target); // its own copy: the caller may dispose the document
         }
 
         // Its own method: the closure is not allocated per plain value.
@@ -105,17 +116,30 @@ namespace com.IvanMurzak.McpPlugin.Rql
         private bool TryFromJson(RqlEngine engine, JsonElement json, Type type, Type target, out object? result, out string? refusal)
         {
             string? error;
-            // ReflectorNet makes JSON of a prompt's text first: a number or bool may be the text of a name.
-            if (TryFiniteForm(engine, json, target, out var finite) ? engine.TryEvaluateValue(finite, type, out result, out error)
-                : TryEvaluate(engine, json, type, out result, out error)
-                    || ((json.ValueKind == JsonValueKind.Number || json.ValueKind == JsonValueKind.True || json.ValueKind == JsonValueKind.False)
-                        && AcceptsNumberAsText(target) && TryEvaluateText(engine, json.GetRawText(), type, out result, out _)))
-            {
-                refusal = null;
-                return true;
-            }
-            refusal = RefusalOf(engine, error, target);
-            return false;
+            var ok = TryFiniteForm(engine, json, target, out var finite)
+                ? engine.TryEvaluateValue(finite, type, out result, out error)
+                : TryEvaluate(engine, json, type, out result, out error) || TryNumberAsText(engine, json, type, target, out result);
+            refusal = ok ? null : RefusalOf(engine, error, target);
+            return ok;
+        }
+
+        // ReflectorNet makes JSON of a prompt's text first: a number or bool may be the text of a name.
+        private bool TryNumberAsText(RqlEngine engine, JsonElement json, Type type, Type target, out object? result)
+        {
+            result = null;
+            return (json.ValueKind == JsonValueKind.Number || json.ValueKind == JsonValueKind.True || json.ValueKind == JsonValueKind.False)
+                && AcceptsNumberAsText(target) && TryEvaluateText(engine, json.GetRawText(), type, out result, out _);
+        }
+
+        /// <summary><see cref="JsonMembers"/>, kept as long as the engine's type model is.</summary>
+        internal IReadOnlyList<KeyValuePair<string, MemberAccessor>>? MembersOf(TypeInfo info) => _members.GetValue(info, _membersOf ??= NewMembers).Value;
+
+        private Members NewMembers(TypeInfo info) => new Members(IsEngineObject(info.Type) ? null : JsonMembers(info));
+
+        private sealed class Members
+        {
+            public Members(IReadOnlyList<KeyValuePair<string, MemberAccessor>>? value) { Value = value; }
+            public readonly IReadOnlyList<KeyValuePair<string, MemberAccessor>>? Value;
         }
 
         private string RefusalOf(RqlEngine engine, string? reason, Type target) =>
@@ -125,8 +149,8 @@ namespace com.IvanMurzak.McpPlugin.Rql
         private bool TryFiniteForm(RqlEngine engine, JsonElement json, Type target, out string text)
         {
             text = "";
-            if ((json.ValueKind != JsonValueKind.Object && json.ValueKind != JsonValueKind.Array) || !IsPlainValue(target) || !HasNonFinite(json)
-                || JsonMembers(engine.Types.Info(target)) == null) return false;
+            if ((json.ValueKind != JsonValueKind.Object && json.ValueKind != JsonValueKind.Array) || !IsPlainValue(target)
+                || MembersOf(engine.Types.Info(target)) == null || !HasNonFinite(json)) return false;
             text = json.GetRawText().Replace("\"NaN\"", "(1e300 * 1e300 - 1e300 * 1e300)").Replace("\"-Infinity\"", "(-1e300 * 1e300)").Replace("\"Infinity\"", "(1e300 * 1e300)");
             return true;
         }

@@ -14,6 +14,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
@@ -149,10 +150,10 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
 
         protected internal override string? HowToGive(Type type, TypeInfo info) => IsEngineObject(type) ? $"fake.find(\"{type.Name}\")" : null;
         protected internal override bool AcceptsRefObject(Type type) => true;
-        protected internal override string? RefusalReason(string text, string? expressionError, string? textError) => expressionError;
+        protected internal override bool ExplainsPlainText => false;
         protected internal override string RefByNameHint(string name) => $"; find it with fake.find(\"{name}\")";
         protected internal override string Refusal(string? reason, string expected) => $"{reason} >> {expected}";
-        protected internal override bool IsDataBlock(ContentBlock block, string json) => block.Type == Common.Consts.ContentType.Text;
+        protected internal override bool IsDataBlock(ContentBlock block, JsonNode data) => block.Type == Common.Consts.ContentType.Text;
         protected internal override bool IsPlainJson(JsonElement json) => base.IsPlainJson(json) || Regex.IsMatch(json.GetString()!, @"^\([-0-9., ]+\)$");
         protected internal override bool AcceptsNumberAsText(Type type) => true;
         protected internal override bool IsJsonKey(Type type) => type == typeof(Vec3);
@@ -209,6 +210,12 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
 
         /// <summary>A method with one parameter of <paramref name="type"/> that returns it.</summary>
         public static MethodInfo Taking(Type type) => typeof(Calls).GetMethod(nameof(Take))!.MakeGenericMethod(type);
+
+        public static bool TryConvert(RqlToolBinding binding, Type type, string json, out object? value)
+        {
+            var method = Taking(type);
+            return binding.TryConvert(method, method.GetParameters()[0], JsonDocument.Parse(json).RootElement, out value);
+        }
 
         public static McpToolManager Manager(Reflector? reflector = null, params (string name, MethodInfo method)[] methods)
         {

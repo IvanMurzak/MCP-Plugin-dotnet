@@ -13,6 +13,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using com.IvanMurzak.McpPlugin.Common.Model;
 using global::Rql.Execution;
 using TypeInfo = global::Rql.Execution.TypeInfo;
@@ -98,19 +99,14 @@ namespace com.IvanMurzak.McpPlugin.Rql
         protected internal virtual bool AcceptsRefObject(Type type) => IsEngineObject(type);
 
         /// <summary>
-        /// Why <paramref name="text"/> is refused: as an expression (<paramref name="expressionError"/>) or, where it names
-        /// something ("res://x.tres", "Root/Lamp"), as plain text (<paramref name="textError"/>). Not asked for a
-        /// <c>ref("…")</c> or find call that did not resolve: that is always the expression's error.
+        /// Whether a refused text that names something ("res://x.tres", "Root/Lamp") is refused with the reason it is none as
+        /// plain text; otherwise always with the reason it is none as an expression.
         /// </summary>
-        protected internal virtual string? RefusalReason(string text, string? expressionError, string? textError)
-        {
-            var literal = text.TrimStart();
-            if (literal.Length > 0 && (literal[0] == '{' || literal[0] == '[')) return expressionError;
-            return expressionError == MissingValue || !IsExpression(text) ? textError : expressionError;
-        }
+        protected internal virtual bool ExplainsPlainText => true;
 
         /// <summary>Added to the reason when a refused argument holds <c>ref("Name")</c>, a name where a <c>$ref</c> belongs.</summary>
-        protected internal virtual string RefByNameHint(string name) => "";
+        protected internal virtual string RefByNameHint(string name) =>
+            $"; ref() takes a $ref from a query result (\"{RefExample}\"), not a name" + (FindFunction == null ? "" : $": find it with {FindFunction}(\"{name}\")");
 
         /// <summary>The text of a refused value: the reason and the type the agent should give (as the tool's description shows it).</summary>
         protected internal virtual string Refusal(string? reason, string expected) => $"{reason?.TrimEnd('.')}. Expected {expected}";
@@ -119,10 +115,10 @@ namespace com.IvanMurzak.McpPlugin.Rql
 
         /// <summary>
         /// Whether <paramref name="block"/>, which a tool returned next to structured content, only repeats that content
-        /// (<paramref name="json"/>), which the result's text replaces; any other block stays.
+        /// (<paramref name="data"/>), which the result's text replaces; any other block stays.
         /// </summary>
-        protected internal virtual bool IsDataBlock(ContentBlock block, string json) =>
-            block.Type == Common.Consts.ContentType.Text && (block.MimeType == Common.Consts.MimeType.TextJson || block.Text == json);
+        protected internal virtual bool IsDataBlock(ContentBlock block, JsonNode data) =>
+            block.Type == Common.Consts.ContentType.Text && (block.MimeType == Common.Consts.MimeType.TextJson || block.Text == data.ToJsonString());
 
         // ------------------------------------------------------------ JSON (RqlJsonConverter)
 

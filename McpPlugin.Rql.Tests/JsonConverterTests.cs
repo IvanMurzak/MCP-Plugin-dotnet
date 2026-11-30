@@ -291,10 +291,9 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
             Read("\"ref('FakeNode#1')\"", typeof(FakeNode), options).ShouldBe("Lamp#1");
             Write(FakeHost.Lamp, options);
             var binding = new RqlToolBinding(host);
-            var method = Calls.Taking(typeof(Vec3));
-            binding.TryConvert(method, method.GetParameters()[0], JsonDocument.Parse("[1,2,3]").RootElement, out _).ShouldBeTrue();
-            binding.Result(method, new Vec3(1, 2, 3));
-            Should.Throw<ArgumentException>(() => binding.TryConvert(method, method.GetParameters()[0], JsonDocument.Parse("null").RootElement, out _));
+            Calls.TryConvert(binding, typeof(Vec3), "[1,2,3]", out _).ShouldBeTrue();
+            binding.Result(Calls.Taking(typeof(Vec3)), new Vec3(1, 2, 3));
+            Should.Throw<ArgumentException>(() => Calls.TryConvert(binding, typeof(Vec3), "null", out _));
             host.Read.ShouldBe("main main main main main ");
         }
 

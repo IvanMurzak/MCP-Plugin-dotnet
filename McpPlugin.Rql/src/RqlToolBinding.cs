@@ -54,7 +54,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
         public ToolTextEscaping Escaping
         {
             get => _compact.Escaping;
-            set { if (value != _compact.Escaping) _compact = new CompactText(value); }
+            set => _compact = new CompactText(value);
         }
 
         /// <summary>Install this binding on <paramref name="tools"/>, with <paramref name="escaping"/> for quoted result text. On the main thread.</summary>
@@ -102,6 +102,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
         {
             var writer = new TypeWriter(Host, Host.Engine);
             var properties = new JsonObject();
+            var described = new List<(JsonObject schema, string text)>();
             var required = new JsonArray();
             foreach (var p in AgentParameters(method))
             {
@@ -112,16 +113,14 @@ namespace com.IvanMurzak.McpPlugin.Rql
                     schema = new JsonObject { ["type"] = "string" };
                     text = (text == null ? "" : text + " ") + "RQL: " + writer.Ref(p.ParameterType);
                 }
-                if (!string.IsNullOrEmpty(text)) schema["description"] = text;
+                if (!string.IsNullOrEmpty(text)) described.Add((schema, text!));
                 properties[p.Name!] = schema;
                 // Required = no default, not [Optional] and not nullable (int? or an NRT-annotated string? / NodeRef?), the same
                 // rule as ReflectorNet's JSON layer; an omitted nullable argument reaches the method as null.
                 if (!p.HasDefaultValue && !p.IsOptional && !MethodUtils.IsParameterNullable(p)) required.Add(p.Name);
             }
             var block = writer.Block();
-            foreach (var kv in properties)
-                if (kv.Value is JsonObject schema && schema["description"] is JsonValue d && d.TryGetValue<string>(out var text))
-                    schema["description"] = writer.Resolve(text);
+            foreach (var (schema, text) in described) schema["description"] = writer.Resolve(text);
             var input = new JsonObject { ["type"] = "object", ["properties"] = properties };
             if (required.Count > 0) input["required"] = required;
             var full = block.Length == 0 ? description : string.IsNullOrWhiteSpace(description) ? block : description!.TrimEnd() + "\n\n" + block;
@@ -150,10 +149,11 @@ namespace com.IvanMurzak.McpPlugin.Rql
                 converted = value.ValueKind == JsonValueKind.String ? value.GetString() : value.GetRawText();
                 return true;
             }
-            return Convert(parameter, value, out converted);
+            converted = Convert(parameter, value);
+            return true;
         }
 
-        private bool Convert(ParameterInfo parameter, JsonElement value, out object? converted)
+        private object? Convert(ParameterInfo parameter, JsonElement value)
         {
             var type = parameter.ParameterType;
             object? result = null;
@@ -163,13 +163,9 @@ namespace com.IvanMurzak.McpPlugin.Rql
                 var engine = Host.Engine;
                 if (!Host.TryEvaluate(engine, value, type, out result, out error)) expected = Host.TypeText(engine, type);
             });
-            if (expected != null)
-            {
-                var name = NameInRef(value.ValueKind == JsonValueKind.String ? value.GetString() : value.GetRawText());
-                throw Refused(parameter, name == null ? error : error + Host.RefByNameHint(name), expected);
-            }
-            converted = result;
-            return true;
+            if (expected == null) return result;
+            var name = NameInRef(value.ValueKind == JsonValueKind.String ? value.GetString() : value.GetRawText());
+            throw Refused(parameter, name == null ? error : error + Host.RefByNameHint(name), expected);
         }
 
         private ArgumentException RefusedNull(ParameterInfo parameter)
@@ -199,14 +195,14 @@ namespace com.IvanMurzak.McpPlugin.Rql
                     return null;
                 case ResponseCallTool response:
                     if (response.StructuredContent == null) return null;
-                    var node = response.StructuredContent is JsonObject o && o.Count == 1 && o.ContainsKey("result") ? o["result"] : response.StructuredContent;
-                    var json = response.StructuredContent.ToJsonString();
+                    var data = response.StructuredContent;
+                    var node = data is JsonObject o && o.Count == 1 && o.ContainsKey(JsonSchema.Result) ? o[JsonSchema.Result] : data;
                     response.StructuredContent = null;
                     // The rendered data replaces only the JSON copy of that data; every other block the tool returned (an
                     // image, audio, a resource, a caption) still reaches the agent, as it does without the binding.
                     var content = new List<ContentBlock> { new ContentBlock { Type = Common.Consts.ContentType.Text, Text = _compact.Render(node) } };
                     if (response.Content != null)
-                        content.AddRange(response.Content.Where(c => !Host.IsDataBlock(c, json)));
+                        content.AddRange(response.Content.Where(c => !Host.IsDataBlock(c, data)));
                     response.Content = content;
                     return response;
                 case string s:
