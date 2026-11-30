@@ -1,0 +1,186 @@
+converters ByteJsonConverter,SByteJsonConverter,Int16JsonConverter,UInt16JsonConverter,Int32JsonConverter,UInt32JsonConverter,Int64JsonConverter,UInt64JsonConverter,SingleJsonConverter,DoubleJsonConverter,BoolJsonConverter,CharJsonConverter,EnumJsonConverter,HalfJsonConverter,IntPtrJsonConverter,UIntPtrJsonConverter,DateTimeJsonConverter,DateTimeOffsetJsonConverter,DateOnlyJsonConverter,TimeOnlyJsonConverter,DecimalJsonConverter,GuidJsonConverter,TimeSpanJsonConverter,TypeJsonConverter,UriJsonConverter,VersionJsonConverter,BigIntegerJsonConverter,ComplexJsonConverter,IPAddressJsonConverter,IPEndPointJsonConverter,JsonElementJsonConverter,JsonNodeConverter,JsonObjectJsonConverter,JsonArrayJsonConverter,JsonValueJsonConverter,AssemblyJsonConverter,ConstructorInfoConverter,FieldInfoConverter,MethodInfoConverter,PropertyInfoConverter,ParameterInfoConverter,ExceptionJsonConverter,MethodDataConverter
+ContentBlock | {⏎  "Type": ""⏎} | {⏎  "Type": "v-Type",⏎  "Text": "v-Text",⏎  "Data": "v-Data",⏎  "MimeType": "v-MimeType",⏎  "Resource": {⏎    "Uri": "v-Uri",⏎    "MimeType": "v-MimeType",⏎    "Text": "v-Text",⏎    "Blob": "v-Blob"⏎  }⏎}
+  read {⏎  "Type": "v-Type",⏎  "Text": "v-Text",⏎  "Data": "v-Data",⏎  "MimeType": "v-MimeType",⏎  "Resource": {⏎    "Uri": "v-Uri",⏎    "MimeType": "v-MimeType",⏎    "Text": "v-Text",⏎    "Blob": "v-Blob"⏎  }⏎}
+  camel {⏎  "Type": "v-Type",⏎  "Text": "v-Text",⏎  "Data": "v-Data",⏎  "MimeType": "v-MimeType",⏎  "Resource": {⏎    "Uri": "v-Uri",⏎    "MimeType": "v-MimeType",⏎    "Text": "v-Text",⏎    "Blob": "v-Blob"⏎  }⏎}
+DomainReloadCompletedData | {} | {⏎  "PendingRequestIds": [⏎    "v-PendingRequestIds"⏎  ],⏎  "ConnectionId": "v-ConnectionId"⏎}
+  read {⏎  "PendingRequestIds": [⏎    "v-PendingRequestIds"⏎  ],⏎  "ConnectionId": "v-ConnectionId"⏎}
+  camel {⏎  "PendingRequestIds": [⏎    "v-PendingRequestIds"⏎  ],⏎  "ConnectionId": "v-ConnectionId"⏎}
+McpClientData | {⏎  "isConnected": false⏎} | {⏎  "isConnected": true,⏎  "sessionId": "v-SessionId",⏎  "clientTitle": "v-ClientTitle",⏎  "clientName": "v-ClientName",⏎  "clientVersion": "v-ClientVersion",⏎  "clientDescription": "v-ClientDescription",⏎  "clientWebsiteUrl": "v-ClientWebsiteUrl"⏎}
+  read {⏎  "isConnected": true,⏎  "sessionId": "v-SessionId",⏎  "clientTitle": "v-ClientTitle",⏎  "clientName": "v-ClientName",⏎  "clientVersion": "v-ClientVersion",⏎  "clientDescription": "v-ClientDescription",⏎  "clientWebsiteUrl": "v-ClientWebsiteUrl"⏎}
+  camel {⏎  "isConnected": true,⏎  "sessionId": "v-SessionId",⏎  "clientTitle": "v-ClientTitle",⏎  "clientName": "v-ClientName",⏎  "clientVersion": "v-ClientVersion",⏎  "clientDescription": "v-ClientDescription",⏎  "clientWebsiteUrl": "v-ClientWebsiteUrl"⏎}
+McpServerData | {⏎  "serverTransport": "unknown",⏎  "isAiAgentConnected": false⏎} | {⏎  "serverVersion": "v-ServerVersion",⏎  "serverApiVersion": "v-ServerApiVersion",⏎  "serverTransport": "streamableHttp",⏎  "isAiAgentConnected": true⏎}
+  read {⏎  "serverVersion": "v-ServerVersion",⏎  "serverApiVersion": "v-ServerApiVersion",⏎  "serverTransport": "streamableHttp",⏎  "isAiAgentConnected": true⏎}
+  camel {⏎  "serverVersion": "v-ServerVersion",⏎  "serverApiVersion": "v-ServerApiVersion",⏎  "serverTransport": "streamableHttp",⏎  "isAiAgentConnected": true⏎}
+RequestCallTool | {⏎  "RequestID": "",⏎  "Name": "",⏎  "Arguments": {}⏎} | {⏎  "RequestID": "v-RequestID",⏎  "Name": "v-Name",⏎  "Arguments": {⏎    "k": {⏎      "a": [⏎        1,⏎        "b",⏎        null⏎      ]⏎    }⏎  }⏎}
+  read {⏎  "RequestID": "v-RequestID",⏎  "Name": "v-Name",⏎  "Arguments": {⏎    "k": {⏎      "a": [⏎        1,⏎        "b",⏎        null⏎      ]⏎    }⏎  }⏎}
+  camel {⏎  "RequestID": "v-RequestID",⏎  "Name": "v-Name",⏎  "Arguments": {⏎    "k": {⏎      "a": [⏎        1,⏎        "b",⏎        null⏎      ]⏎    }⏎  }⏎}
+RequestCancelCall | {⏎  "requestId": ""⏎} | {⏎  "requestId": "v-RequestID"⏎}
+  read {⏎  "requestId": "v-RequestID"⏎}
+  camel {⏎  "requestId": "v-RequestID"⏎}
+RequestGetPrompt | {⏎  "RequestID": "",⏎  "Name": "",⏎  "Arguments": {}⏎} | {⏎  "RequestID": "v-RequestID",⏎  "Name": "v-Name",⏎  "Arguments": {⏎    "k": {⏎      "a": [⏎        1,⏎        "b",⏎        null⏎      ]⏎    }⏎  }⏎}
+  read {⏎  "RequestID": "v-RequestID",⏎  "Name": "v-Name",⏎  "Arguments": {⏎    "k": {⏎      "a": [⏎        1,⏎        "b",⏎        null⏎      ]⏎    }⏎  }⏎}
+  camel {⏎  "RequestID": "v-RequestID",⏎  "Name": "v-Name",⏎  "Arguments": {⏎    "k": {⏎      "a": [⏎        1,⏎        "b",⏎        null⏎      ]⏎    }⏎  }⏎}
+RequestListPrompts | {⏎  "RequestID": "",⏎  "Name": "",⏎  "Arguments": {}⏎} | {⏎  "RequestID": "v-RequestID",⏎  "Name": "v-Name",⏎  "Arguments": {⏎    "k": {⏎      "a": [⏎        1,⏎        "b",⏎        null⏎      ]⏎    }⏎  }⏎}
+  read {⏎  "RequestID": "v-RequestID",⏎  "Name": "v-Name",⏎  "Arguments": {⏎    "k": {⏎      "a": [⏎        1,⏎        "b",⏎        null⏎      ]⏎    }⏎  }⏎}
+  camel {⏎  "RequestID": "v-RequestID",⏎  "Name": "v-Name",⏎  "Arguments": {⏎    "k": {⏎      "a": [⏎        1,⏎        "b",⏎        null⏎      ]⏎    }⏎  }⏎}
+RequestListResourceTemplates | {⏎  "RequestID": ""⏎} | {⏎  "RequestID": "v-RequestID"⏎}
+  read {⏎  "RequestID": "v-RequestID"⏎}
+  camel {⏎  "RequestID": "v-RequestID"⏎}
+RequestListResources | {⏎  "RequestID": "<new>"⏎} | {⏎  "RequestID": "v-RequestID",⏎  "Cursor": "v-Cursor"⏎}
+  read {⏎  "RequestID": "v-RequestID",⏎  "Cursor": "v-Cursor"⏎}
+  camel {⏎  "RequestID": "v-RequestID",⏎  "Cursor": "v-Cursor"⏎}
+RequestListTool | {⏎  "RequestID": "<new>"⏎} | {⏎  "RequestID": "v-RequestID"⏎}
+  read {⏎  "RequestID": "v-RequestID"⏎}
+  camel {⏎  "RequestID": "v-RequestID"⏎}
+RequestNotification | {⏎  "RequestID": "",⏎  "Parameters": {}⏎} | {⏎  "RequestID": "v-RequestID",⏎  "Path": "v-Path",⏎  "Name": "v-Name",⏎  "Parameters": {}⏎}
+  read {⏎  "RequestID": "v-RequestID",⏎  "Path": "v-Path",⏎  "Name": "v-Name",⏎  "Parameters": {}⏎}
+  camel {⏎  "RequestID": "v-RequestID",⏎  "Path": "v-Path",⏎  "Name": "v-Name",⏎  "Parameters": {}⏎}
+RequestPromptsUpdated | {⏎  "RequestId": ""⏎} | {⏎  "RequestId": "v-RequestId"⏎}
+  read {⏎  "RequestId": "v-RequestId"⏎}
+  camel {⏎  "RequestId": "v-RequestId"⏎}
+RequestResourceContent | {⏎  "RequestID": "",⏎  "Uri": ""⏎} | {⏎  "RequestID": "v-RequestID",⏎  "Uri": "v-Uri"⏎}
+  read {⏎  "RequestID": "v-RequestID",⏎  "Uri": "v-Uri"⏎}
+  camel {⏎  "RequestID": "v-RequestID",⏎  "Uri": "v-Uri"⏎}
+RequestResourcesUpdated | {⏎  "RequestId": ""⏎} | {⏎  "RequestId": "v-RequestId"⏎}
+  read {⏎  "RequestId": "v-RequestId"⏎}
+  camel {⏎  "RequestId": "v-RequestId"⏎}
+RequestToolCompletedData | {⏎  "RequestId": ""⏎} | {⏎  "RequestId": "v-RequestId",⏎  "Result": {⏎    "RequestID": "v-RequestID",⏎    "Status": "Processing",⏎    "Content": [⏎      {⏎        "Type": "v-Type",⏎        "Text": "v-Text",⏎        "Data": "v-Data",⏎        "MimeType": "v-MimeType"⏎      }⏎    ],⏎    "StructuredContent": {⏎      "a": [⏎        1,⏎        "b",⏎        null⏎      ]⏎    },⏎    "ErrorKind": "Internal",⏎    "HttpStatusCode": 7⏎  }⏎}
+  read {⏎  "RequestId": "v-RequestId",⏎  "Result": {⏎    "RequestID": "v-RequestID",⏎    "Status": "Processing",⏎    "Content": [⏎      {⏎        "Type": "v-Type",⏎        "Text": "v-Text",⏎        "Data": "v-Data",⏎        "MimeType": "v-MimeType"⏎      }⏎    ],⏎    "StructuredContent": {⏎      "a": [⏎        1,⏎        "b",⏎        null⏎      ]⏎    },⏎    "ErrorKind": "Internal",⏎    "HttpStatusCode": 7⏎  }⏎}
+  camel {⏎  "RequestId": "v-RequestId",⏎  "Result": {⏎    "RequestID": "v-RequestID",⏎    "Status": "Processing",⏎    "Content": [⏎      {⏎        "Type": "v-Type",⏎        "Text": "v-Text",⏎        "Data": "v-Data",⏎        "MimeType": "v-MimeType"⏎      }⏎    ],⏎    "StructuredContent": {⏎      "a": [⏎        1,⏎        "b",⏎        null⏎      ]⏎    },⏎    "ErrorKind": "Internal",⏎    "HttpStatusCode": 7⏎  }⏎}
+RequestToolsUpdated | {⏎  "RequestId": ""⏎} | {⏎  "RequestId": "v-RequestId"⏎}
+  read {⏎  "RequestId": "v-RequestId"⏎}
+  camel {⏎  "RequestId": "v-RequestId"⏎}
+RequestVersionHandshake | {⏎  "requestId": "",⏎  "apiVersion": "",⏎  "pluginVersion": "",⏎  "environment": ""⏎} | {⏎  "requestId": "v-RequestID",⏎  "apiVersion": "v-ApiVersion",⏎  "pluginVersion": "v-PluginVersion",⏎  "environment": "v-Environment",⏎  "mcpPluginVersion": "v-McpPluginVersion",⏎  "capabilities": [⏎    "v-Capabilities"⏎  ]⏎}
+  read {⏎  "requestId": "v-RequestID",⏎  "apiVersion": "v-ApiVersion",⏎  "pluginVersion": "v-PluginVersion",⏎  "environment": "v-Environment",⏎  "mcpPluginVersion": "v-McpPluginVersion",⏎  "capabilities": [⏎    "v-Capabilities"⏎  ]⏎}
+  camel {⏎  "requestId": "v-RequestID",⏎  "apiVersion": "v-ApiVersion",⏎  "pluginVersion": "v-PluginVersion",⏎  "environment": "v-Environment",⏎  "mcpPluginVersion": "v-McpPluginVersion",⏎  "capabilities": [⏎    "v-Capabilities"⏎  ]⏎}
+ResponseCallTool | {⏎  "RequestID": "",⏎  "Status": "Error",⏎  "Content": [],⏎  "ErrorKind": "None"⏎} | {⏎  "RequestID": "v-RequestID",⏎  "Status": "Processing",⏎  "Content": [⏎    {⏎      "Type": "v-Type",⏎      "Text": "v-Text",⏎      "Data": "v-Data",⏎      "MimeType": "v-MimeType",⏎      "Resource": {⏎        "Uri": "v-Uri",⏎        "MimeType": "v-MimeType",⏎        "Text": "v-Text",⏎        "Blob": "v-Blob"⏎      }⏎    }⏎  ],⏎  "StructuredContent": {⏎    "a": [⏎      1,⏎      "b",⏎      null⏎    ]⏎  },⏎  "ErrorKind": "Internal",⏎  "HttpStatusCode": 7⏎}
+  read {⏎  "RequestID": "v-RequestID",⏎  "Status": "Processing",⏎  "Content": [⏎    {⏎      "Type": "v-Type",⏎      "Text": "v-Text",⏎      "Data": "v-Data",⏎      "MimeType": "v-MimeType",⏎      "Resource": {⏎        "Uri": "v-Uri",⏎        "MimeType": "v-MimeType",⏎        "Text": "v-Text",⏎        "Blob": "v-Blob"⏎      }⏎    }⏎  ],⏎  "StructuredContent": {⏎    "a": [⏎      1,⏎      "b",⏎      null⏎    ]⏎  },⏎  "ErrorKind": "Internal",⏎  "HttpStatusCode": 7⏎}
+  camel {⏎  "RequestID": "v-RequestID",⏎  "Status": "Processing",⏎  "Content": [⏎    {⏎      "Type": "v-Type",⏎      "Text": "v-Text",⏎      "Data": "v-Data",⏎      "MimeType": "v-MimeType",⏎      "Resource": {⏎        "Uri": "v-Uri",⏎        "MimeType": "v-MimeType",⏎        "Text": "v-Text",⏎        "Blob": "v-Blob"⏎      }⏎    }⏎  ],⏎  "StructuredContent": {⏎    "a": [⏎      1,⏎      "b",⏎      null⏎    ]⏎  },⏎  "ErrorKind": "Internal",⏎  "HttpStatusCode": 7⏎}
+ResponseData | {⏎  "RequestID": "",⏎  "Status": "Error",⏎  "ErrorKind": "None"⏎} | {⏎  "RequestID": "v-RequestID",⏎  "Status": "Processing",⏎  "Message": "v-Message",⏎  "ErrorKind": "Internal",⏎  "HttpStatusCode": 7⏎}
+  read {⏎  "RequestID": "v-RequestID",⏎  "Status": "Processing",⏎  "Message": "v-Message",⏎  "ErrorKind": "Internal",⏎  "HttpStatusCode": 7⏎}
+  camel {⏎  "RequestID": "v-RequestID",⏎  "Status": "Processing",⏎  "Message": "v-Message",⏎  "ErrorKind": "Internal",⏎  "HttpStatusCode": 7⏎}
+ResponseGetPrompt | {⏎  "RequestID": "",⏎  "Status": "Error",⏎  "Messages": []⏎} | {⏎  "RequestID": "v-RequestID",⏎  "Status": "Processing",⏎  "Description": "v-Description",⏎  "Messages": [⏎    {⏎      "Content": {⏎        "Type": "v-Type",⏎        "Text": "v-Text",⏎        "Data": "v-Data",⏎        "MimeType": "v-MimeType"⏎      },⏎      "Role": "Assistant"⏎    }⏎  ]⏎}
+  read {⏎  "RequestID": "v-RequestID",⏎  "Status": "Processing",⏎  "Description": "v-Description",⏎  "Messages": [⏎    {⏎      "Content": {⏎        "Type": "v-Type",⏎        "Text": "v-Text",⏎        "Data": "v-Data",⏎        "MimeType": "v-MimeType"⏎      },⏎      "Role": "Assistant"⏎    }⏎  ]⏎}
+  camel {⏎  "RequestID": "v-RequestID",⏎  "Status": "Processing",⏎  "Description": "v-Description",⏎  "Messages": [⏎    {⏎      "Content": {⏎        "Type": "v-Type",⏎        "Text": "v-Text",⏎        "Data": "v-Data",⏎        "MimeType": "v-MimeType"⏎      },⏎      "Role": "Assistant"⏎    }⏎  ]⏎}
+ResponseListPrompts | {⏎  "Prompts": []⏎} | {⏎  "Prompts": [⏎    {⏎      "Name": "v-Name",⏎      "Enabled": true,⏎      "Title": "v-Title",⏎      "Description": "v-Description",⏎      "Arguments": []⏎    }⏎  ]⏎}
+  read {⏎  "Prompts": [⏎    {⏎      "Name": "v-Name",⏎      "Enabled": true,⏎      "Title": "v-Title",⏎      "Description": "v-Description",⏎      "Arguments": []⏎    }⏎  ]⏎}
+  camel {⏎  "Prompts": [⏎    {⏎      "Name": "v-Name",⏎      "Enabled": true,⏎      "Title": "v-Title",⏎      "Description": "v-Description",⏎      "Arguments": []⏎    }⏎  ]⏎}
+ResponseListResource | {⏎  "Uri": "",⏎  "Name": "",⏎  "Enabled": true⏎} | {⏎  "Uri": "v-Uri",⏎  "Name": "v-Name",⏎  "Enabled": true,⏎  "MimeType": "v-MimeType",⏎  "Description": "v-Description",⏎  "Size": 7⏎}
+  read {⏎  "Uri": "v-Uri",⏎  "Name": "v-Name",⏎  "Enabled": true,⏎  "MimeType": "v-MimeType",⏎  "Description": "v-Description",⏎  "Size": 7⏎}
+  camel {⏎  "Uri": "v-Uri",⏎  "Name": "v-Name",⏎  "Enabled": true,⏎  "MimeType": "v-MimeType",⏎  "Description": "v-Description",⏎  "Size": 7⏎}
+ResponseListTool | !InvalidOperationException: Operation is not valid due to the current state of the object. | {⏎  "Name": "v-Name",⏎  "Enabled": true,⏎  "Title": "v-Title",⏎  "Description": "v-Description",⏎  "InputSchema": {⏎    "a": [⏎      1,⏎      "b",⏎      null⏎    ]⏎  },⏎  "OutputSchema": {⏎    "a": [⏎      1,⏎      "b",⏎      null⏎    ]⏎  },⏎  "ReadOnlyHint": true,⏎  "DestructiveHint": true,⏎  "IdempotentHint": true,⏎  "OpenWorldHint": true,⏎  "SkillDescription": "v-SkillDescription",⏎  "SkillBody": "v-SkillBody",⏎  "Target": "Both"⏎}
+  read {⏎  "Name": "v-Name",⏎  "Enabled": true,⏎  "Title": "v-Title",⏎  "Description": "v-Description",⏎  "InputSchema": {⏎    "a": [⏎      1,⏎      "b",⏎      null⏎    ]⏎  },⏎  "OutputSchema": {⏎    "a": [⏎      1,⏎      "b",⏎      null⏎    ]⏎  },⏎  "ReadOnlyHint": true,⏎  "DestructiveHint": true,⏎  "IdempotentHint": true,⏎  "OpenWorldHint": true,⏎  "SkillDescription": "v-SkillDescription",⏎  "SkillBody": "v-SkillBody",⏎  "Target": "Both"⏎}
+  camel {⏎  "Name": "v-Name",⏎  "Enabled": true,⏎  "Title": "v-Title",⏎  "Description": "v-Description",⏎  "InputSchema": {⏎    "a": [⏎      1,⏎      "b",⏎      null⏎    ]⏎  },⏎  "OutputSchema": {⏎    "a": [⏎      1,⏎      "b",⏎      null⏎    ]⏎  },⏎  "ReadOnlyHint": true,⏎  "DestructiveHint": true,⏎  "IdempotentHint": true,⏎  "OpenWorldHint": true,⏎  "SkillDescription": "v-SkillDescription",⏎  "SkillBody": "v-SkillBody",⏎  "Target": "Both"⏎}
+ResponsePrompt | {⏎  "Name": "",⏎  "Enabled": true⏎} | {⏎  "Name": "v-Name",⏎  "Enabled": true,⏎  "Title": "v-Title",⏎  "Description": "v-Description",⏎  "Arguments": [⏎    {⏎      "Name": "v-Name",⏎      "Title": "v-Title",⏎      "Description": "v-Description",⏎      "Required": true⏎    }⏎  ]⏎}
+  read {⏎  "Name": "v-Name",⏎  "Enabled": true,⏎  "Title": "v-Title",⏎  "Description": "v-Description",⏎  "Arguments": [⏎    {⏎      "Name": "v-Name",⏎      "Title": "v-Title",⏎      "Description": "v-Description",⏎      "Required": true⏎    }⏎  ]⏎}
+  camel {⏎  "Name": "v-Name",⏎  "Enabled": true,⏎  "Title": "v-Title",⏎  "Description": "v-Description",⏎  "Arguments": [⏎    {⏎      "Name": "v-Name",⏎      "Title": "v-Title",⏎      "Description": "v-Description",⏎      "Required": true⏎    }⏎  ]⏎}
+ResponsePromptArgument | {⏎  "Name": ""⏎} | {⏎  "Name": "v-Name",⏎  "Title": "v-Title",⏎  "Description": "v-Description",⏎  "Required": true⏎}
+  read {⏎  "Name": "v-Name",⏎  "Title": "v-Title",⏎  "Description": "v-Description",⏎  "Required": true⏎}
+  camel {⏎  "Name": "v-Name",⏎  "Title": "v-Title",⏎  "Description": "v-Description",⏎  "Required": true⏎}
+ResponsePromptMessage | {⏎  "Content": {⏎    "Type": ""⏎  },⏎  "Role": "User"⏎} | {⏎  "Content": {⏎    "Type": "v-Type",⏎    "Text": "v-Text",⏎    "Data": "v-Data",⏎    "MimeType": "v-MimeType",⏎    "Resource": {⏎      "Uri": "v-Uri",⏎      "MimeType": "v-MimeType",⏎      "Text": "v-Text",⏎      "Blob": "v-Blob"⏎    }⏎  },⏎  "Role": "Assistant"⏎}
+  read {⏎  "Content": {⏎    "Type": "v-Type",⏎    "Text": "v-Text",⏎    "Data": "v-Data",⏎    "MimeType": "v-MimeType",⏎    "Resource": {⏎      "Uri": "v-Uri",⏎      "MimeType": "v-MimeType",⏎      "Text": "v-Text",⏎      "Blob": "v-Blob"⏎    }⏎  },⏎  "Role": "Assistant"⏎}
+  camel {⏎  "Content": {⏎    "Type": "v-Type",⏎    "Text": "v-Text",⏎    "Data": "v-Data",⏎    "MimeType": "v-MimeType",⏎    "Resource": {⏎      "Uri": "v-Uri",⏎      "MimeType": "v-MimeType",⏎      "Text": "v-Text",⏎      "Blob": "v-Blob"⏎    }⏎  },⏎  "Role": "Assistant"⏎}
+ResponseResourceContent | {⏎  "Uri": ""⏎} | {⏎  "Uri": "v-Uri",⏎  "MimeType": "v-MimeType",⏎  "Text": "v-Text",⏎  "Blob": "v-Blob"⏎}
+  read {⏎  "Uri": "v-Uri",⏎  "MimeType": "v-MimeType",⏎  "Text": "v-Text",⏎  "Blob": "v-Blob"⏎}
+  camel {⏎  "Uri": "v-Uri",⏎  "MimeType": "v-MimeType",⏎  "Text": "v-Text",⏎  "Blob": "v-Blob"⏎}
+ResponseResourceTemplate | {⏎  "UriTemplate": "",⏎  "Name": "",⏎  "Enabled": true⏎} | {⏎  "UriTemplate": "v-UriTemplate",⏎  "Name": "v-Name",⏎  "Enabled": true,⏎  "MimeType": "v-MimeType",⏎  "Description": "v-Description"⏎}
+  read {⏎  "UriTemplate": "v-UriTemplate",⏎  "Name": "v-Name",⏎  "Enabled": true,⏎  "MimeType": "v-MimeType",⏎  "Description": "v-Description"⏎}
+  camel {⏎  "UriTemplate": "v-UriTemplate",⏎  "Name": "v-Name",⏎  "Enabled": true,⏎  "MimeType": "v-MimeType",⏎  "Description": "v-Description"⏎}
+VersionHandshakeResponse | {⏎  "apiVersion": "",⏎  "serverVersion": "",⏎  "compatible": false,⏎  "message": ""⏎} | {⏎  "apiVersion": "v-ApiVersion",⏎  "serverVersion": "v-ServerVersion",⏎  "compatible": true,⏎  "message": "v-Message"⏎}
+  read {⏎  "apiVersion": "v-ApiVersion",⏎  "serverVersion": "v-ServerVersion",⏎  "compatible": true,⏎  "message": "v-Message"⏎}
+  camel {⏎  "apiVersion": "v-ApiVersion",⏎  "serverVersion": "v-ServerVersion",⏎  "compatible": true,⏎  "message": "v-Message"⏎}
+null | null
+true | true
+Int32 1 | 1
+Int64 1 | 1
+Byte 7 | 7
+Double 1.5 | 1.5
+Single 1.5 | 1.5
+Decimal 2.5 | 2.5
+'c' | "c"
+Double NaN | !ArgumentException: .NET number values such as positive and negative infinity cannot be written as valid JSON. To make it work when using 'JsonSerializer', consider specifying 'JsonNumberHandling.AllowNamedFloatingPointLiterals' (see https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonnumberhandling).
+"" | ""
+"1" | "1"
+"1.5" | "1.5"
+"true" | "true"
+"Green" | "Green"
+"purple" | "purple"
+"text" | "text"
+"[1,2]" | "[1,2]"
+"{"x":1}" | "{\"x\":1}"
+"{"Name":"n"}" | "{\"Name\":\"n\"}"
+"2024-02-03" | "2024-02-03"
+"null" | "null"
+Color.Green | "Green"
+Sides.Both | "Both"
+StringComparison.Ordinal | "Ordinal"
+DateTime 2024-02-03T04:05:06.0000000Z Utc | "2024-02-03T04:05:06.0000000Z"
+Guid 00000000-0000-0000-0000-000000000000 | "00000000-0000-0000-0000-000000000000"
+TimeSpan 00:00:01 | "00:00:01"
+Uri https://e.com/ | "https://e.com"
+type System.Int32 | !NotSupportedException: Serialization and deserialization of 'System.RuntimeType' instances is not supported. Path: $.
+Version 1.2 | "1.2"
+Vec3{Length=Single 1, x=Single 1, y=Single 0, z=Single 0} | {⏎  "Length": 1⏎}
+Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="p", Nick=null, Old=null, ReadOnly="p!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]} | {⏎  "Name": "p",⏎  "Age": 18,⏎  "Favorite": "Red",⏎  "Tags": [],⏎  "renamed_member": false,⏎  "ReadOnly": "p!"⏎}
+Circle{Kind="shape", Radius=Double 1} | {⏎  "Radius": 1,⏎  "Kind": "shape"⏎}
+<>f__AnonymousType2<String,Int32>{Name="anonymous", x=Int32 1} | {⏎  "Name": "anonymous",⏎  "x": 1⏎}
+ValueTuple<Int32,String>{Item1=Int32 1, Item2="t"} | {}
+Money{Amount=Decimal 1, Currency=""} | "1 "
+Object{} | {}
+Int32[][Int32 1, Int32 2] | [⏎  1,⏎  2⏎]
+Single[][Single 1, Single 2, Single 3] | [⏎  1,⏎  2,⏎  3⏎]
+String[]["a"] | [⏎  "a"⏎]
+List<Int32>[Int32 1] | [⏎  1⏎]
+List<Object>[Int32 1, "2", null] | [⏎  1,⏎  "2",⏎  null⏎]
+Dictionary<String,Object>[KeyValuePair<String,Object>{Key="x", Value=Int32 1}, KeyValuePair<String,Object>{Key="Name", Value="d"}] | {⏎  "x": 1,⏎  "Name": "d"⏎}
+Dictionary<String,Int32>[KeyValuePair<String,Int32>{Key="a", Value=Int32 1}] | {⏎  "a": 1⏎}
+Vec3[][Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0}] | [⏎  {⏎    "Length": 0⏎  }⏎]
+JsonObject {"x":1} | {⏎  "x": 1⏎}
+JsonArray [1,2] | [⏎  1,⏎  2⏎]
+JsonValuePrimitive 3 | 3
+jsondoc [1] | [⏎  1⏎]
+json(Number) 2 | 2
+json(Null) null | null
+BigInteger 5 | "5"
+Half 1.5 | 1.5
+delegate | !NotSupportedException: Serialization and deserialization of 'System.Action' instances is not supported. Path: $.
+Person{Age=Int32 18, Favorite=Color.Blue, Hidden="h", Home=Address{City="c", Number=Int32 4, Street="s"}, Name="Ann", Nick="n", Old=null, ReadOnly="Ann!", Renamed=false, Skipped=Int32 0, Tags=List<String>["a", "b"]} | {⏎  "Name": "Ann",⏎  "Age": 18,⏎  "Favorite": "Blue",⏎  "Home": {⏎    "Street": "s",⏎    "Number": 4,⏎    "City": "c"⏎  },⏎  "Tags": [⏎    "a",⏎    "b"⏎  ],⏎  "renamed_member": false,⏎  "ReadOnly": "Ann!"⏎}
+Node{Children=List<Node>[Node{Children=null, Id=null, Named=null, Next=null}], Id="a", Named=Dictionary<String,Node>[KeyValuePair<String,Node>{Key="k", Value=Node{Children=null, Id=null, Named=null, Next=null}}], Next=Node{Children=null, Id="b", Named=null, Next=null}} | {⏎  "Id": "a",⏎  "Next": {⏎    "Id": "b"⏎  },⏎  "Children": [⏎    {}⏎  ],⏎  "Named": {⏎    "k": {}⏎  }⏎}
+Node{Children=null, Id="loop", Named=null, Next=Node{Children=null, Id="loop", Named=null, Next=Node{Children=null, Id="loop", Named=null, Next=Node{Children=null, Id="loop", Named=null, Next=Node{Children=null, Id="loop", Named=null, Next=Node{Children=null, Id="loop", Named=null, Next=…}}}}}} | !JsonException: A possible object cycle was detected. This can either be due to a cycle or if the object depth is larger than the maximum allowed depth of 64. Consider using ReferenceHandler.Preserve on JsonSerializerOptions to support cycles. Path: $.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Next.Id.
+Frozen{A=Int32 1, B=null} | {⏎  "A": 1⏎}
+Wrapped{Value=Int32 3} | {⏎  "Value": 3⏎}
+Point{X=Int32 1, Y=Int32 3} | {⏎  "X": 1,⏎  "Y": 3⏎}
+Pair{Key="k", Value=null} | {⏎  "Key": "k"⏎}
+NoDefaultCtor{Count=Int32 1, Label="l"} | {⏎  "Count": 1,⏎  "Label": "l"⏎}
+Generic<Person>{Items=null, Value=Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="none", Nick=null, Old=null, ReadOnly="none!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]}} | {⏎  "Value": {⏎    "Name": "none",⏎    "Age": 18,⏎    "Favorite": "Red",⏎    "Tags": [],⏎    "renamed_member": false,⏎    "ReadOnly": "none!"⏎  }⏎}
+Extra{Known=Int32 1, Rest=Dictionary<String,JsonElement>[KeyValuePair<String,JsonElement>{Key="r", Value=json(Array) [1]}]} | {⏎  "Known": 1,⏎  "r": [⏎    1⏎  ]⏎}
+Temperature{Celsius=Double 12.5} | "12.5C"
+AllScalars{Dec=Decimal 1.10, F32=Single Infinity, F64=Double 0.1, Flag=false, I16=Int16 0, I32=Int32 0, I64=Int64 0, I8=SByte 0, Id=Guid 00000000-0000-0000-0000-000000000000, Letter='q', Link=Uri https://e.com/, Offset=DateTimeOffset 0001-01-01T00:00:00.0000000+00:00, Span=TimeSpan 00:00:00, Text=null, U16=UInt16 0, U32=UInt32 0, U64=UInt64 18446744073709551615, U8=Byte 0, Ver=null, When=DateTime 2024-01-02T03:04:05.0000000 Unspecified} | {}
+StringList["a"] | [⏎  "a"⏎]
+Bag[KeyValuePair<String,Int32>{Key="k", Value=Int32 1}] | {⏎  "k": 1⏎}
+CustomEnumerable[Int32 1] | [⏎  1⏎]
+WithObject{Any=Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0}, Json=json(Number) 1, Node=JsonObject {}, Type=type System.Collections.Generic.List`1[[System.Int32, System.Private.CoreLib, …]]} | {⏎  "Any": {⏎    "Length": 0⏎  },⏎  "Json": 1,⏎  "Node": {},⏎  "Type": "System.Collections.Generic.List(System.Int32)"⏎}
+List<Nullable<Vec3>>[null, Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0}] | [⏎  null,⏎  {⏎    "Length": 0⏎  }⏎]
+Int32[,][Int32 1, Int32 2, Int32 3, Int32 4] | !NotSupportedException: Serialization and deserialization of 'System.Int32[,]' instances is not supported. Path: $.
+Complex <1; 2> | {⏎  "real": 1,⏎  "imaginary": 2⏎}
+ReadOnlyIPAddress 127.0.0.1 | !InvalidOperationException: The type 'System.ReadOnlySpan`1[System.Byte]' is invalid for serialization or deserialization because it is a pointer type, is a ref struct, or contains generic parameters that have not been replaced by specific types.
+IPEndPoint 127.0.0.1:80 | {⏎  "address": "127.0.0.1",⏎  "port": 80⏎}
+DateOnly 02/03/2024 | "2024-02-03"
+TimeOnly 01:02 | "01:02:03.0000000"
+DateTimeOffset 1970-01-01T00:00:00.0000000+00:00 | "1970-01-01T00:00:00.0000000+00:00"
+IntPtr 5 | 5
+UIntPtr 6 | 6
+InvalidOperationException(boom) | {⏎  "Message": "boom",⏎  "Data": {},⏎  "InnerException": {⏎    "type": "System.ArgumentException",⏎    "message": "inner",⏎    "stackTrace": null⏎  },⏎  "HResult": -2146233079⏎}
+type com.IvanMurzak.McpPlugin.Tests.Golden.Outer+Inner | !NotSupportedException: Serialization and deserialization of 'System.RuntimeType' instances is not supported. Path: $.
+assembly McpPlugin.Tests | !NotSupportedException: Serialization and deserialization of 'System.Reflection.TypeInfo' instances is not supported. Path: $.DefinedTypes.
+Property com.IvanMurzak.McpPlugin.Tests.Golden.Person.Name | !NotSupportedException: Serialization and deserialization of 'System.Reflection.RuntimePropertyInfo' instances is not supported. Path: $.
+null | null
+Method com.IvanMurzak.McpPlugin.Tests.Golden.ToolJsonGoldenTests+Signatures.Mixed | !NotSupportedException: Serialization and deserialization of 'System.Reflection.RuntimeMethodInfo' instances is not supported. Path: $.
+Constructor com.IvanMurzak.McpPlugin.Tests.Golden.Frozen..ctor | !NotSupportedException: Serialization and deserialization of 'System.Reflection.RuntimeConstructorInfo' instances is not supported. Path: $.
+parameter Mixed.required | !NotSupportedException: Serialization and deserialization of 'System.Reflection.MemberInfo' instances is not supported. Path: $.Member.
+MethodRef{InputParameters=List<MethodRef.Parameter>[MethodRef.Parameter{Name="who", TypeName="com.IvanMurzak.McpPlugin.Tests.Golden.Person"}, MethodRef.Parameter{Name="count", TypeName="System.Int32"}, MethodRef.Parameter{Name="at", TypeName="com.IvanMurzak.McpPlugin.Tests.Golden.Vec3"}], IsValid=true, MethodName="Described", Namespace="com.IvanMurzak.McpPlugin.Tests.Golden", TypeName="ToolJsonGoldenTests+Signatures"} | {⏎  "namespace": "com.IvanMurzak.McpPlugin.Tests.Golden",⏎  "typeName": "ToolJsonGoldenTests+Signatures",⏎  "methodName": "Described",⏎  "inputParameters": [⏎    {⏎      "typeName": "com.IvanMurzak.McpPlugin.Tests.Golden.Person",⏎      "name": "who"⏎    },⏎    {⏎      "typeName": "System.Int32",⏎      "name": "count"⏎    },⏎    {⏎      "typeName": "com.IvanMurzak.McpPlugin.Tests.Golden.Vec3",⏎      "name": "at"⏎    }⏎  ]⏎}
+MethodData{InputParameters=List<MethodRef.Parameter>[MethodRef.Parameter{Name="who", TypeName="com.IvanMurzak.McpPlugin.Tests.Golden.Person"}, MethodRef.Parameter{Name="count", TypeName="System.Int32"}, MethodRef.Parameter{Name="at", TypeName="com.IvanMurzak.McpPlugin.Tests.Golden.Vec3"}], InputParametersSchema=List<JsonNode>[JsonObject {"type":"object","properties":{"Nick":{"type":"string"},"Name":{"type":"string","description":"Given name"},"Age":{"type":"integer","description":"Age in years"},"Favorite":{"type":"string","enum":["Red","Green","Blue"]},"Home":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Address"},"Tags":{"$ref":"#/$defs/System.Collections.Generic.List(System.String)"},"renamed_member":{"type":"boolean"},"ReadOnly":{"type":"string"},"Internal":{"type":"integer"},"Private":{"type":"integer"}},"description":"A person","$defs":{"com.IvanMurzak.McpPlugin.Tests.Golden.Person":{"type":"object","properties":{"Nick":{"type":"string"},"Name":{"type":"string","description":"Given name"},"Age":{"type":"integer","description":"Age in years"},"Favorite":{"type":"string","enum":["Red","Green","Blue"]},"Home":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Address"},"Tags":{"$ref":"#/$defs/System.Collections.Generic.List(System.String)"},"renamed_member":{"type":"boolean"},"ReadOnly":{"type":"string"},"Internal":{"type":"integer"},"Private":{"type":"integer"}},"description":"A person"},"com.IvanMurzak.McpPlugin.Tests.Golden.Address":{"type":"object","properties":{"Street":{"type":"string"},"Number":{"type":"integer"},"City":{"type":"string"}},"required":["Street","City"]},"System.Collections.Generic.List(System.String)":{"type":"array","items":{"type":"string"}}}}, JsonObject {"type":"integer","$defs":{"System.Int32":{"type":"integer"}}}, JsonObject {"type":"object","properties":{"x":{"type":"number"},"y":{"type":"number"},"z":{"type":"number"},"Length":{"type":"number"}},"$defs":{"com.IvanMurzak.McpPlugin.Tests.Golden.Vec3":{"type":"object","properties":{"x":{"type":"number"},"y":{"type":"number"},"z":{"type":"number"},"Length":{"type":"number"}}}}}], IsPublic=true, IsStatic=true, IsValid=true, MethodName="Described", Namespace="com.IvanMurzak.McpPlugin.Tests.Golden", ReturnSchema=null, ReturnType="System.Void", TypeName="ToolJsonGoldenTests+Signatures"} | {⏎  "IsPublic": true,⏎  "IsStatic": true,⏎  "ReturnType": "System.Void",⏎  "InputParametersSchema": [⏎    {⏎      "type": "object",⏎      "properties": {⏎        "Nick": {⏎          "type": "string"⏎        },⏎        "Name": {⏎          "type": "string",⏎          "description": "Given name"⏎        },⏎        "Age": {⏎          "type": "integer",⏎          "description": "Age in years"⏎        },⏎        "Favorite": {⏎          "type": "string",⏎          "enum": [⏎            "Red",⏎            "Green",⏎            "Blue"⏎          ]⏎        },⏎        "Home": {⏎          "$ref": "#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Address"⏎        },⏎        "Tags": {⏎          "$ref": "#/$defs/System.Collections.Generic.List(System.String)"⏎        },⏎        "renamed_member": {⏎          "type": "boolean"⏎        },⏎        "ReadOnly": {⏎          "type": "string"⏎        },⏎        "Internal": {⏎          "type": "integer"⏎        },⏎        "Private": {⏎          "type": "integer"⏎        }⏎      },⏎      "description": "A person",⏎      "$defs": {⏎        "com.IvanMurzak.McpPlugin.Tests.Golden.Person": {⏎          "type": "object",⏎          "properties": {⏎            "Nick": {⏎              "type": "string"⏎            },⏎            "Name": {⏎              "type": "string",⏎              "description": "Given name"⏎            },⏎            "Age": {⏎              "type": "integer",⏎              "description": "Age in years"⏎            },⏎            "Favorite": {⏎              "type": "string",⏎              "enum": [⏎                "Red",⏎                "Green",⏎                "Blue"⏎              ]⏎            },⏎            "Home": {⏎              "$ref": "#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Address"⏎            },⏎            "Tags": {⏎              "$ref": "#/$defs/System.Collections.Generic.List(System.String)"⏎            },⏎            "renamed_member": {⏎              "type": "boolean"⏎            },⏎            "ReadOnly": {⏎              "type": "string"⏎            },⏎            "Internal": {⏎              "type": "integer"⏎            },⏎            "Private": {⏎              "type": "integer"⏎            }⏎          },⏎          "description": "A person"⏎        },⏎        "com.IvanMurzak.McpPlugin.Tests.Golden.Address": {⏎          "type": "object",⏎          "properties": {⏎            "Street": {⏎              "type": "string"⏎            },⏎            "Number": {⏎              "type": "integer"⏎            },⏎            "City": {⏎              "type": "string"⏎            }⏎          },⏎          "required": [⏎            "Street",⏎            "City"⏎          ]⏎        },⏎        "System.Collections.Generic.List(System.String)": {⏎          "type": "array",⏎          "items": {⏎            "type": "string"⏎          }⏎        }⏎      }⏎    },⏎    {⏎      "type": "integer",⏎      "$defs": {⏎        "System.Int32": {⏎          "type": "integer"⏎        }⏎      }⏎    },⏎    {⏎      "type": "object",⏎      "properties": {⏎        "x": {⏎          "type": "number"⏎        },⏎        "y": {⏎          "type": "number"⏎        },⏎        "z": {⏎          "type": "number"⏎        },⏎        "Length": {⏎          "type": "number"⏎        }⏎      },⏎      "$defs": {⏎        "com.IvanMurzak.McpPlugin.Tests.Golden.Vec3": {⏎          "type": "object",⏎          "properties": {⏎            "x": {⏎              "type": "number"⏎            },⏎            "y": {⏎              "type": "number"⏎            },⏎            "z": {⏎              "type": "number"⏎            },⏎            "Length": {⏎              "type": "number"⏎            }⏎          }⏎        }⏎      }⏎    }⏎  ],⏎  "Namespace": "com.IvanMurzak.McpPlugin.Tests.Golden",⏎  "TypeName": "ToolJsonGoldenTests+Signatures",⏎  "MethodName": "Described",⏎  "InputParameters": [⏎    {⏎      "typeName": "com.IvanMurzak.McpPlugin.Tests.Golden.Person",⏎      "name": "who"⏎    },⏎    {⏎      "typeName": "System.Int32",⏎      "name": "count"⏎    },⏎    {⏎      "typeName": "com.IvanMurzak.McpPlugin.Tests.Golden.Vec3",⏎      "name": "at"⏎    }⏎  ]⏎}
+LogEntry{Depth=Int32 1, Message="m", Type=LogType.Error} | {⏎  "Depth": 1,⏎  "Message": "m",⏎  "Type": "Error"⏎}
+ResponseCallTool{Content=List<ContentBlock>[ContentBlock{Data=null, MimeType="text/plain", Resource=null, Text="raw", Type="text"}], ErrorKind=ResponseErrorKind.None, HttpStatusCode=null, RequestID="", Status=ResponseStatus.Success, StructuredContent=null} | {⏎  "RequestID": "",⏎  "Status": "Success",⏎  "Content": [⏎    {⏎      "Type": "text",⏎      "Text": "raw",⏎      "MimeType": "text/plain"⏎    }⏎  ],⏎  "ErrorKind": "None"⏎}
+ResponseCallTool{Content=List<ContentBlock>[ContentBlock{Data=null, MimeType="text/plain", Resource=null, Text="bad", Type="text"}], ErrorKind=ResponseErrorKind.BadRequest, HttpStatusCode=null, RequestID="", Status=ResponseStatus.Error, StructuredContent=null} | {⏎  "RequestID": "",⏎  "Status": "Error",⏎  "Content": [⏎    {⏎      "Type": "text",⏎      "Text": "bad",⏎      "MimeType": "text/plain"⏎    }⏎  ],⏎  "ErrorKind": "BadRequest"⏎}
+ResponseCallValueTool<Vec3>{Content=List<ContentBlock>[ContentBlock{Data=null, MimeType="text/plain", Resource=null, Text="typed", Type="text"}], ErrorKind=ResponseErrorKind.None, HttpStatusCode=null, RequestID="", Status=ResponseStatus.Error, StructuredContent=null} | {⏎  "RequestID": "",⏎  "Status": "Error",⏎  "Content": [⏎    {⏎      "Type": "text",⏎      "Text": "typed",⏎      "MimeType": "text/plain"⏎    }⏎  ],⏎  "ErrorKind": "None"⏎}

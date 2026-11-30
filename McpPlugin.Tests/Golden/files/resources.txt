@@ -1,0 +1,963 @@
+
+## String
+"" t  <=  
+"1" t  <=  1
+"1.5" t  <=  1.5
+"-1" t  <=  -1
+"true" t  <=  true
+"x" t  <=  x
+"Green" t  <=  Green
+"purple" t  <=  purple
+"null" t  <=  null
+"2024-02-03" t  <=  2024-02-03
+"3f2504e0-4f89-11d3-9a0c-0305e82c3301" t  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+"00:00:01" t  <=  00:00:01
+"1.2.3" t  <=  1.2.3
+"[1,2]" t  <=  [1,2]
+"{"x":1}" t  <=  {"x":1}
+"{"Name":"n"}" t  <=  {"Name":"n"}
+"12.5C" t  <=  12.5C
+"https://e.com" t  <=  https://e.com
+
+## Boolean
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '' to 'System.Boolean'.⏎Input value:   <=  
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1' to 'System.Boolean'.⏎Input value: 1  <=  1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1.5' to 'System.Boolean'.⏎Input value: 1.5  <=  1.5
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '-1' to 'System.Boolean'.⏎Input value: -1  <=  -1
+true t  <=  true
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'x' to 'System.Boolean'.⏎Input value: x  <=  x
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'Green' to 'System.Boolean'.⏎Input value: Green  <=  Green
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'purple' to 'System.Boolean'.⏎Input value: purple  <=  purple
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'null' to 'System.Boolean'.⏎Input value: null  <=  null
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '2024-02-03' to 'System.Boolean'.⏎Input value: 2024-02-03  <=  2024-02-03
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '3f2504e0-4f89-11d3-9a0c-0305e82c3301' to 'System.Boolean'.⏎Input value: 3f2504e0-4f89-11d3-9a0c-0305e82c3301  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '00:00:01' to 'System.Boolean'.⏎Input value: 00:00:01  <=  00:00:01
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1.2.3' to 'System.Boolean'.⏎Input value: 1.2.3  <=  1.2.3
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '[1,2]' to 'System.Boolean'.⏎Input value: [1,2]  <=  [1,2]
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"x":1}' to 'System.Boolean'.⏎Input value: {"x":1}  <=  {"x":1}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"Name":"n"}' to 'System.Boolean'.⏎Input value: {"Name":"n"}  <=  {"Name":"n"}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '12.5C' to 'System.Boolean'.⏎Input value: 12.5C  <=  12.5C
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'https://e.com' to 'System.Boolean'.⏎Input value: https://e.com  <=  https://e.com
+
+## Char
+'\0' t  <=  
+'1' t  <=  1
+!ArgumentException: Invalid value for parameter 'value': String must be exactly one character long to convert to char. Got: '1.5'  <=  1.5
+!ArgumentException: Invalid value for parameter 'value': String must be exactly one character long to convert to char. Got: '-1'  <=  -1
+!ArgumentException: Invalid value for parameter 'value': String must be exactly one character long to convert to char. Got: 'true'  <=  true
+'x' t  <=  x
+!ArgumentException: Invalid value for parameter 'value': String must be exactly one character long to convert to char. Got: 'Green'  <=  Green
+!ArgumentException: Invalid value for parameter 'value': String must be exactly one character long to convert to char. Got: 'purple'  <=  purple
+!ArgumentException: Invalid value for parameter 'value': String must be exactly one character long to convert to char. Got: 'null'  <=  null
+!ArgumentException: Invalid value for parameter 'value': String must be exactly one character long to convert to char. Got: '2024-02-03'  <=  2024-02-03
+!ArgumentException: Invalid value for parameter 'value': String must be exactly one character long to convert to char. Got: '3f2504e0-4f89-11d3-9a0c-0305e82c3301'  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Invalid value for parameter 'value': String must be exactly one character long to convert to char. Got: '00:00:01'  <=  00:00:01
+!ArgumentException: Invalid value for parameter 'value': String must be exactly one character long to convert to char. Got: '1.2.3'  <=  1.2.3
+!ArgumentException: Invalid value for parameter 'value': String must be exactly one character long to convert to char. Got: '[1,2]'  <=  [1,2]
+!ArgumentException: Invalid value for parameter 'value': String must be exactly one character long to convert to char. Got: '{"x":1}'  <=  {"x":1}
+!ArgumentException: Invalid value for parameter 'value': String must be exactly one character long to convert to char. Got: '{"Name":"n"}'  <=  {"Name":"n"}
+!ArgumentException: Invalid value for parameter 'value': String must be exactly one character long to convert to char. Got: '12.5C'  <=  12.5C
+!ArgumentException: Invalid value for parameter 'value': String must be exactly one character long to convert to char. Got: 'https://e.com'  <=  https://e.com
+
+## Byte
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '' to System.Byte.  <=  
+Byte 1 t  <=  1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1.5' to System.Byte.  <=  1.5
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '-1' to System.Byte.  <=  -1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'true' to System.Byte.  <=  true
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'x' to System.Byte.  <=  x
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'Green' to System.Byte.  <=  Green
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'purple' to System.Byte.  <=  purple
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'null' to System.Byte.  <=  null
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '2024-02-03' to System.Byte.  <=  2024-02-03
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '3f2504e0-4f89-11d3-9a0c-0305e82c3301' to System.Byte.  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '00:00:01' to System.Byte.  <=  00:00:01
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1.2.3' to System.Byte.  <=  1.2.3
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '[1,2]' to System.Byte.  <=  [1,2]
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"x":1}' to System.Byte.  <=  {"x":1}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"Name":"n"}' to System.Byte.  <=  {"Name":"n"}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '12.5C' to System.Byte.  <=  12.5C
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'https://e.com' to System.Byte.  <=  https://e.com
+
+## SByte
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '' to System.SByte.  <=  
+SByte 1 t  <=  1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1.5' to System.SByte.  <=  1.5
+SByte -1 t  <=  -1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'true' to System.SByte.  <=  true
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'x' to System.SByte.  <=  x
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'Green' to System.SByte.  <=  Green
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'purple' to System.SByte.  <=  purple
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'null' to System.SByte.  <=  null
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '2024-02-03' to System.SByte.  <=  2024-02-03
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '3f2504e0-4f89-11d3-9a0c-0305e82c3301' to System.SByte.  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '00:00:01' to System.SByte.  <=  00:00:01
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1.2.3' to System.SByte.  <=  1.2.3
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '[1,2]' to System.SByte.  <=  [1,2]
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"x":1}' to System.SByte.  <=  {"x":1}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"Name":"n"}' to System.SByte.  <=  {"Name":"n"}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '12.5C' to System.SByte.  <=  12.5C
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'https://e.com' to System.SByte.  <=  https://e.com
+
+## Int16
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '' to System.Int16.  <=  
+Int16 1 t  <=  1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1.5' to System.Int16.  <=  1.5
+Int16 -1 t  <=  -1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'true' to System.Int16.  <=  true
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'x' to System.Int16.  <=  x
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'Green' to System.Int16.  <=  Green
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'purple' to System.Int16.  <=  purple
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'null' to System.Int16.  <=  null
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '2024-02-03' to System.Int16.  <=  2024-02-03
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '3f2504e0-4f89-11d3-9a0c-0305e82c3301' to System.Int16.  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '00:00:01' to System.Int16.  <=  00:00:01
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1.2.3' to System.Int16.  <=  1.2.3
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '[1,2]' to System.Int16.  <=  [1,2]
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"x":1}' to System.Int16.  <=  {"x":1}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"Name":"n"}' to System.Int16.  <=  {"Name":"n"}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '12.5C' to System.Int16.  <=  12.5C
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'https://e.com' to System.Int16.  <=  https://e.com
+
+## UInt16
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '' to System.UInt16.  <=  
+UInt16 1 t  <=  1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1.5' to System.UInt16.  <=  1.5
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '-1' to System.UInt16.  <=  -1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'true' to System.UInt16.  <=  true
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'x' to System.UInt16.  <=  x
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'Green' to System.UInt16.  <=  Green
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'purple' to System.UInt16.  <=  purple
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'null' to System.UInt16.  <=  null
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '2024-02-03' to System.UInt16.  <=  2024-02-03
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '3f2504e0-4f89-11d3-9a0c-0305e82c3301' to System.UInt16.  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '00:00:01' to System.UInt16.  <=  00:00:01
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1.2.3' to System.UInt16.  <=  1.2.3
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '[1,2]' to System.UInt16.  <=  [1,2]
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"x":1}' to System.UInt16.  <=  {"x":1}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"Name":"n"}' to System.UInt16.  <=  {"Name":"n"}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '12.5C' to System.UInt16.  <=  12.5C
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'https://e.com' to System.UInt16.  <=  https://e.com
+
+## Int32
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '' to System.Int32.  <=  
+Int32 1 t  <=  1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1.5' to System.Int32.  <=  1.5
+Int32 -1 t  <=  -1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'true' to System.Int32.  <=  true
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'x' to System.Int32.  <=  x
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'Green' to System.Int32.  <=  Green
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'purple' to System.Int32.  <=  purple
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'null' to System.Int32.  <=  null
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '2024-02-03' to System.Int32.  <=  2024-02-03
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '3f2504e0-4f89-11d3-9a0c-0305e82c3301' to System.Int32.  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '00:00:01' to System.Int32.  <=  00:00:01
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1.2.3' to System.Int32.  <=  1.2.3
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '[1,2]' to System.Int32.  <=  [1,2]
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"x":1}' to System.Int32.  <=  {"x":1}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"Name":"n"}' to System.Int32.  <=  {"Name":"n"}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '12.5C' to System.Int32.  <=  12.5C
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'https://e.com' to System.Int32.  <=  https://e.com
+
+## UInt32
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '' to System.UInt32.  <=  
+UInt32 1 t  <=  1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1.5' to System.UInt32.  <=  1.5
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '-1' to System.UInt32.  <=  -1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'true' to System.UInt32.  <=  true
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'x' to System.UInt32.  <=  x
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'Green' to System.UInt32.  <=  Green
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'purple' to System.UInt32.  <=  purple
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'null' to System.UInt32.  <=  null
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '2024-02-03' to System.UInt32.  <=  2024-02-03
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '3f2504e0-4f89-11d3-9a0c-0305e82c3301' to System.UInt32.  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '00:00:01' to System.UInt32.  <=  00:00:01
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1.2.3' to System.UInt32.  <=  1.2.3
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '[1,2]' to System.UInt32.  <=  [1,2]
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"x":1}' to System.UInt32.  <=  {"x":1}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"Name":"n"}' to System.UInt32.  <=  {"Name":"n"}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '12.5C' to System.UInt32.  <=  12.5C
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'https://e.com' to System.UInt32.  <=  https://e.com
+
+## Int64
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '' to System.Int64.  <=  
+Int64 1 t  <=  1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1.5' to System.Int64.  <=  1.5
+Int64 -1 t  <=  -1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'true' to System.Int64.  <=  true
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'x' to System.Int64.  <=  x
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'Green' to System.Int64.  <=  Green
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'purple' to System.Int64.  <=  purple
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'null' to System.Int64.  <=  null
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '2024-02-03' to System.Int64.  <=  2024-02-03
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '3f2504e0-4f89-11d3-9a0c-0305e82c3301' to System.Int64.  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '00:00:01' to System.Int64.  <=  00:00:01
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1.2.3' to System.Int64.  <=  1.2.3
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '[1,2]' to System.Int64.  <=  [1,2]
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"x":1}' to System.Int64.  <=  {"x":1}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"Name":"n"}' to System.Int64.  <=  {"Name":"n"}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '12.5C' to System.Int64.  <=  12.5C
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'https://e.com' to System.Int64.  <=  https://e.com
+
+## UInt64
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '' to System.UInt64.  <=  
+UInt64 1 t  <=  1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1.5' to System.UInt64.  <=  1.5
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '-1' to System.UInt64.  <=  -1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'true' to System.UInt64.  <=  true
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'x' to System.UInt64.  <=  x
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'Green' to System.UInt64.  <=  Green
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'purple' to System.UInt64.  <=  purple
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'null' to System.UInt64.  <=  null
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '2024-02-03' to System.UInt64.  <=  2024-02-03
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '3f2504e0-4f89-11d3-9a0c-0305e82c3301' to System.UInt64.  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '00:00:01' to System.UInt64.  <=  00:00:01
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1.2.3' to System.UInt64.  <=  1.2.3
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '[1,2]' to System.UInt64.  <=  [1,2]
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"x":1}' to System.UInt64.  <=  {"x":1}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"Name":"n"}' to System.UInt64.  <=  {"Name":"n"}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '12.5C' to System.UInt64.  <=  12.5C
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'https://e.com' to System.UInt64.  <=  https://e.com
+
+## Single
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '' to System.Single.  <=  
+Single 1 t  <=  1
+Single 1.5 t  <=  1.5
+Single -1 t  <=  -1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'true' to System.Single.  <=  true
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'x' to System.Single.  <=  x
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'Green' to System.Single.  <=  Green
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'purple' to System.Single.  <=  purple
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'null' to System.Single.  <=  null
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '2024-02-03' to System.Single.  <=  2024-02-03
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '3f2504e0-4f89-11d3-9a0c-0305e82c3301' to System.Single.  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '00:00:01' to System.Single.  <=  00:00:01
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1.2.3' to System.Single.  <=  1.2.3
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '[1,2]' to System.Single.  <=  [1,2]
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"x":1}' to System.Single.  <=  {"x":1}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"Name":"n"}' to System.Single.  <=  {"Name":"n"}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '12.5C' to System.Single.  <=  12.5C
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'https://e.com' to System.Single.  <=  https://e.com
+
+## Double
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '' to System.Double.  <=  
+Double 1 t  <=  1
+Double 1.5 t  <=  1.5
+Double -1 t  <=  -1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'true' to System.Double.  <=  true
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'x' to System.Double.  <=  x
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'Green' to System.Double.  <=  Green
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'purple' to System.Double.  <=  purple
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'null' to System.Double.  <=  null
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '2024-02-03' to System.Double.  <=  2024-02-03
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '3f2504e0-4f89-11d3-9a0c-0305e82c3301' to System.Double.  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '00:00:01' to System.Double.  <=  00:00:01
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1.2.3' to System.Double.  <=  1.2.3
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '[1,2]' to System.Double.  <=  [1,2]
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"x":1}' to System.Double.  <=  {"x":1}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"Name":"n"}' to System.Double.  <=  {"Name":"n"}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '12.5C' to System.Double.  <=  12.5C
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'https://e.com' to System.Double.  <=  https://e.com
+
+## Decimal
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '' to System.Decimal.  <=  
+Decimal 1 t  <=  1
+Decimal 1.5 t  <=  1.5
+Decimal -1 t  <=  -1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'true' to System.Decimal.  <=  true
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'x' to System.Decimal.  <=  x
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'Green' to System.Decimal.  <=  Green
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'purple' to System.Decimal.  <=  purple
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'null' to System.Decimal.  <=  null
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '2024-02-03' to System.Decimal.  <=  2024-02-03
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '3f2504e0-4f89-11d3-9a0c-0305e82c3301' to System.Decimal.  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '00:00:01' to System.Decimal.  <=  00:00:01
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1.2.3' to System.Decimal.  <=  1.2.3
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '[1,2]' to System.Decimal.  <=  [1,2]
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"x":1}' to System.Decimal.  <=  {"x":1}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"Name":"n"}' to System.Decimal.  <=  {"Name":"n"}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '12.5C' to System.Decimal.  <=  12.5C
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'https://e.com' to System.Decimal.  <=  https://e.com
+
+## Half
+!ArgumentException: Invalid value for parameter 'value': Expected number or string token for Half, but got String  <=    x  Green  purple  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  12.5C  https://e.com
+Half 1 t  <=  1
+Half 1.5 t  <=  1.5
+Half -1 t  <=  -1
+!ArgumentException: Invalid value for parameter 'value': Expected number or string token for Half, but got True  <=  true
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to System.Half. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=  null
+!ArgumentException: Invalid value for parameter 'value': Expected number or string token for Half, but got StartArray  <=  [1,2]
+!ArgumentException: Invalid value for parameter 'value': Expected number or string token for Half, but got StartObject  <=  {"x":1}  {"Name":"n"}
+
+## IntPtr
+!ArgumentException: Invalid value for parameter 'value': Unable to parse '' as IntPtr.  <=  
+IntPtr 1 t  <=  1
+!ArgumentException: Invalid value for parameter 'value': Unable to parse '1.5' as IntPtr.  <=  1.5
+IntPtr -1 t  <=  -1
+!ArgumentException: Invalid value for parameter 'value': Unable to parse 'true' as IntPtr.  <=  true
+!ArgumentException: Invalid value for parameter 'value': Unable to parse 'x' as IntPtr.  <=  x
+!ArgumentException: Invalid value for parameter 'value': Unable to parse 'Green' as IntPtr.  <=  Green
+!ArgumentException: Invalid value for parameter 'value': Unable to parse 'purple' as IntPtr.  <=  purple
+!ArgumentException: Invalid value for parameter 'value': Unable to parse 'null' as IntPtr.  <=  null
+!ArgumentException: Invalid value for parameter 'value': Unable to parse '2024-02-03' as IntPtr.  <=  2024-02-03
+!ArgumentException: Invalid value for parameter 'value': Unable to parse '3f2504e0-4f89-11d3-9a0c-0305e82c3301' as IntPtr.  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Invalid value for parameter 'value': Unable to parse '00:00:01' as IntPtr.  <=  00:00:01
+!ArgumentException: Invalid value for parameter 'value': Unable to parse '1.2.3' as IntPtr.  <=  1.2.3
+!ArgumentException: Invalid value for parameter 'value': Unable to parse '[1,2]' as IntPtr.  <=  [1,2]
+!ArgumentException: Invalid value for parameter 'value': Unable to parse '{"x":1}' as IntPtr.  <=  {"x":1}
+!ArgumentException: Invalid value for parameter 'value': Unable to parse '{"Name":"n"}' as IntPtr.  <=  {"Name":"n"}
+!ArgumentException: Invalid value for parameter 'value': Unable to parse '12.5C' as IntPtr.  <=  12.5C
+!ArgumentException: Invalid value for parameter 'value': Unable to parse 'https://e.com' as IntPtr.  <=  https://e.com
+
+## UIntPtr
+!ArgumentException: Invalid value for parameter 'value': Unable to parse '' as UIntPtr.  <=  
+UIntPtr 1 t  <=  1
+!ArgumentException: Invalid value for parameter 'value': Unable to parse '1.5' as UIntPtr.  <=  1.5
+!ArgumentException: Invalid value for parameter 'value': Unable to parse '-1' as UIntPtr.  <=  -1
+!ArgumentException: Invalid value for parameter 'value': Unable to parse 'true' as UIntPtr.  <=  true
+!ArgumentException: Invalid value for parameter 'value': Unable to parse 'x' as UIntPtr.  <=  x
+!ArgumentException: Invalid value for parameter 'value': Unable to parse 'Green' as UIntPtr.  <=  Green
+!ArgumentException: Invalid value for parameter 'value': Unable to parse 'purple' as UIntPtr.  <=  purple
+!ArgumentException: Invalid value for parameter 'value': Unable to parse 'null' as UIntPtr.  <=  null
+!ArgumentException: Invalid value for parameter 'value': Unable to parse '2024-02-03' as UIntPtr.  <=  2024-02-03
+!ArgumentException: Invalid value for parameter 'value': Unable to parse '3f2504e0-4f89-11d3-9a0c-0305e82c3301' as UIntPtr.  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Invalid value for parameter 'value': Unable to parse '00:00:01' as UIntPtr.  <=  00:00:01
+!ArgumentException: Invalid value for parameter 'value': Unable to parse '1.2.3' as UIntPtr.  <=  1.2.3
+!ArgumentException: Invalid value for parameter 'value': Unable to parse '[1,2]' as UIntPtr.  <=  [1,2]
+!ArgumentException: Invalid value for parameter 'value': Unable to parse '{"x":1}' as UIntPtr.  <=  {"x":1}
+!ArgumentException: Invalid value for parameter 'value': Unable to parse '{"Name":"n"}' as UIntPtr.  <=  {"Name":"n"}
+!ArgumentException: Invalid value for parameter 'value': Unable to parse '12.5C' as UIntPtr.  <=  12.5C
+!ArgumentException: Invalid value for parameter 'value': Unable to parse 'https://e.com' as UIntPtr.  <=  https://e.com
+
+## DateTime
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '' to System.DateTime.  <=  
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1' to System.DateTime.  <=  1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '-1' to System.DateTime.  <=  -1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'true' to System.DateTime.  <=  true
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'x' to System.DateTime.  <=  x
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'Green' to System.DateTime.  <=  Green
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'purple' to System.DateTime.  <=  purple
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'null' to System.DateTime.  <=  null
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '3f2504e0-4f89-11d3-9a0c-0305e82c3301' to System.DateTime.  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '[1,2]' to System.DateTime.  <=  [1,2]
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"x":1}' to System.DateTime.  <=  {"x":1}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"Name":"n"}' to System.DateTime.  <=  {"Name":"n"}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '12.5C' to System.DateTime.  <=  12.5C
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'https://e.com' to System.DateTime.  <=  https://e.com
+
+## DateTimeOffset
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '' to System.DateTimeOffset.  <=  
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1' to System.DateTimeOffset.  <=  1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '-1' to System.DateTimeOffset.  <=  -1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'true' to System.DateTimeOffset.  <=  true
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'x' to System.DateTimeOffset.  <=  x
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'Green' to System.DateTimeOffset.  <=  Green
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'purple' to System.DateTimeOffset.  <=  purple
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'null' to System.DateTimeOffset.  <=  null
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '3f2504e0-4f89-11d3-9a0c-0305e82c3301' to System.DateTimeOffset.  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '[1,2]' to System.DateTimeOffset.  <=  [1,2]
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"x":1}' to System.DateTimeOffset.  <=  {"x":1}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"Name":"n"}' to System.DateTimeOffset.  <=  {"Name":"n"}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '12.5C' to System.DateTimeOffset.  <=  12.5C
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'https://e.com' to System.DateTimeOffset.  <=  https://e.com
+
+## DateOnly
+!ArgumentException: Invalid value for parameter 'value': String '' was not recognized as a valid DateOnly.  <=  
+!ArgumentException: Invalid value for parameter 'value': Expected string token for DateOnly, but got Number  <=  1  1.5  -1
+!ArgumentException: Invalid value for parameter 'value': Expected string token for DateOnly, but got True  <=  true
+!ArgumentException: Invalid value for parameter 'value': String 'x' was not recognized as a valid DateOnly.  <=  x
+!ArgumentException: Invalid value for parameter 'value': String 'Green' was not recognized as a valid DateOnly.  <=  Green
+!ArgumentException: Invalid value for parameter 'value': String 'purple' was not recognized as a valid DateOnly.  <=  purple
+!ArgumentException: Invalid value for parameter 'value': Cannot convert null to DateOnly.  <=  null
+DateOnly 02/03/2024 t  <=  2024-02-03
+!ArgumentException: Invalid value for parameter 'value': String '3f2504e0-4f89-11d3-9a0c-0305e82c3301' was not recognized as a valid DateOnly.  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Invalid value for parameter 'value': String '00:00:01' was not recognized as a valid DateOnly.  <=  00:00:01
+!ArgumentException: Invalid value for parameter 'value': String '1.2.3' was not recognized as a valid DateOnly.  <=  1.2.3
+!ArgumentException: Invalid value for parameter 'value': Expected string token for DateOnly, but got StartArray  <=  [1,2]
+!ArgumentException: Invalid value for parameter 'value': Expected string token for DateOnly, but got StartObject  <=  {"x":1}  {"Name":"n"}
+!ArgumentException: Invalid value for parameter 'value': String '12.5C' was not recognized as a valid DateOnly.  <=  12.5C
+!ArgumentException: Invalid value for parameter 'value': String 'https://e.com' was not recognized as a valid DateOnly.  <=  https://e.com
+
+## TimeOnly
+!ArgumentException: Invalid value for parameter 'value': Invalid TimeOnly value ''. Expected format: 'HH:mm:ss.fffffff'.  <=  
+!ArgumentException: Invalid value for parameter 'value': Expected string token for TimeOnly, but got Number  <=  1  1.5  -1
+!ArgumentException: Invalid value for parameter 'value': Expected string token for TimeOnly, but got True  <=  true
+!ArgumentException: Invalid value for parameter 'value': Invalid TimeOnly value 'x'. Expected format: 'HH:mm:ss.fffffff'.  <=  x
+!ArgumentException: Invalid value for parameter 'value': Invalid TimeOnly value 'Green'. Expected format: 'HH:mm:ss.fffffff'.  <=  Green
+!ArgumentException: Invalid value for parameter 'value': Invalid TimeOnly value 'purple'. Expected format: 'HH:mm:ss.fffffff'.  <=  purple
+!ArgumentException: Invalid value for parameter 'value': Cannot convert null value to TimeOnly.  <=  null
+!ArgumentException: Invalid value for parameter 'value': Invalid TimeOnly value '2024-02-03'. Expected format: 'HH:mm:ss.fffffff'.  <=  2024-02-03
+!ArgumentException: Invalid value for parameter 'value': Invalid TimeOnly value '3f2504e0-4f89-11d3-9a0c-0305e82c3301'. Expected format: 'HH:mm:ss.fffffff'.  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Invalid value for parameter 'value': Invalid TimeOnly value '00:00:01'. Expected format: 'HH:mm:ss.fffffff'.  <=  00:00:01
+!ArgumentException: Invalid value for parameter 'value': Invalid TimeOnly value '1.2.3'. Expected format: 'HH:mm:ss.fffffff'.  <=  1.2.3
+!ArgumentException: Invalid value for parameter 'value': Expected string token for TimeOnly, but got StartArray  <=  [1,2]
+!ArgumentException: Invalid value for parameter 'value': Expected string token for TimeOnly, but got StartObject  <=  {"x":1}  {"Name":"n"}
+!ArgumentException: Invalid value for parameter 'value': Invalid TimeOnly value '12.5C'. Expected format: 'HH:mm:ss.fffffff'.  <=  12.5C
+!ArgumentException: Invalid value for parameter 'value': Invalid TimeOnly value 'https://e.com'. Expected format: 'HH:mm:ss.fffffff'.  <=  https://e.com
+
+## TimeSpan
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '' to System.TimeSpan.  <=  
+TimeSpan 1.00:00:00 t  <=  1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1.5' to System.TimeSpan.  <=  1.5
+TimeSpan -1.00:00:00 t  <=  -1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'true' to System.TimeSpan.  <=  true
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'x' to System.TimeSpan.  <=  x
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'Green' to System.TimeSpan.  <=  Green
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'purple' to System.TimeSpan.  <=  purple
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'null' to System.TimeSpan.  <=  null
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '2024-02-03' to System.TimeSpan.  <=  2024-02-03
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '3f2504e0-4f89-11d3-9a0c-0305e82c3301' to System.TimeSpan.  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+TimeSpan 00:00:01 t  <=  00:00:01
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1.2.3' to System.TimeSpan.  <=  1.2.3
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '[1,2]' to System.TimeSpan.  <=  [1,2]
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"x":1}' to System.TimeSpan.  <=  {"x":1}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"Name":"n"}' to System.TimeSpan.  <=  {"Name":"n"}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '12.5C' to System.TimeSpan.  <=  12.5C
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'https://e.com' to System.TimeSpan.  <=  https://e.com
+
+## Guid
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '' to System.Guid.  <=  
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1' to System.Guid.  <=  1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1.5' to System.Guid.  <=  1.5
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '-1' to System.Guid.  <=  -1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'true' to System.Guid.  <=  true
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'x' to System.Guid.  <=  x
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'Green' to System.Guid.  <=  Green
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'purple' to System.Guid.  <=  purple
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'null' to System.Guid.  <=  null
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '2024-02-03' to System.Guid.  <=  2024-02-03
+Guid 3f2504e0-4f89-11d3-9a0c-0305e82c3301 t  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '00:00:01' to System.Guid.  <=  00:00:01
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1.2.3' to System.Guid.  <=  1.2.3
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '[1,2]' to System.Guid.  <=  [1,2]
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"x":1}' to System.Guid.  <=  {"x":1}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"Name":"n"}' to System.Guid.  <=  {"Name":"n"}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '12.5C' to System.Guid.  <=  12.5C
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'https://e.com' to System.Guid.  <=  https://e.com
+
+## Uri
+null t  <=    null
+!ArgumentException: Invalid value for parameter 'value': Expected string token for Uri, but got Number  <=  1  1.5  -1
+!ArgumentException: Invalid value for parameter 'value': Expected string token for Uri, but got True  <=  true
+Uri x t  <=  x
+Uri Green t  <=  Green
+Uri purple t  <=  purple
+Uri 2024-02-03 t  <=  2024-02-03
+Uri 3f2504e0-4f89-11d3-9a0c-0305e82c3301 t  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+Uri 00:00:01 t  <=  00:00:01
+Uri 1.2.3 t  <=  1.2.3
+!ArgumentException: Invalid value for parameter 'value': Expected string token for Uri, but got StartArray  <=  [1,2]
+!ArgumentException: Invalid value for parameter 'value': Expected string token for Uri, but got StartObject  <=  {"x":1}  {"Name":"n"}
+Uri 12.5C t  <=  12.5C
+Uri https://e.com/ t  <=  https://e.com
+
+## Version
+null t  <=    null
+!ArgumentException: Invalid value for parameter 'value': Expected string token for Version, but got Number  <=  1  1.5  -1
+!ArgumentException: Invalid value for parameter 'value': Expected string token for Version, but got True  <=  true
+!ArgumentException: Invalid value for parameter 'value': Unable to parse 'x' as a Version.  <=  x
+!ArgumentException: Invalid value for parameter 'value': Unable to parse 'Green' as a Version.  <=  Green
+!ArgumentException: Invalid value for parameter 'value': Unable to parse 'purple' as a Version.  <=  purple
+!ArgumentException: Invalid value for parameter 'value': Unable to parse '2024-02-03' as a Version.  <=  2024-02-03
+!ArgumentException: Invalid value for parameter 'value': Unable to parse '3f2504e0-4f89-11d3-9a0c-0305e82c3301' as a Version.  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Invalid value for parameter 'value': Unable to parse '00:00:01' as a Version.  <=  00:00:01
+Version 1.2.3 t  <=  1.2.3
+!ArgumentException: Invalid value for parameter 'value': Expected string token for Version, but got StartArray  <=  [1,2]
+!ArgumentException: Invalid value for parameter 'value': Expected string token for Version, but got StartObject  <=  {"x":1}  {"Name":"n"}
+!ArgumentException: Invalid value for parameter 'value': Unable to parse '12.5C' as a Version.  <=  12.5C
+!ArgumentException: Invalid value for parameter 'value': Unable to parse 'https://e.com' as a Version.  <=  https://e.com
+
+## BigInteger
+!ArgumentException: Invalid value for parameter 'value': Expected string or number representing BigInteger.  <=    1.5  true  x  Green  purple  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+BigInteger 1 t  <=  1
+BigInteger -1 t  <=  -1
+BigInteger 0 t  <=  null
+
+## Complex
+!ArgumentException: Invalid value for parameter 'value': Expected StartObject for Complex.  <=    1  1.5  -1  true  x  Green  purple  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  12.5C  https://e.com
+!ArgumentException: Invalid value for parameter 'value': Cannot convert null to Complex.  <=  null
+!ArgumentException: Invalid value for parameter 'value': Complex number requires both 'real' and 'imaginary' properties.  <=  {"x":1}  {"Name":"n"}
+
+## IPAddress
+!ArgumentException: Invalid value for parameter 'value': Invalid IPAddress format:   <=  
+!ArgumentException: Invalid value for parameter 'value': Expected string for IPAddress.  <=  1  1.5  -1  true  [1,2]  {"x":1}  {"Name":"n"}
+!ArgumentException: Invalid value for parameter 'value': Invalid IPAddress format: x  <=  x
+!ArgumentException: Invalid value for parameter 'value': Invalid IPAddress format: Green  <=  Green
+!ArgumentException: Invalid value for parameter 'value': Invalid IPAddress format: purple  <=  purple
+null t  <=  null
+!ArgumentException: Invalid value for parameter 'value': Invalid IPAddress format: 2024-02-03  <=  2024-02-03
+!ArgumentException: Invalid value for parameter 'value': Invalid IPAddress format: 3f2504e0-4f89-11d3-9a0c-0305e82c3301  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Invalid value for parameter 'value': Invalid IPAddress format: 00:00:01  <=  00:00:01
+IPAddress 1.2.0.3 t  <=  1.2.3
+!ArgumentException: Invalid value for parameter 'value': Invalid IPAddress format: 12.5C  <=  12.5C
+!ArgumentException: Invalid value for parameter 'value': Invalid IPAddress format: https://e.com  <=  https://e.com
+
+## IPEndPoint
+!ArgumentException: Invalid value for parameter 'value': Expected StartObject for IPEndPoint.  <=    1  1.5  -1  true  x  Green  purple  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  12.5C  https://e.com
+null t  <=  null
+!ArgumentException: Invalid value for parameter 'value': IPEndPoint requires both 'address' and 'port' properties.  <=  {"x":1}  {"Name":"n"}
+
+## Color
+!ArgumentException: Value '' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  
+!ArgumentException: Value '1' for parameter 'value' was parsed but is not a defined member of 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  1
+!ArgumentException: Value '1.5' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  1.5
+Color.Blue t  <=  -1
+!ArgumentException: Value 'true' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  true
+!ArgumentException: Value 'x' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  x
+Color.Green t  <=  Green
+!ArgumentException: Value 'purple' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  purple
+!ArgumentException: Value 'null' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  null
+!ArgumentException: Value '2024-02-03' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  2024-02-03
+!ArgumentException: Value '3f2504e0-4f89-11d3-9a0c-0305e82c3301' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Value '00:00:01' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  00:00:01
+!ArgumentException: Value '1.2.3' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  1.2.3
+!ArgumentException: Value '[1,2]' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  [1,2]
+!ArgumentException: Value '{"x":1}' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  {"x":1}
+!ArgumentException: Value '{"Name":"n"}' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  {"Name":"n"}
+!ArgumentException: Value '12.5C' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  12.5C
+!ArgumentException: Value 'https://e.com' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  https://e.com
+
+## Sides
+!ArgumentException: Value '' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Sides'. Valid values are: None, Left, Right, Both  <=  
+Sides.Left t  <=  1
+!ArgumentException: Value '1.5' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Sides'. Valid values are: None, Left, Right, Both  <=  1.5
+!ArgumentException: Value '-1' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Sides'. Valid values are: None, Left, Right, Both  <=  -1
+!ArgumentException: Value 'true' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Sides'. Valid values are: None, Left, Right, Both  <=  true
+!ArgumentException: Value 'x' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Sides'. Valid values are: None, Left, Right, Both  <=  x
+!ArgumentException: Value 'Green' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Sides'. Valid values are: None, Left, Right, Both  <=  Green
+!ArgumentException: Value 'purple' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Sides'. Valid values are: None, Left, Right, Both  <=  purple
+!ArgumentException: Value 'null' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Sides'. Valid values are: None, Left, Right, Both  <=  null
+!ArgumentException: Value '2024-02-03' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Sides'. Valid values are: None, Left, Right, Both  <=  2024-02-03
+!ArgumentException: Value '3f2504e0-4f89-11d3-9a0c-0305e82c3301' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Sides'. Valid values are: None, Left, Right, Both  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Value '00:00:01' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Sides'. Valid values are: None, Left, Right, Both  <=  00:00:01
+!ArgumentException: Value '1.2.3' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Sides'. Valid values are: None, Left, Right, Both  <=  1.2.3
+!ArgumentException: Value '[1,2]' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Sides'. Valid values are: None, Left, Right, Both  <=  [1,2]
+!ArgumentException: Value '{"x":1}' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Sides'. Valid values are: None, Left, Right, Both  <=  {"x":1}
+!ArgumentException: Value '{"Name":"n"}' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Sides'. Valid values are: None, Left, Right, Both  <=  {"Name":"n"}
+!ArgumentException: Value '12.5C' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Sides'. Valid values are: None, Left, Right, Both  <=  12.5C
+!ArgumentException: Value 'https://e.com' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Sides'. Valid values are: None, Left, Right, Both  <=  https://e.com
+
+## Big
+!ArgumentException: Value '' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Big'. Valid values are: Zero, Max  <=  
+!ArgumentException: Value '1' for parameter 'value' was parsed but is not a defined member of 'com.IvanMurzak.McpPlugin.Tests.Golden.Big'. Valid values are: Zero, Max  <=  1
+!ArgumentException: Value '1.5' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Big'. Valid values are: Zero, Max  <=  1.5
+!ArgumentException: Value '-1' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Big'. Valid values are: Zero, Max  <=  -1
+!ArgumentException: Value 'true' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Big'. Valid values are: Zero, Max  <=  true
+!ArgumentException: Value 'x' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Big'. Valid values are: Zero, Max  <=  x
+!ArgumentException: Value 'Green' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Big'. Valid values are: Zero, Max  <=  Green
+!ArgumentException: Value 'purple' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Big'. Valid values are: Zero, Max  <=  purple
+!ArgumentException: Value 'null' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Big'. Valid values are: Zero, Max  <=  null
+!ArgumentException: Value '2024-02-03' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Big'. Valid values are: Zero, Max  <=  2024-02-03
+!ArgumentException: Value '3f2504e0-4f89-11d3-9a0c-0305e82c3301' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Big'. Valid values are: Zero, Max  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Value '00:00:01' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Big'. Valid values are: Zero, Max  <=  00:00:01
+!ArgumentException: Value '1.2.3' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Big'. Valid values are: Zero, Max  <=  1.2.3
+!ArgumentException: Value '[1,2]' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Big'. Valid values are: Zero, Max  <=  [1,2]
+!ArgumentException: Value '{"x":1}' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Big'. Valid values are: Zero, Max  <=  {"x":1}
+!ArgumentException: Value '{"Name":"n"}' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Big'. Valid values are: Zero, Max  <=  {"Name":"n"}
+!ArgumentException: Value '12.5C' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Big'. Valid values are: Zero, Max  <=  12.5C
+!ArgumentException: Value 'https://e.com' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Big'. Valid values are: Zero, Max  <=  https://e.com
+
+## Nullable<Boolean>
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '' to 'System.Boolean'.⏎Input value:   <=  
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1' to 'System.Boolean'.⏎Input value: 1  <=  1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1.5' to 'System.Boolean'.⏎Input value: 1.5  <=  1.5
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '-1' to 'System.Boolean'.⏎Input value: -1  <=  -1
+true t  <=  true
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'x' to 'System.Boolean'.⏎Input value: x  <=  x
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'Green' to 'System.Boolean'.⏎Input value: Green  <=  Green
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'purple' to 'System.Boolean'.⏎Input value: purple  <=  purple
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'null' to 'System.Boolean'.⏎Input value: null  <=  null
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '2024-02-03' to 'System.Boolean'.⏎Input value: 2024-02-03  <=  2024-02-03
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '3f2504e0-4f89-11d3-9a0c-0305e82c3301' to 'System.Boolean'.⏎Input value: 3f2504e0-4f89-11d3-9a0c-0305e82c3301  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '00:00:01' to 'System.Boolean'.⏎Input value: 00:00:01  <=  00:00:01
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1.2.3' to 'System.Boolean'.⏎Input value: 1.2.3  <=  1.2.3
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '[1,2]' to 'System.Boolean'.⏎Input value: [1,2]  <=  [1,2]
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"x":1}' to 'System.Boolean'.⏎Input value: {"x":1}  <=  {"x":1}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"Name":"n"}' to 'System.Boolean'.⏎Input value: {"Name":"n"}  <=  {"Name":"n"}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '12.5C' to 'System.Boolean'.⏎Input value: 12.5C  <=  12.5C
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'https://e.com' to 'System.Boolean'.⏎Input value: https://e.com  <=  https://e.com
+
+## Nullable<Int32>
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '' to System.Int32.  <=  
+Int32 1 t  <=  1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1.5' to System.Int32.  <=  1.5
+Int32 -1 t  <=  -1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'true' to System.Int32.  <=  true
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'x' to System.Int32.  <=  x
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'Green' to System.Int32.  <=  Green
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'purple' to System.Int32.  <=  purple
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'null' to System.Int32.  <=  null
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '2024-02-03' to System.Int32.  <=  2024-02-03
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '3f2504e0-4f89-11d3-9a0c-0305e82c3301' to System.Int32.  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '00:00:01' to System.Int32.  <=  00:00:01
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1.2.3' to System.Int32.  <=  1.2.3
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '[1,2]' to System.Int32.  <=  [1,2]
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"x":1}' to System.Int32.  <=  {"x":1}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"Name":"n"}' to System.Int32.  <=  {"Name":"n"}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '12.5C' to System.Int32.  <=  12.5C
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'https://e.com' to System.Int32.  <=  https://e.com
+
+## Nullable<Int64>
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '' to System.Int64.  <=  
+Int64 1 t  <=  1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1.5' to System.Int64.  <=  1.5
+Int64 -1 t  <=  -1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'true' to System.Int64.  <=  true
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'x' to System.Int64.  <=  x
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'Green' to System.Int64.  <=  Green
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'purple' to System.Int64.  <=  purple
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'null' to System.Int64.  <=  null
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '2024-02-03' to System.Int64.  <=  2024-02-03
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '3f2504e0-4f89-11d3-9a0c-0305e82c3301' to System.Int64.  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '00:00:01' to System.Int64.  <=  00:00:01
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1.2.3' to System.Int64.  <=  1.2.3
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '[1,2]' to System.Int64.  <=  [1,2]
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"x":1}' to System.Int64.  <=  {"x":1}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"Name":"n"}' to System.Int64.  <=  {"Name":"n"}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '12.5C' to System.Int64.  <=  12.5C
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'https://e.com' to System.Int64.  <=  https://e.com
+
+## Nullable<Single>
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '' to System.Single.  <=  
+Single 1 t  <=  1
+Single 1.5 t  <=  1.5
+Single -1 t  <=  -1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'true' to System.Single.  <=  true
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'x' to System.Single.  <=  x
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'Green' to System.Single.  <=  Green
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'purple' to System.Single.  <=  purple
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'null' to System.Single.  <=  null
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '2024-02-03' to System.Single.  <=  2024-02-03
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '3f2504e0-4f89-11d3-9a0c-0305e82c3301' to System.Single.  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '00:00:01' to System.Single.  <=  00:00:01
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1.2.3' to System.Single.  <=  1.2.3
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '[1,2]' to System.Single.  <=  [1,2]
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"x":1}' to System.Single.  <=  {"x":1}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"Name":"n"}' to System.Single.  <=  {"Name":"n"}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '12.5C' to System.Single.  <=  12.5C
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'https://e.com' to System.Single.  <=  https://e.com
+
+## Nullable<Decimal>
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '' to System.Decimal.  <=  
+Decimal 1 t  <=  1
+Decimal 1.5 t  <=  1.5
+Decimal -1 t  <=  -1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'true' to System.Decimal.  <=  true
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'x' to System.Decimal.  <=  x
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'Green' to System.Decimal.  <=  Green
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'purple' to System.Decimal.  <=  purple
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'null' to System.Decimal.  <=  null
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '2024-02-03' to System.Decimal.  <=  2024-02-03
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '3f2504e0-4f89-11d3-9a0c-0305e82c3301' to System.Decimal.  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '00:00:01' to System.Decimal.  <=  00:00:01
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1.2.3' to System.Decimal.  <=  1.2.3
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '[1,2]' to System.Decimal.  <=  [1,2]
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"x":1}' to System.Decimal.  <=  {"x":1}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"Name":"n"}' to System.Decimal.  <=  {"Name":"n"}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '12.5C' to System.Decimal.  <=  12.5C
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'https://e.com' to System.Decimal.  <=  https://e.com
+
+## Nullable<DateTime>
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '' to System.DateTime.  <=  
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1' to System.DateTime.  <=  1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '-1' to System.DateTime.  <=  -1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'true' to System.DateTime.  <=  true
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'x' to System.DateTime.  <=  x
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'Green' to System.DateTime.  <=  Green
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'purple' to System.DateTime.  <=  purple
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'null' to System.DateTime.  <=  null
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '3f2504e0-4f89-11d3-9a0c-0305e82c3301' to System.DateTime.  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '[1,2]' to System.DateTime.  <=  [1,2]
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"x":1}' to System.DateTime.  <=  {"x":1}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"Name":"n"}' to System.DateTime.  <=  {"Name":"n"}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '12.5C' to System.DateTime.  <=  12.5C
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'https://e.com' to System.DateTime.  <=  https://e.com
+
+## Nullable<Guid>
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '' to System.Guid.  <=  
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1' to System.Guid.  <=  1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1.5' to System.Guid.  <=  1.5
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '-1' to System.Guid.  <=  -1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'true' to System.Guid.  <=  true
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'x' to System.Guid.  <=  x
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'Green' to System.Guid.  <=  Green
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'purple' to System.Guid.  <=  purple
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'null' to System.Guid.  <=  null
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '2024-02-03' to System.Guid.  <=  2024-02-03
+Guid 3f2504e0-4f89-11d3-9a0c-0305e82c3301 t  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '00:00:01' to System.Guid.  <=  00:00:01
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1.2.3' to System.Guid.  <=  1.2.3
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '[1,2]' to System.Guid.  <=  [1,2]
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"x":1}' to System.Guid.  <=  {"x":1}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"Name":"n"}' to System.Guid.  <=  {"Name":"n"}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '12.5C' to System.Guid.  <=  12.5C
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'https://e.com' to System.Guid.  <=  https://e.com
+
+## Nullable<TimeSpan>
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '' to System.TimeSpan.  <=  
+TimeSpan 1.00:00:00 t  <=  1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1.5' to System.TimeSpan.  <=  1.5
+TimeSpan -1.00:00:00 t  <=  -1
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'true' to System.TimeSpan.  <=  true
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'x' to System.TimeSpan.  <=  x
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'Green' to System.TimeSpan.  <=  Green
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'purple' to System.TimeSpan.  <=  purple
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'null' to System.TimeSpan.  <=  null
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '2024-02-03' to System.TimeSpan.  <=  2024-02-03
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '3f2504e0-4f89-11d3-9a0c-0305e82c3301' to System.TimeSpan.  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+TimeSpan 00:00:01 t  <=  00:00:01
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '1.2.3' to System.TimeSpan.  <=  1.2.3
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '[1,2]' to System.TimeSpan.  <=  [1,2]
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"x":1}' to System.TimeSpan.  <=  {"x":1}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '{"Name":"n"}' to System.TimeSpan.  <=  {"Name":"n"}
+!ArgumentException: Invalid value for parameter 'value': Unable to convert '12.5C' to System.TimeSpan.  <=  12.5C
+!ArgumentException: Invalid value for parameter 'value': Unable to convert 'https://e.com' to System.TimeSpan.  <=  https://e.com
+
+## Nullable<Color>
+!ArgumentException: Value '' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  
+!ArgumentException: Value '1' for parameter 'value' was parsed but is not a defined member of 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  1
+!ArgumentException: Value '1.5' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  1.5
+Color.Blue t  <=  -1
+!ArgumentException: Value 'true' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  true
+!ArgumentException: Value 'x' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  x
+Color.Green t  <=  Green
+!ArgumentException: Value 'purple' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  purple
+!ArgumentException: Value 'null' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  null
+!ArgumentException: Value '2024-02-03' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  2024-02-03
+!ArgumentException: Value '3f2504e0-4f89-11d3-9a0c-0305e82c3301' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Value '00:00:01' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  00:00:01
+!ArgumentException: Value '1.2.3' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  1.2.3
+!ArgumentException: Value '[1,2]' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  [1,2]
+!ArgumentException: Value '{"x":1}' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  {"x":1}
+!ArgumentException: Value '{"Name":"n"}' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  {"Name":"n"}
+!ArgumentException: Value '12.5C' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  12.5C
+!ArgumentException: Value 'https://e.com' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  https://e.com
+
+## Nullable<Vec3>
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.Vec3. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=    1  1.5  -1  true  x  Green  purple  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  12.5C  https://e.com
+null t  <=  null
+Vec3{Length=Single 1, x=Single 1, y=Single 0, z=Single 0} t  <=  {"x":1}
+Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0} t  <=  {"Name":"n"}
+
+## Nullable<Char>
+null t  <=  
+'1' t  <=  1
+!ArgumentException: Invalid value for parameter 'value': String must be exactly one character long to convert to char. Got: '1.5'  <=  1.5
+!ArgumentException: Invalid value for parameter 'value': String must be exactly one character long to convert to char. Got: '-1'  <=  -1
+!ArgumentException: Invalid value for parameter 'value': String must be exactly one character long to convert to char. Got: 'true'  <=  true
+'x' t  <=  x
+!ArgumentException: Invalid value for parameter 'value': String must be exactly one character long to convert to char. Got: 'Green'  <=  Green
+!ArgumentException: Invalid value for parameter 'value': String must be exactly one character long to convert to char. Got: 'purple'  <=  purple
+!ArgumentException: Invalid value for parameter 'value': String must be exactly one character long to convert to char. Got: 'null'  <=  null
+!ArgumentException: Invalid value for parameter 'value': String must be exactly one character long to convert to char. Got: '2024-02-03'  <=  2024-02-03
+!ArgumentException: Invalid value for parameter 'value': String must be exactly one character long to convert to char. Got: '3f2504e0-4f89-11d3-9a0c-0305e82c3301'  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Invalid value for parameter 'value': String must be exactly one character long to convert to char. Got: '00:00:01'  <=  00:00:01
+!ArgumentException: Invalid value for parameter 'value': String must be exactly one character long to convert to char. Got: '1.2.3'  <=  1.2.3
+!ArgumentException: Invalid value for parameter 'value': String must be exactly one character long to convert to char. Got: '[1,2]'  <=  [1,2]
+!ArgumentException: Invalid value for parameter 'value': String must be exactly one character long to convert to char. Got: '{"x":1}'  <=  {"x":1}
+!ArgumentException: Invalid value for parameter 'value': String must be exactly one character long to convert to char. Got: '{"Name":"n"}'  <=  {"Name":"n"}
+!ArgumentException: Invalid value for parameter 'value': String must be exactly one character long to convert to char. Got: '12.5C'  <=  12.5C
+!ArgumentException: Invalid value for parameter 'value': String must be exactly one character long to convert to char. Got: 'https://e.com'  <=  https://e.com
+
+## Nullable<Wrapped>
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.Wrapped. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=    1  1.5  -1  true  x  Green  purple  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  12.5C  https://e.com
+null t  <=  null
+Wrapped{Value=Int32 0} t  <=  {"x":1}  {"Name":"n"}
+
+## Vec3
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.Vec3. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  12.5C  https://e.com
+Vec3{Length=Single 1, x=Single 1, y=Single 0, z=Single 0} t  <=  {"x":1}
+Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0} t  <=  {"Name":"n"}
+
+## Frozen
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.Frozen. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  12.5C  https://e.com
+Frozen{A=Int32 0, B=null} t  <=  {"x":1}  {"Name":"n"}
+
+## Wrapped
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.Wrapped. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  12.5C  https://e.com
+Wrapped{Value=Int32 0} t  <=  {"x":1}  {"Name":"n"}
+
+## Person
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.Person. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=    1  1.5  -1  true  x  Green  purple  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  12.5C  https://e.com
+null t  <=  null
+Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="none", Nick=null, Old=null, ReadOnly="none!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]} t  <=  {"x":1}
+Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="n", Nick=null, Old=null, ReadOnly="n!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]} t  <=  {"Name":"n"}
+
+## Address
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.Address. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=    1  1.5  -1  true  x  Green  purple  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  12.5C  https://e.com
+null t  <=  null
+!ArgumentException: Invalid value for parameter 'value': JSON deserialization for type 'com.IvanMurzak.McpPlugin.Tests.Golden.Address' was missing required properties including: 'City'.  <=  {"x":1}  {"Name":"n"}
+
+## Node
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.Node. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=    1  1.5  -1  true  x  Green  purple  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  12.5C  https://e.com
+null t  <=  null
+Node{Children=null, Id=null, Named=null, Next=null} t  <=  {"x":1}  {"Name":"n"}
+
+## Required2
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.Required2. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=    1  1.5  -1  true  x  Green  purple  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  12.5C  https://e.com
+null t  <=  null
+!ArgumentException: Invalid value for parameter 'value': JSON deserialization for type 'com.IvanMurzak.McpPlugin.Tests.Golden.Required2' was missing required properties including: 'Must', 'MustNullable'.  <=  {"x":1}  {"Name":"n"}
+
+## Shape
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.Shape. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=    1  1.5  -1  true  x  Green  purple  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  12.5C  https://e.com
+null t  <=  null
+!ArgumentException: Invalid value for parameter 'value': Deserialization of interface or abstract types is not supported. Type 'com.IvanMurzak.McpPlugin.Tests.Golden.Shape'. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=  {"x":1}  {"Name":"n"}
+
+## Circle
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.Circle. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=    1  1.5  -1  true  x  Green  purple  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  12.5C  https://e.com
+null t  <=  null
+Circle{Kind="shape", Radius=Double 0} t  <=  {"x":1}  {"Name":"n"}
+
+## IShape
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.IShape. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=    1  1.5  -1  true  x  Green  purple  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  12.5C  https://e.com
+null t  <=  null
+!ArgumentException: Invalid value for parameter 'value': Deserialization of interface or abstract types is not supported. Type 'com.IvanMurzak.McpPlugin.Tests.Golden.IShape'. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=  {"x":1}  {"Name":"n"}
+
+## INamedShape
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.INamedShape. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=    1  1.5  -1  true  x  Green  purple  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  12.5C  https://e.com
+null t  <=  null
+!ArgumentException: Invalid value for parameter 'value': Deserialization of interface or abstract types is not supported. Type 'com.IvanMurzak.McpPlugin.Tests.Golden.INamedShape'. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=  {"x":1}  {"Name":"n"}
+
+## Point
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.Point. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=    1  1.5  -1  true  x  Green  purple  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  12.5C  https://e.com
+null t  <=  null
+Point{X=Int32 1, Y=Int32 3} t  <=  {"x":1}
+Point{X=Int32 0, Y=Int32 3} t  <=  {"Name":"n"}
+
+## Pair
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.Pair. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  12.5C  https://e.com
+Pair{Key=null, Value=null} t  <=  {"x":1}  {"Name":"n"}
+
+## NoDefaultCtor
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.NoDefaultCtor. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=    1  1.5  -1  true  x  Green  purple  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  12.5C  https://e.com
+null t  <=  null
+NoDefaultCtor{Count=Int32 0, Label=null} t  <=  {"x":1}  {"Name":"n"}
+
+## Generic<Int32>
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.Generic`1[System.Int32]. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=    1  1.5  -1  true  x  Green  purple  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  12.5C  https://e.com
+null t  <=  null
+Generic<Int32>{Items=null, Value=Int32 0} t  <=  {"x":1}  {"Name":"n"}
+
+## Generic<Person>
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.Generic`1[com.IvanMurzak.McpPlugin.Tests.Golden.Person]. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=    1  1.5  -1  true  x  Green  purple  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  12.5C  https://e.com
+null t  <=  null
+Generic<Person>{Items=null, Value=null} t  <=  {"x":1}  {"Name":"n"}
+
+## Generic<List<Vec3>>
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.Generic`1[System.Collections.Generic.List`1[com.IvanMurzak.McpPlugin.Tests.Golden.Vec3]]. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=    1  1.5  -1  true  x  Green  purple  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  12.5C  https://e.com
+null t  <=  null
+Generic<List<Vec3>>{Items=null, Value=null} t  <=  {"x":1}  {"Name":"n"}
+
+## Outer
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.Outer. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=    1  1.5  -1  true  x  Green  purple  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  12.5C  https://e.com
+null t  <=  null
+Outer{In=null} t  <=  {"x":1}  {"Name":"n"}
+
+## Outer.Inner
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.Outer+Inner. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=    1  1.5  -1  true  x  Green  purple  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  12.5C  https://e.com
+null t  <=  null
+Outer.Inner{Deep=Int32 0} t  <=  {"x":1}  {"Name":"n"}
+
+## Extra
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.Extra. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=    1  1.5  -1  true  x  Green  purple  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  12.5C  https://e.com
+null t  <=  null
+Extra{Known=Int32 0, Rest=Dictionary<String,JsonElement>[KeyValuePair<String,JsonElement>{Key="x", Value=json(Number) 1}]} t  <=  {"x":1}
+Extra{Known=Int32 0, Rest=Dictionary<String,JsonElement>[KeyValuePair<String,JsonElement>{Key="Name", Value=json(String) "n"}]} t  <=  {"Name":"n"}
+
+## ThrowingSetter
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.ThrowingSetter. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=    1  1.5  -1  true  x  Green  purple  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  12.5C  https://e.com
+null t  <=  null
+ThrowingSetter{Value=Int32 1} t  <=  {"x":1}  {"Name":"n"}
+
+## WithObject
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.WithObject. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=    1  1.5  -1  true  x  Green  purple  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  12.5C  https://e.com
+null t  <=  null
+WithObject{Any=null, Json=json(Undefined) , Node=null, Type=null} t  <=  {"x":1}  {"Name":"n"}
+
+## AllScalars
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.AllScalars. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=    1  1.5  -1  true  x  Green  purple  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  12.5C  https://e.com
+null t  <=  null
+AllScalars{Dec=Decimal 0, F32=Single 0, F64=Double 0, Flag=false, I16=Int16 0, I32=Int32 0, I64=Int64 0, I8=SByte 0, Id=Guid 00000000-0000-0000-0000-000000000000, Letter='\0', Link=null, Offset=DateTimeOffset 0001-01-01T00:00:00.0000000+00:00, Span=TimeSpan 00:00:00, Text=null, U16=UInt16 0, U32=UInt32 0, U64=UInt64 0, U8=Byte 0, Ver=null, When=DateTime 0001-01-01T00:00:00.0000000 Unspecified} t  <=  {"x":1}  {"Name":"n"}
+
+## Temperature
+!ArgumentException: Invalid value for parameter 'value': The input string '' was not in a correct format.  <=  
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.Temperature. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=  1  1.5  -1  true  [1,2]  {"x":1}  {"Name":"n"}
+!ArgumentException: Invalid value for parameter 'value': The input string 'x' was not in a correct format.  <=  x
+!ArgumentException: Invalid value for parameter 'value': The input string 'Green' was not in a correct format.  <=  Green
+!ArgumentException: Invalid value for parameter 'value': The input string 'purple' was not in a correct format.  <=  purple
+!ArgumentException: Invalid value for parameter 'value': Object reference not set to an instance of an object.  <=  null
+!ArgumentException: Invalid value for parameter 'value': The input string '2024-02-03' was not in a correct format.  <=  2024-02-03
+!ArgumentException: Invalid value for parameter 'value': The input string '3f2504e0-4f89-11d3-9a0c-0305e82c3301' was not in a correct format.  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Invalid value for parameter 'value': The input string '00:00:01' was not in a correct format.  <=  00:00:01
+!ArgumentException: Invalid value for parameter 'value': The input string '1.2.3' was not in a correct format.  <=  1.2.3
+Temperature{Celsius=Double 12.5} t  <=  12.5C
+!ArgumentException: Invalid value for parameter 'value': The input string 'https://e.com' was not in a correct format.  <=  https://e.com
+
+## Money
+!ArgumentException: Invalid value for parameter 'value': The input string '' was not in a correct format.  <=  
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.Money. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=  1  1.5  -1  true  [1,2]  {"x":1}  {"Name":"n"}
+!ArgumentException: Invalid value for parameter 'value': The input string 'x' was not in a correct format.  <=  x
+!ArgumentException: Invalid value for parameter 'value': The input string 'Green' was not in a correct format.  <=  Green
+!ArgumentException: Invalid value for parameter 'value': The input string 'purple' was not in a correct format.  <=  purple
+null t  <=  null
+!ArgumentException: Invalid value for parameter 'value': The input string '2024-02-03' was not in a correct format.  <=  2024-02-03
+!ArgumentException: Invalid value for parameter 'value': The input string '3f2504e0-4f89-11d3-9a0c-0305e82c3301' was not in a correct format.  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Invalid value for parameter 'value': The input string '00:00:01' was not in a correct format.  <=  00:00:01
+!ArgumentException: Invalid value for parameter 'value': The input string '1.2.3' was not in a correct format.  <=  1.2.3
+!ArgumentException: Invalid value for parameter 'value': The input string '12.5C' was not in a correct format.  <=  12.5C
+!ArgumentException: Invalid value for parameter 'value': The input string 'https://e.com' was not in a correct format.  <=  https://e.com
+
+## ValueTuple<Int32,String>
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to System.ValueTuple`2[System.Int32,System.String]. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  12.5C  https://e.com
+ValueTuple<Int32,String>{Item1=Int32 0, Item2=null} t  <=  {"x":1}  {"Name":"n"}
+
+## ValueTuple<Int32,String,Boolean>
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to System.ValueTuple`3[System.Int32,System.String,System.Boolean]. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  12.5C  https://e.com
+ValueTuple<Int32,String,Boolean>{Item1=Int32 0, Item2=null, Item3=false} t  <=  {"x":1}  {"Name":"n"}
+
+## Tuple<Int32,String>
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to System.Tuple`2[System.Int32,System.String]. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=    1  1.5  -1  true  x  Green  purple  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  12.5C  https://e.com
+null t  <=  null
+Tuple<Int32,String>{Item1=Int32 0, Item2=null} t  <=  {"x":1}  {"Name":"n"}
+
+## KeyValuePair<String,Int32>
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to System.Collections.Generic.KeyValuePair`2[System.String,System.Int32]. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  12.5C  https://e.com
+KeyValuePair<String,Int32>{Key=null, Value=Int32 0} t  <=  {"x":1}  {"Name":"n"}
+
+## Int32[]
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to System.Int32[]. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=    1  1.5  -1  true  x  Green  purple  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+null t  <=  null
+Int32[][Int32 1, Int32 2] t  <=  [1,2]
+
+## String[]
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to System.String[]. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=    1  1.5  -1  true  x  Green  purple  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+null t  <=  null
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to System.String. Path: $[0] | LineNumber: 0 | BytePositionInLine: ….  <=  [1,2]
+
+## Int32[][]
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to System.Int32[][]. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=    1  1.5  -1  true  x  Green  purple  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+null t  <=  null
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to System.Int32[]. Path: $[0] | LineNumber: 0 | BytePositionInLine: ….  <=  [1,2]
+
+## Int32[,]
+!ArgumentException: Invalid value for parameter 'value': Serialization and deserialization of 'System.Int32[,]' instances is not supported. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=    1  1.5  -1  true  x  Green  purple  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+null t  <=  null
+
+## Int32[,,]
+!ArgumentException: Invalid value for parameter 'value': Serialization and deserialization of 'System.Int32[,,]' instances is not supported. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=    1  1.5  -1  true  x  Green  purple  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+null t  <=  null
+
+## Vec3[]
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.Vec3[]. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=    1  1.5  -1  true  x  Green  purple  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+null t  <=  null
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.Vec3. Path: $[0] | LineNumber: 0 | BytePositionInLine: ….  <=  [1,2]
+
+## Person[]
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.Person[]. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=    1  1.5  -1  true  x  Green  purple  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+null t  <=  null
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.Person. Path: $[0] | LineNumber: 0 | BytePositionInLine: ….  <=  [1,2]
+
+## Color[]
+!ArgumentException: Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.Color[]. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=    1  1.5  -1  true  x  Green  purple  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+null t  <=  null
+!ArgumentException: Invalid value for parameter 'value': Value '1' is not defined for enum Color. Valid values are: Red, Green, Blue  <=  [1,2]

@@ -24,20 +24,10 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp.Resource
 {
     /// <summary>
     /// A resource's URI parameters are text: they become the method's parameter types through the reflector's JSON options.
-    /// The conversion is ReflectorNet's, newer than 5.7.0: with 5.7.0 these tests are skipped.
     /// </summary>
     [Collection("McpPlugin")]
     public class ResourceUriParameterTests
     {
-        public sealed class NewerReflectorNetTheoryAttribute : TheoryAttribute
-        {
-            public NewerReflectorNetTheoryAttribute()
-            {
-                if (typeof(Reflector).Assembly.GetName().Version <= new Version(5, 7, 0, 0))
-                    Skip = "Needs a ReflectorNet newer than 5.7.0 (it converts raw argument values).";
-            }
-        }
-
         public enum Mode { Off, On }
 
         public struct Vec { public float x, y, z; }
@@ -92,7 +82,7 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp.Resource
         public async Task AUriParameter_OfATypeThatNeedsNoConversion(string method, string text, string expected)
             => (await Get(method, text)).ShouldBe(expected);
 
-        [NewerReflectorNetTheory]
+        [Theory]
         [InlineData(nameof(Resources.OfVec), "(1, 2.5, 3)", "1|2.5|3")]
         [InlineData(nameof(Resources.OfNullableVec), "(1, 2.5, 3)", "1|2.5|3")]
         [InlineData(nameof(Resources.OfInt), "42", "42")]
@@ -102,7 +92,7 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp.Resource
         public async Task AUriParameter_IsConvertedToTheParameterType(string method, string text, string expected)
             => (await Get(method, text)).ShouldBe(expected);
 
-        [NewerReflectorNetTheory]
+        [Theory]
         [InlineData(nameof(Resources.OfVec), "red", "'red' is not a Vec")]
         [InlineData(nameof(Resources.OfInt), "red", "'red'")]
         public async Task ARefusedUriParameter_ReportsTheConvertersError(string method, string text, string error)

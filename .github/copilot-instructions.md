@@ -9,7 +9,7 @@
   - `_camelCase` for private fields.
   - `PascalCase` for public members.
 - **Reactive Programming**: Prefer `R3` (Reactive Extensions) for event handling (`Subject<Unit>`, `Observable<T>`).
-- **Data Inspection**: Use `com.IvanMurzak.ReflectorNet` for runtime metadata inspection over standard Reflection where applicable.
+- **Data Inspection**: Use `Reflector` (`com.IvanMurzak.ReflectorNet`, in McpPlugin.Common) for runtime metadata inspection over standard Reflection where applicable.
 - **Logging**: Use `Microsoft.Extensions.Configuration` abstractions backed by **NLog**.
 
 ## Architecture
@@ -25,15 +25,15 @@
 ## Build and Test
 
 - **Build**: `dotnet build McpPlugin.sln`
-- **Test**: `dotnet test` (Runs `McpPlugin.Tests`, `McpPlugin.Server.Tests` and `McpPlugin.Rql.Tests`)
+- **Test**: `dotnet test` (Runs `McpPlugin.Tests`, `McpPlugin.Common.Tests`, `McpPlugin.Server.Tests` and `McpPlugin.Rql.Tests`)
   - Testing uses **xUnit**, **Shouldly**, and **Moq**.
-- **Automation**: Check `commands/` for the Python maintainer scripts (e.g., `bump_version.py`, `update_reflectornet.py`).
+- **Automation**: Check `commands/` for the Python maintainer scripts (e.g., `bump_version.py`).
 
 ## Project Conventions
 
 - **CLI Arguments**: Use `DataArguments` class for parsing command-line arguments and transport settings, not just `IConfiguration`.
 - **Disposal**: Implement `IDisposableAsync` for asynchronous cleanup resources.
-- **Attributes**: Heavy use of attributes for tool definitions (from `ReflectorNet` or internal MCP attributes).
+- **Attributes**: Heavy use of attributes for tool definitions (internal MCP attributes).
 
 ## Integration Points
 

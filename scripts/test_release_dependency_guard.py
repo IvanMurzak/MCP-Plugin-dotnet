@@ -23,14 +23,14 @@ PLUGIN = "McpPlugin/McpPlugin.csproj"
 SERVER = "McpPlugin.Server/McpPlugin.Server.csproj"
 RQL = "McpPlugin.Rql/McpPlugin.Rql.csproj"
 PUBLISHED = {
-    "com.ivanmurzak.reflectornet": ["5.4.0", "5.5.0"],
+    "com.ivanmurzak.library": ["5.4.0", "5.5.0"],
     "microsoft.aspnetcore.signalr.client": ["8.0.15", "10.0.3"],
     "com.ivanmurzak.rql": ["0.5.0"],
     "modelcontextprotocol": ["1.4.0"],
     "r3": ["1.3.0"],
 }
 
-# The shape of main while ReflectorNet is integrated unreleased (5.5.1-dev.<sha> from prerelease-packages/).
+# The shape of main while a library is integrated unreleased (5.5.1-dev.<sha> from prerelease-packages/).
 FEED_PROPS = """\
 <Project>
   <!-- TEMPORARY pre-release feed: prerelease-packages/ -->
@@ -51,7 +51,7 @@ def fake_registry(published=PUBLISHED, fail=False):
     return guard.NuGetRegistry(fetch)
 
 
-def csproj(reflectornet="5.5.0", signalr="8.0.15", extra="", packable=True,
+def csproj(library="5.5.0", signalr="8.0.15", extra="", packable=True,
            reference="./../McpPlugin.Common/McpPlugin.Common.csproj"):
     project_reference = f'<ProjectReference Include="{reference}" />' if reference else ""
     return textwrap.dedent(f"""\
@@ -62,7 +62,7 @@ def csproj(reflectornet="5.5.0", signalr="8.0.15", extra="", packable=True,
           </PropertyGroup>
           <ItemGroup>
             {project_reference}
-            <PackageReference Include="com.IvanMurzak.ReflectorNet" Version="{reflectornet}" />
+            <PackageReference Include="com.IvanMurzak.Library" Version="{library}" />
             <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="{signalr}" />
             <PackageReference Include="R3" Version="1.3.0" />{extra}
           </ItemGroup>
@@ -73,11 +73,11 @@ def csproj(reflectornet="5.5.0", signalr="8.0.15", extra="", packable=True,
 class Fixture:
     """A minimal MCP-Plugin-dotnet tree: the four packed csprojs plus unshipped test/demo projects."""
 
-    def __init__(self, root: Path, reflectornet="5.5.0", feed=False, rql="0.5.0"):
+    def __init__(self, root: Path, library="5.5.0", feed=False, rql="0.5.0"):
         self.root = root
-        self.write(COMMON, csproj(reflectornet, reference=None))
-        self.write(PLUGIN, csproj(reflectornet))
-        self.write(SERVER, csproj(reflectornet, signalr="10.0.3",
+        self.write(COMMON, csproj(library, reference=None))
+        self.write(PLUGIN, csproj(library))
+        self.write(SERVER, csproj(library, signalr="10.0.3",
                                   extra='\n    <PackageReference Include="ModelContextProtocol" Version="1.4.0" />'))
         self.write(RQL, '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><IsPackable>true</IsPackable></PropertyGroup><ItemGroup>'
                         '<ProjectReference Include="./../McpPlugin/McpPlugin.csproj" />'
@@ -95,7 +95,7 @@ class Fixture:
                    '<PackageReference Include="Unpublished.Thing" Version="0.0.1" /></ItemGroup></Project>')
         if feed:
             self.write("Directory.Build.props", FEED_PROPS)
-            self.write(f"prerelease-packages/com.IvanMurzak.ReflectorNet.{reflectornet}.nupkg", "")
+            self.write(f"prerelease-packages/com.IvanMurzak.Library.{library}.nupkg", "")
 
     def write(self, relative, text):
         path = self.root / relative
@@ -119,16 +119,16 @@ class GuardTests(unittest.TestCase):
         pins, problems = guard.run(self.root, fake_registry())
         self.assertEqual([], problems)
         self.assertEqual({COMMON, PLUGIN, SERVER, RQL}, {guard.rel(p.file, self.root) for p in pins})
-        self.assertEqual({("com.IvanMurzak.ReflectorNet", "5.5.0"), ("Microsoft.AspNetCore.SignalR.Client", "8.0.15"),
+        self.assertEqual({("com.IvanMurzak.Library", "5.5.0"), ("Microsoft.AspNetCore.SignalR.Client", "8.0.15"),
                           ("Microsoft.AspNetCore.SignalR.Client", "10.0.3"), ("R3", "1.3.0"),
                           ("ModelContextProtocol", "1.4.0"), ("com.IvanMurzak.Rql", "0.5.0")},
                          {(p.package, p.version) for p in pins})
 
-    def test_prerelease_reflectornet_and_local_feed_fail(self):
-        Fixture(self.root, reflectornet="5.5.1-dev.ec3702e", feed=True)
+    def test_prerelease_library_and_local_feed_fail(self):
+        Fixture(self.root, library="5.5.1-dev.ec3702e", feed=True)
         problems = self.problems()
         for project in (COMMON, PLUGIN, SERVER):
-            self.assertIn((project, "com.IvanMurzak.ReflectorNet 5.5.1-dev.ec3702e is a pre-release version"), problems)
+            self.assertIn((project, "com.IvanMurzak.Library 5.5.1-dev.ec3702e is a pre-release version"), problems)
         self.assertTrue(any(f == "Directory.Build.props" and "RestoreAdditionalProjectSources adds the local NuGet "
                             "feed '$(MSBuildThisFileDirectory)prerelease-packages'" in m for f, m in problems))
         self.assertFalse(any(f.startswith(("McpPlugin.Tests/", "DemoWebApp/")) for f, _ in problems))
@@ -144,8 +144,8 @@ class GuardTests(unittest.TestCase):
         self.assertEqual([("Directory.Build.props", 4)], [(guard.rel(p.file, self.root), p.line) for p in problems])
 
     def test_unpublished_stable_version_and_unknown_package_fail(self):
-        Fixture(self.root, reflectornet="5.99.0")
-        self.assertIn((PLUGIN, "com.IvanMurzak.ReflectorNet 5.99.0 is not published on nuget.org"), self.problems())
+        Fixture(self.root, library="5.99.0")
+        self.assertIn((PLUGIN, "com.IvanMurzak.Library 5.99.0 is not published on nuget.org"), self.problems())
         unknown = self.problems(fake_registry({**PUBLISHED, "r3": None}))
         self.assertIn((SERVER, "R3 is not a package on nuget.org"), unknown)
 
@@ -164,26 +164,26 @@ class GuardTests(unittest.TestCase):
         fixture = Fixture(self.root)
         fixture.write(PLUGIN, textwrap.dedent("""\
             <Project Sdk="Microsoft.NET.Sdk">
-              <PropertyGroup><RnVersion>$(RnBase)-dev.1</RnVersion><RnBase>5.5.1</RnBase></PropertyGroup>
-              <PropertyGroup Condition="'$(Configuration)' == 'Debug'"><RnVersion>5.5.0</RnVersion></PropertyGroup>
+              <PropertyGroup><LibVersion>$(RnBase)-dev.1</LibVersion><RnBase>5.5.1</RnBase></PropertyGroup>
+              <PropertyGroup Condition="'$(Configuration)' == 'Debug'"><LibVersion>5.5.0</LibVersion></PropertyGroup>
               <ItemGroup>
-                <PackageReference Include="com.IvanMurzak.ReflectorNet" Version="$(RnVersion)" />
+                <PackageReference Include="com.IvanMurzak.Library" Version="$(LibVersion)" />
                 <PackageReference Include="R3"><Version>$(Missing)</Version></PackageReference>
               </ItemGroup>
             </Project>
             """))
         problems = self.problems()
         # A property set under different Conditions: every value it may take is checked.
-        self.assertIn((PLUGIN, "com.IvanMurzak.ReflectorNet 5.5.1-dev.1 is a pre-release version"), problems)
+        self.assertIn((PLUGIN, "com.IvanMurzak.Library 5.5.1-dev.1 is a pre-release version"), problems)
         self.assertIn((PLUGIN, "R3: cannot resolve version '$(Missing)'"), problems)
         self.assertEqual(2, len(problems))
 
     def test_version_property_from_directory_build_props(self):
         fixture = Fixture(self.root)
         fixture.write("Directory.Build.props",
-                      "<Project><PropertyGroup><ReflectorNetVersion>5.6.0-rc.2</ReflectorNetVersion></PropertyGroup></Project>")
-        fixture.write(COMMON, csproj("$(ReflectorNetVersion)", reference=None))
-        self.assertEqual([(COMMON, "com.IvanMurzak.ReflectorNet 5.6.0-rc.2 is a pre-release version")], self.problems())
+                      "<Project><PropertyGroup><LibraryVersion>5.6.0-rc.2</LibraryVersion></PropertyGroup></Project>")
+        fixture.write(COMMON, csproj("$(LibraryVersion)", reference=None))
+        self.assertEqual([(COMMON, "com.IvanMurzak.Library 5.6.0-rc.2 is a pre-release version")], self.problems())
 
     def test_central_package_versions_and_nuget_config_feed(self):
         fixture = Fixture(self.root)
@@ -212,8 +212,8 @@ class GuardTests(unittest.TestCase):
         fixture = Fixture(self.root)
         fixture.write(COMMON, csproj("5.*", reference=None))
         fixture.write(PLUGIN, csproj("(,5.5.0]"))
-        self.assertEqual([(COMMON, "com.IvanMurzak.ReflectorNet: floating version '5.*' is not a pin"),
-                          (PLUGIN, "com.IvanMurzak.ReflectorNet: version range '(,5.5.0]' without a lower bound "
+        self.assertEqual([(COMMON, "com.IvanMurzak.Library: floating version '5.*' is not a pin"),
+                          (PLUGIN, "com.IvanMurzak.Library: version range '(,5.5.0]' without a lower bound "
                                    "is not a pin")],
                          self.problems())
 

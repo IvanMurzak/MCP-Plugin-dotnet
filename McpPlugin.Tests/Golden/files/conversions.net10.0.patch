@@ -1,0 +1,10 @@
+@536,1
++UInt64 0  <=  0
+@545,0
++UInt64 18446744073709551615  <=  18446744073709551615
+@877,1
++!ArgumentOutOfRangeException: Valid values are between -62135596800000 and 253402300799999, inclusive. (Parameter 'milliseconds')⏎Actual value was -9223372036854775808.  <=  -9223372036854775808
+@928,1
++!ArgumentOutOfRangeException: Valid values are between -62135596800000 and 253402300799999, inclusive. (Parameter 'milliseconds')⏎Actual value was -9223372036854775808.  <=  -9223372036854775808
+@1760,1
++!ArgumentOutOfRangeException: Valid values are between -62135596800000 and 253402300799999, inclusive. (Parameter 'milliseconds')⏎Actual value was -9223372036854775808.  <=  -9223372036854775808

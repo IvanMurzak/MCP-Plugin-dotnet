@@ -85,9 +85,8 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
             // Act
             builder.Build(reflector);
 
-            // Assert — module never ran: no converter, type not blacklisted.
+            // Assert — module never ran: no converter.
             reflector.JsonSerializer.GetJsonConverter(typeof(ModulePayload)).ShouldBeNull();
-            reflector.Converters.IsTypeBlacklisted(typeof(ModuleBlacklistedType)).ShouldBeFalse();
         }
 
         // ── Failure isolation: a throwing module is caught; others + tools survive ──────
@@ -177,7 +176,7 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
             }
         }
 
-        // ── Full contribution: JSON + reflection converter + blacklist + scan-ignore ────
+        // ── Full contribution: JSON converter + scan-ignore ────
 
         [Fact]
         public async Task FullContribution_EachContributionReachesEffect()
@@ -196,15 +195,7 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
             // Assert — (1) JSON converter registered.
             reflector.JsonSerializer.GetJsonConverter(typeof(ModulePayload)).ShouldNotBeNull();
 
-            // (2) Reflection converter registered (resolvable for the target type).
-            reflector.Converters.GetConverter(typeof(ModuleReflectedType)).ShouldNotBeNull();
-            reflector.Converters.GetAllSerializers()
-                .Any(c => c is ModuleReflectionConverter).ShouldBeTrue();
-
-            // (3) Serialization blacklist applied.
-            reflector.Converters.IsTypeBlacklisted(typeof(ModuleBlacklistedType)).ShouldBeTrue();
-
-            // (4) Scan-ignore (namespace) reached effect: the tool in the module-ignored sub-namespace
+            // (2) Scan-ignore (namespace) reached effect: the tool in the module-ignored sub-namespace
             // is pruned, while the control tool in the parent namespace survives.
             var response = await plugin.McpManager.ToolManager!.RunListTool(new RequestListTool());
             response.Value.ShouldNotBeNull();

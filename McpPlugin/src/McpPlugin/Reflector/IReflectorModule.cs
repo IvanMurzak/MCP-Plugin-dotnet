@@ -15,11 +15,10 @@ using Microsoft.Extensions.Logging;
 namespace com.IvanMurzak.McpPlugin
 {
     /// <summary>
-    /// A unit of ReflectorNet contribution that an assembly (the core plugin OR an externally
+    /// A unit of reflector contribution that an assembly (the core plugin OR an externally
     /// added extension) can supply. Modules are discovered automatically by assembly scan during
     /// <see cref="McpPluginBuilder.Build"/> — there is no hardcoded extension list. A discovered
-    /// module may register JSON converters, reflection converters, serialization blacklist entries,
-    /// and additional attribute-scan ignore rules via the supplied <see cref="IReflectorModuleContext"/>.
+    /// module may register JSON converters and additional attribute-scan ignore rules via the supplied <see cref="IReflectorModuleContext"/>.
     /// </summary>
     /// <remarks>
     /// Discovery requirements: a module type must be a concrete (non-abstract, non-generic) class
@@ -50,15 +49,14 @@ namespace com.IvanMurzak.McpPlugin
 
     /// <summary>
     /// The contribution surface handed to <see cref="IReflectorModule.Configure"/>. Exposes the
-    /// <see cref="ReflectorNet.Reflector"/> (for JSON / reflection converters and serialization
-    /// blacklisting) and a narrow <see cref="IScanIgnoreBuilder"/> facade (for attribute-scan prunes).
+    /// <see cref="ReflectorNet.Reflector"/> (for JSON converters) and a narrow <see cref="IScanIgnoreBuilder"/> facade (for attribute-scan prunes).
     /// </summary>
     public interface IReflectorModuleContext
     {
         /// <summary>
         /// The reflector being built. Use <c>Reflector.JsonSerializer.AddConverter(...)</c> for JSON
-        /// converters, <c>Reflector.Converters.Add(...)</c> for reflection converters, and
-        /// <c>Reflector.Converters.BlacklistType*(...)</c> for serialization blacklist entries.
+        /// converters. The reflection converters and the serialization blacklist of ReflectorNet's object layer no longer exist:
+        /// a type an agent reads or writes as a value has a JSON converter or a tool binding (<see cref="IToolBinding"/>).
         /// </summary>
         Reflector Reflector { get; }
 

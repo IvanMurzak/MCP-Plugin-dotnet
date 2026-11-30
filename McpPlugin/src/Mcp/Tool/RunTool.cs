@@ -117,7 +117,7 @@ namespace com.IvanMurzak.McpPlugin
 
         private volatile Bound? _bound;
 
-        /// <summary>EXPERIMENTAL. The data layer of this tool; null = ReflectorNet. Usually set through <see cref="IToolManager.ToolBinding"/>.</summary>
+        /// <summary>EXPERIMENTAL. The data layer of this tool; null = the Reflector. Usually set through <see cref="IToolManager.ToolBinding"/>.</summary>
         public IToolBinding? Binding
         {
             get => _bound?.Binding;
@@ -131,7 +131,7 @@ namespace com.IvanMurzak.McpPlugin
         }
 
         // A throwing Describe must not break tools/list for every tool (RunListTool fails as a whole) nor be tried at every
-        // list: log it and keep ReflectorNet's signature for this tool.
+        // list: log it and keep the reflected signature for this tool.
         private ToolSignature? Describe(IToolBinding binding)
         {
             try
@@ -140,7 +140,7 @@ namespace com.IvanMurzak.McpPlugin
             }
             catch (Exception ex)
             {
-                _logger?.LogError(ex, "Tool binding failed to describe tool '{0}'. Keeping the ReflectorNet signature.", Name);
+                _logger?.LogError(ex, "Tool binding failed to describe tool '{0}'. Keeping the reflected signature.", Name);
                 return null;
             }
         }

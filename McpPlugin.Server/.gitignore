@@ -37,9 +37,6 @@ artifacts/
 *.sln
 *.sln.meta
 
-# Whitelist specific DLLs
-!ReflectorNet.dll
-
 # Published pre compiled server
 publish/
 packages/

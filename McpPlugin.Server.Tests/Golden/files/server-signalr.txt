@@ -1,0 +1,91 @@
+converters ByteJsonConverter,SByteJsonConverter,Int16JsonConverter,UInt16JsonConverter,Int32JsonConverter,UInt32JsonConverter,Int64JsonConverter,UInt64JsonConverter,SingleJsonConverter,DoubleJsonConverter,BoolJsonConverter,CharJsonConverter,EnumJsonConverter,HalfJsonConverter,IntPtrJsonConverter,UIntPtrJsonConverter,DateTimeJsonConverter,DateTimeOffsetJsonConverter,DateOnlyJsonConverter,TimeOnlyJsonConverter,DecimalJsonConverter,GuidJsonConverter,TimeSpanJsonConverter,TypeJsonConverter,UriJsonConverter,VersionJsonConverter,BigIntegerJsonConverter,ComplexJsonConverter,IPAddressJsonConverter,IPEndPointJsonConverter,JsonElementJsonConverter,JsonNodeConverter,JsonObjectJsonConverter,JsonArrayJsonConverter,JsonValueJsonConverter,AssemblyJsonConverter,ConstructorInfoConverter,FieldInfoConverter,MethodInfoConverter,PropertyInfoConverter,ParameterInfoConverter,ExceptionJsonConverter,MethodDataConverter
+ContentBlock | {⏎  "Type": ""⏎} | {⏎  "Type": "v-Type",⏎  "Text": "v-Text",⏎  "Data": "v-Data",⏎  "MimeType": "v-MimeType",⏎  "Resource": {⏎    "Uri": "v-Uri",⏎    "MimeType": "v-MimeType",⏎    "Text": "v-Text",⏎    "Blob": "v-Blob"⏎  }⏎}
+  read {⏎  "Type": "v-Type",⏎  "Text": "v-Text",⏎  "Data": "v-Data",⏎  "MimeType": "v-MimeType",⏎  "Resource": {⏎    "Uri": "v-Uri",⏎    "MimeType": "v-MimeType",⏎    "Text": "v-Text",⏎    "Blob": "v-Blob"⏎  }⏎}
+  camel {⏎  "Type": "v-Type",⏎  "Text": "v-Text",⏎  "Data": "v-Data",⏎  "MimeType": "v-MimeType",⏎  "Resource": {⏎    "Uri": "v-Uri",⏎    "MimeType": "v-MimeType",⏎    "Text": "v-Text",⏎    "Blob": "v-Blob"⏎  }⏎}
+DomainReloadCompletedData | {} | {⏎  "PendingRequestIds": [⏎    "v-PendingRequestIds"⏎  ],⏎  "ConnectionId": "v-ConnectionId"⏎}
+  read {⏎  "PendingRequestIds": [⏎    "v-PendingRequestIds"⏎  ],⏎  "ConnectionId": "v-ConnectionId"⏎}
+  camel {⏎  "PendingRequestIds": [⏎    "v-PendingRequestIds"⏎  ],⏎  "ConnectionId": "v-ConnectionId"⏎}
+McpClientData | {⏎  "isConnected": false⏎} | {⏎  "isConnected": true,⏎  "sessionId": "v-SessionId",⏎  "clientTitle": "v-ClientTitle",⏎  "clientName": "v-ClientName",⏎  "clientVersion": "v-ClientVersion",⏎  "clientDescription": "v-ClientDescription",⏎  "clientWebsiteUrl": "v-ClientWebsiteUrl"⏎}
+  read {⏎  "isConnected": true,⏎  "sessionId": "v-SessionId",⏎  "clientTitle": "v-ClientTitle",⏎  "clientName": "v-ClientName",⏎  "clientVersion": "v-ClientVersion",⏎  "clientDescription": "v-ClientDescription",⏎  "clientWebsiteUrl": "v-ClientWebsiteUrl"⏎}
+  camel {⏎  "isConnected": true,⏎  "sessionId": "v-SessionId",⏎  "clientTitle": "v-ClientTitle",⏎  "clientName": "v-ClientName",⏎  "clientVersion": "v-ClientVersion",⏎  "clientDescription": "v-ClientDescription",⏎  "clientWebsiteUrl": "v-ClientWebsiteUrl"⏎}
+McpServerData | {⏎  "serverTransport": "unknown",⏎  "isAiAgentConnected": false⏎} | {⏎  "serverVersion": "v-ServerVersion",⏎  "serverApiVersion": "v-ServerApiVersion",⏎  "serverTransport": "streamableHttp",⏎  "isAiAgentConnected": true⏎}
+  read {⏎  "serverVersion": "v-ServerVersion",⏎  "serverApiVersion": "v-ServerApiVersion",⏎  "serverTransport": "streamableHttp",⏎  "isAiAgentConnected": true⏎}
+  camel {⏎  "serverVersion": "v-ServerVersion",⏎  "serverApiVersion": "v-ServerApiVersion",⏎  "serverTransport": "streamableHttp",⏎  "isAiAgentConnected": true⏎}
+RequestCallTool | {⏎  "RequestID": "",⏎  "Name": "",⏎  "Arguments": {}⏎} | {⏎  "RequestID": "v-RequestID",⏎  "Name": "v-Name",⏎  "Arguments": {⏎    "k": {⏎      "a": [⏎        1,⏎        "b",⏎        null⏎      ]⏎    }⏎  }⏎}
+  read {⏎  "RequestID": "v-RequestID",⏎  "Name": "v-Name",⏎  "Arguments": {⏎    "k": {⏎      "a": [⏎        1,⏎        "b",⏎        null⏎      ]⏎    }⏎  }⏎}
+  camel {⏎  "RequestID": "v-RequestID",⏎  "Name": "v-Name",⏎  "Arguments": {⏎    "k": {⏎      "a": [⏎        1,⏎        "b",⏎        null⏎      ]⏎    }⏎  }⏎}
+RequestCancelCall | {⏎  "requestId": ""⏎} | {⏎  "requestId": "v-RequestID"⏎}
+  read {⏎  "requestId": "v-RequestID"⏎}
+  camel {⏎  "requestId": "v-RequestID"⏎}
+RequestGetPrompt | {⏎  "RequestID": "",⏎  "Name": "",⏎  "Arguments": {}⏎} | {⏎  "RequestID": "v-RequestID",⏎  "Name": "v-Name",⏎  "Arguments": {⏎    "k": {⏎      "a": [⏎        1,⏎        "b",⏎        null⏎      ]⏎    }⏎  }⏎}
+  read {⏎  "RequestID": "v-RequestID",⏎  "Name": "v-Name",⏎  "Arguments": {⏎    "k": {⏎      "a": [⏎        1,⏎        "b",⏎        null⏎      ]⏎    }⏎  }⏎}
+  camel {⏎  "RequestID": "v-RequestID",⏎  "Name": "v-Name",⏎  "Arguments": {⏎    "k": {⏎      "a": [⏎        1,⏎        "b",⏎        null⏎      ]⏎    }⏎  }⏎}
+RequestListPrompts | {⏎  "RequestID": "",⏎  "Name": "",⏎  "Arguments": {}⏎} | {⏎  "RequestID": "v-RequestID",⏎  "Name": "v-Name",⏎  "Arguments": {⏎    "k": {⏎      "a": [⏎        1,⏎        "b",⏎        null⏎      ]⏎    }⏎  }⏎}
+  read {⏎  "RequestID": "v-RequestID",⏎  "Name": "v-Name",⏎  "Arguments": {⏎    "k": {⏎      "a": [⏎        1,⏎        "b",⏎        null⏎      ]⏎    }⏎  }⏎}
+  camel {⏎  "RequestID": "v-RequestID",⏎  "Name": "v-Name",⏎  "Arguments": {⏎    "k": {⏎      "a": [⏎        1,⏎        "b",⏎        null⏎      ]⏎    }⏎  }⏎}
+RequestListResourceTemplates | {⏎  "RequestID": ""⏎} | {⏎  "RequestID": "v-RequestID"⏎}
+  read {⏎  "RequestID": "v-RequestID"⏎}
+  camel {⏎  "RequestID": "v-RequestID"⏎}
+RequestListResources | {⏎  "RequestID": "<new>"⏎} | {⏎  "RequestID": "v-RequestID",⏎  "Cursor": "v-Cursor"⏎}
+  read {⏎  "RequestID": "v-RequestID",⏎  "Cursor": "v-Cursor"⏎}
+  camel {⏎  "RequestID": "v-RequestID",⏎  "Cursor": "v-Cursor"⏎}
+RequestListTool | {⏎  "RequestID": "<new>"⏎} | {⏎  "RequestID": "v-RequestID"⏎}
+  read {⏎  "RequestID": "v-RequestID"⏎}
+  camel {⏎  "RequestID": "v-RequestID"⏎}
+RequestNotification | {⏎  "RequestID": "",⏎  "Parameters": {}⏎} | {⏎  "RequestID": "v-RequestID",⏎  "Path": "v-Path",⏎  "Name": "v-Name",⏎  "Parameters": {}⏎}
+  read {⏎  "RequestID": "v-RequestID",⏎  "Path": "v-Path",⏎  "Name": "v-Name",⏎  "Parameters": {}⏎}
+  camel {⏎  "RequestID": "v-RequestID",⏎  "Path": "v-Path",⏎  "Name": "v-Name",⏎  "Parameters": {}⏎}
+RequestPromptsUpdated | {⏎  "RequestId": ""⏎} | {⏎  "RequestId": "v-RequestId"⏎}
+  read {⏎  "RequestId": "v-RequestId"⏎}
+  camel {⏎  "RequestId": "v-RequestId"⏎}
+RequestResourceContent | {⏎  "RequestID": "",⏎  "Uri": ""⏎} | {⏎  "RequestID": "v-RequestID",⏎  "Uri": "v-Uri"⏎}
+  read {⏎  "RequestID": "v-RequestID",⏎  "Uri": "v-Uri"⏎}
+  camel {⏎  "RequestID": "v-RequestID",⏎  "Uri": "v-Uri"⏎}
+RequestResourcesUpdated | {⏎  "RequestId": ""⏎} | {⏎  "RequestId": "v-RequestId"⏎}
+  read {⏎  "RequestId": "v-RequestId"⏎}
+  camel {⏎  "RequestId": "v-RequestId"⏎}
+RequestToolCompletedData | {⏎  "RequestId": ""⏎} | {⏎  "RequestId": "v-RequestId",⏎  "Result": {⏎    "RequestID": "v-RequestID",⏎    "Status": "Processing",⏎    "Content": [⏎      {⏎        "Type": "v-Type",⏎        "Text": "v-Text",⏎        "Data": "v-Data",⏎        "MimeType": "v-MimeType"⏎      }⏎    ],⏎    "StructuredContent": {⏎      "a": [⏎        1,⏎        "b",⏎        null⏎      ]⏎    },⏎    "ErrorKind": "Internal",⏎    "HttpStatusCode": 7⏎  }⏎}
+  read {⏎  "RequestId": "v-RequestId",⏎  "Result": {⏎    "RequestID": "v-RequestID",⏎    "Status": "Processing",⏎    "Content": [⏎      {⏎        "Type": "v-Type",⏎        "Text": "v-Text",⏎        "Data": "v-Data",⏎        "MimeType": "v-MimeType"⏎      }⏎    ],⏎    "StructuredContent": {⏎      "a": [⏎        1,⏎        "b",⏎        null⏎      ]⏎    },⏎    "ErrorKind": "Internal",⏎    "HttpStatusCode": 7⏎  }⏎}
+  camel {⏎  "RequestId": "v-RequestId",⏎  "Result": {⏎    "RequestID": "v-RequestID",⏎    "Status": "Processing",⏎    "Content": [⏎      {⏎        "Type": "v-Type",⏎        "Text": "v-Text",⏎        "Data": "v-Data",⏎        "MimeType": "v-MimeType"⏎      }⏎    ],⏎    "StructuredContent": {⏎      "a": [⏎        1,⏎        "b",⏎        null⏎      ]⏎    },⏎    "ErrorKind": "Internal",⏎    "HttpStatusCode": 7⏎  }⏎}
+RequestToolsUpdated | {⏎  "RequestId": ""⏎} | {⏎  "RequestId": "v-RequestId"⏎}
+  read {⏎  "RequestId": "v-RequestId"⏎}
+  camel {⏎  "RequestId": "v-RequestId"⏎}
+RequestVersionHandshake | {⏎  "requestId": "",⏎  "apiVersion": "",⏎  "pluginVersion": "",⏎  "environment": ""⏎} | {⏎  "requestId": "v-RequestID",⏎  "apiVersion": "v-ApiVersion",⏎  "pluginVersion": "v-PluginVersion",⏎  "environment": "v-Environment",⏎  "mcpPluginVersion": "v-McpPluginVersion",⏎  "capabilities": [⏎    "v-Capabilities"⏎  ]⏎}
+  read {⏎  "requestId": "v-RequestID",⏎  "apiVersion": "v-ApiVersion",⏎  "pluginVersion": "v-PluginVersion",⏎  "environment": "v-Environment",⏎  "mcpPluginVersion": "v-McpPluginVersion",⏎  "capabilities": [⏎    "v-Capabilities"⏎  ]⏎}
+  camel {⏎  "requestId": "v-RequestID",⏎  "apiVersion": "v-ApiVersion",⏎  "pluginVersion": "v-PluginVersion",⏎  "environment": "v-Environment",⏎  "mcpPluginVersion": "v-McpPluginVersion",⏎  "capabilities": [⏎    "v-Capabilities"⏎  ]⏎}
+ResponseCallTool | {⏎  "RequestID": "",⏎  "Status": "Error",⏎  "Content": [],⏎  "ErrorKind": "None"⏎} | {⏎  "RequestID": "v-RequestID",⏎  "Status": "Processing",⏎  "Content": [⏎    {⏎      "Type": "v-Type",⏎      "Text": "v-Text",⏎      "Data": "v-Data",⏎      "MimeType": "v-MimeType",⏎      "Resource": {⏎        "Uri": "v-Uri",⏎        "MimeType": "v-MimeType",⏎        "Text": "v-Text",⏎        "Blob": "v-Blob"⏎      }⏎    }⏎  ],⏎  "StructuredContent": {⏎    "a": [⏎      1,⏎      "b",⏎      null⏎    ]⏎  },⏎  "ErrorKind": "Internal",⏎  "HttpStatusCode": 7⏎}
+  read {⏎  "RequestID": "v-RequestID",⏎  "Status": "Processing",⏎  "Content": [⏎    {⏎      "Type": "v-Type",⏎      "Text": "v-Text",⏎      "Data": "v-Data",⏎      "MimeType": "v-MimeType",⏎      "Resource": {⏎        "Uri": "v-Uri",⏎        "MimeType": "v-MimeType",⏎        "Text": "v-Text",⏎        "Blob": "v-Blob"⏎      }⏎    }⏎  ],⏎  "StructuredContent": {⏎    "a": [⏎      1,⏎      "b",⏎      null⏎    ]⏎  },⏎  "ErrorKind": "Internal",⏎  "HttpStatusCode": 7⏎}
+  camel {⏎  "RequestID": "v-RequestID",⏎  "Status": "Processing",⏎  "Content": [⏎    {⏎      "Type": "v-Type",⏎      "Text": "v-Text",⏎      "Data": "v-Data",⏎      "MimeType": "v-MimeType",⏎      "Resource": {⏎        "Uri": "v-Uri",⏎        "MimeType": "v-MimeType",⏎        "Text": "v-Text",⏎        "Blob": "v-Blob"⏎      }⏎    }⏎  ],⏎  "StructuredContent": {⏎    "a": [⏎      1,⏎      "b",⏎      null⏎    ]⏎  },⏎  "ErrorKind": "Internal",⏎  "HttpStatusCode": 7⏎}
+ResponseData | {⏎  "RequestID": "",⏎  "Status": "Error",⏎  "ErrorKind": "None"⏎} | {⏎  "RequestID": "v-RequestID",⏎  "Status": "Processing",⏎  "Message": "v-Message",⏎  "ErrorKind": "Internal",⏎  "HttpStatusCode": 7⏎}
+  read {⏎  "RequestID": "v-RequestID",⏎  "Status": "Processing",⏎  "Message": "v-Message",⏎  "ErrorKind": "Internal",⏎  "HttpStatusCode": 7⏎}
+  camel {⏎  "RequestID": "v-RequestID",⏎  "Status": "Processing",⏎  "Message": "v-Message",⏎  "ErrorKind": "Internal",⏎  "HttpStatusCode": 7⏎}
+ResponseGetPrompt | {⏎  "RequestID": "",⏎  "Status": "Error",⏎  "Messages": []⏎} | {⏎  "RequestID": "v-RequestID",⏎  "Status": "Processing",⏎  "Description": "v-Description",⏎  "Messages": [⏎    {⏎      "Content": {⏎        "Type": "v-Type",⏎        "Text": "v-Text",⏎        "Data": "v-Data",⏎        "MimeType": "v-MimeType"⏎      },⏎      "Role": "Assistant"⏎    }⏎  ]⏎}
+  read {⏎  "RequestID": "v-RequestID",⏎  "Status": "Processing",⏎  "Description": "v-Description",⏎  "Messages": [⏎    {⏎      "Content": {⏎        "Type": "v-Type",⏎        "Text": "v-Text",⏎        "Data": "v-Data",⏎        "MimeType": "v-MimeType"⏎      },⏎      "Role": "Assistant"⏎    }⏎  ]⏎}
+  camel {⏎  "RequestID": "v-RequestID",⏎  "Status": "Processing",⏎  "Description": "v-Description",⏎  "Messages": [⏎    {⏎      "Content": {⏎        "Type": "v-Type",⏎        "Text": "v-Text",⏎        "Data": "v-Data",⏎        "MimeType": "v-MimeType"⏎      },⏎      "Role": "Assistant"⏎    }⏎  ]⏎}
+ResponseListPrompts | {⏎  "Prompts": []⏎} | {⏎  "Prompts": [⏎    {⏎      "Name": "v-Name",⏎      "Enabled": true,⏎      "Title": "v-Title",⏎      "Description": "v-Description",⏎      "Arguments": []⏎    }⏎  ]⏎}
+  read {⏎  "Prompts": [⏎    {⏎      "Name": "v-Name",⏎      "Enabled": true,⏎      "Title": "v-Title",⏎      "Description": "v-Description",⏎      "Arguments": []⏎    }⏎  ]⏎}
+  camel {⏎  "Prompts": [⏎    {⏎      "Name": "v-Name",⏎      "Enabled": true,⏎      "Title": "v-Title",⏎      "Description": "v-Description",⏎      "Arguments": []⏎    }⏎  ]⏎}
+ResponseListResource | {⏎  "Uri": "",⏎  "Name": "",⏎  "Enabled": true⏎} | {⏎  "Uri": "v-Uri",⏎  "Name": "v-Name",⏎  "Enabled": true,⏎  "MimeType": "v-MimeType",⏎  "Description": "v-Description",⏎  "Size": 7⏎}
+  read {⏎  "Uri": "v-Uri",⏎  "Name": "v-Name",⏎  "Enabled": true,⏎  "MimeType": "v-MimeType",⏎  "Description": "v-Description",⏎  "Size": 7⏎}
+  camel {⏎  "Uri": "v-Uri",⏎  "Name": "v-Name",⏎  "Enabled": true,⏎  "MimeType": "v-MimeType",⏎  "Description": "v-Description",⏎  "Size": 7⏎}
+ResponseListTool | !InvalidOperationException: Operation is not valid due to the current state of the object. | {⏎  "Name": "v-Name",⏎  "Enabled": true,⏎  "Title": "v-Title",⏎  "Description": "v-Description",⏎  "InputSchema": {⏎    "a": [⏎      1,⏎      "b",⏎      null⏎    ]⏎  },⏎  "OutputSchema": {⏎    "a": [⏎      1,⏎      "b",⏎      null⏎    ]⏎  },⏎  "ReadOnlyHint": true,⏎  "DestructiveHint": true,⏎  "IdempotentHint": true,⏎  "OpenWorldHint": true,⏎  "SkillDescription": "v-SkillDescription",⏎  "SkillBody": "v-SkillBody",⏎  "Target": "Both"⏎}
+  read {⏎  "Name": "v-Name",⏎  "Enabled": true,⏎  "Title": "v-Title",⏎  "Description": "v-Description",⏎  "InputSchema": {⏎    "a": [⏎      1,⏎      "b",⏎      null⏎    ]⏎  },⏎  "OutputSchema": {⏎    "a": [⏎      1,⏎      "b",⏎      null⏎    ]⏎  },⏎  "ReadOnlyHint": true,⏎  "DestructiveHint": true,⏎  "IdempotentHint": true,⏎  "OpenWorldHint": true,⏎  "SkillDescription": "v-SkillDescription",⏎  "SkillBody": "v-SkillBody",⏎  "Target": "Both"⏎}
+  camel {⏎  "Name": "v-Name",⏎  "Enabled": true,⏎  "Title": "v-Title",⏎  "Description": "v-Description",⏎  "InputSchema": {⏎    "a": [⏎      1,⏎      "b",⏎      null⏎    ]⏎  },⏎  "OutputSchema": {⏎    "a": [⏎      1,⏎      "b",⏎      null⏎    ]⏎  },⏎  "ReadOnlyHint": true,⏎  "DestructiveHint": true,⏎  "IdempotentHint": true,⏎  "OpenWorldHint": true,⏎  "SkillDescription": "v-SkillDescription",⏎  "SkillBody": "v-SkillBody",⏎  "Target": "Both"⏎}
+ResponsePrompt | {⏎  "Name": "",⏎  "Enabled": true⏎} | {⏎  "Name": "v-Name",⏎  "Enabled": true,⏎  "Title": "v-Title",⏎  "Description": "v-Description",⏎  "Arguments": [⏎    {⏎      "Name": "v-Name",⏎      "Title": "v-Title",⏎      "Description": "v-Description",⏎      "Required": true⏎    }⏎  ]⏎}
+  read {⏎  "Name": "v-Name",⏎  "Enabled": true,⏎  "Title": "v-Title",⏎  "Description": "v-Description",⏎  "Arguments": [⏎    {⏎      "Name": "v-Name",⏎      "Title": "v-Title",⏎      "Description": "v-Description",⏎      "Required": true⏎    }⏎  ]⏎}
+  camel {⏎  "Name": "v-Name",⏎  "Enabled": true,⏎  "Title": "v-Title",⏎  "Description": "v-Description",⏎  "Arguments": [⏎    {⏎      "Name": "v-Name",⏎      "Title": "v-Title",⏎      "Description": "v-Description",⏎      "Required": true⏎    }⏎  ]⏎}
+ResponsePromptArgument | {⏎  "Name": ""⏎} | {⏎  "Name": "v-Name",⏎  "Title": "v-Title",⏎  "Description": "v-Description",⏎  "Required": true⏎}
+  read {⏎  "Name": "v-Name",⏎  "Title": "v-Title",⏎  "Description": "v-Description",⏎  "Required": true⏎}
+  camel {⏎  "Name": "v-Name",⏎  "Title": "v-Title",⏎  "Description": "v-Description",⏎  "Required": true⏎}
+ResponsePromptMessage | {⏎  "Content": {⏎    "Type": ""⏎  },⏎  "Role": "User"⏎} | {⏎  "Content": {⏎    "Type": "v-Type",⏎    "Text": "v-Text",⏎    "Data": "v-Data",⏎    "MimeType": "v-MimeType",⏎    "Resource": {⏎      "Uri": "v-Uri",⏎      "MimeType": "v-MimeType",⏎      "Text": "v-Text",⏎      "Blob": "v-Blob"⏎    }⏎  },⏎  "Role": "Assistant"⏎}
+  read {⏎  "Content": {⏎    "Type": "v-Type",⏎    "Text": "v-Text",⏎    "Data": "v-Data",⏎    "MimeType": "v-MimeType",⏎    "Resource": {⏎      "Uri": "v-Uri",⏎      "MimeType": "v-MimeType",⏎      "Text": "v-Text",⏎      "Blob": "v-Blob"⏎    }⏎  },⏎  "Role": "Assistant"⏎}
+  camel {⏎  "Content": {⏎    "Type": "v-Type",⏎    "Text": "v-Text",⏎    "Data": "v-Data",⏎    "MimeType": "v-MimeType",⏎    "Resource": {⏎      "Uri": "v-Uri",⏎      "MimeType": "v-MimeType",⏎      "Text": "v-Text",⏎      "Blob": "v-Blob"⏎    }⏎  },⏎  "Role": "Assistant"⏎}
+ResponseResourceContent | {⏎  "Uri": ""⏎} | {⏎  "Uri": "v-Uri",⏎  "MimeType": "v-MimeType",⏎  "Text": "v-Text",⏎  "Blob": "v-Blob"⏎}
+  read {⏎  "Uri": "v-Uri",⏎  "MimeType": "v-MimeType",⏎  "Text": "v-Text",⏎  "Blob": "v-Blob"⏎}
+  camel {⏎  "Uri": "v-Uri",⏎  "MimeType": "v-MimeType",⏎  "Text": "v-Text",⏎  "Blob": "v-Blob"⏎}
+ResponseResourceTemplate | {⏎  "UriTemplate": "",⏎  "Name": "",⏎  "Enabled": true⏎} | {⏎  "UriTemplate": "v-UriTemplate",⏎  "Name": "v-Name",⏎  "Enabled": true,⏎  "MimeType": "v-MimeType",⏎  "Description": "v-Description"⏎}
+  read {⏎  "UriTemplate": "v-UriTemplate",⏎  "Name": "v-Name",⏎  "Enabled": true,⏎  "MimeType": "v-MimeType",⏎  "Description": "v-Description"⏎}
+  camel {⏎  "UriTemplate": "v-UriTemplate",⏎  "Name": "v-Name",⏎  "Enabled": true,⏎  "MimeType": "v-MimeType",⏎  "Description": "v-Description"⏎}
+VersionHandshakeResponse | {⏎  "apiVersion": "",⏎  "serverVersion": "",⏎  "compatible": false,⏎  "message": ""⏎} | {⏎  "apiVersion": "v-ApiVersion",⏎  "serverVersion": "v-ServerVersion",⏎  "compatible": true,⏎  "message": "v-Message"⏎}
+  read {⏎  "apiVersion": "v-ApiVersion",⏎  "serverVersion": "v-ServerVersion",⏎  "compatible": true,⏎  "message": "v-Message"⏎}
+  camel {⏎  "apiVersion": "v-ApiVersion",⏎  "serverVersion": "v-ServerVersion",⏎  "compatible": true,⏎  "message": "v-Message"⏎}

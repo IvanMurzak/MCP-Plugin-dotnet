@@ -17,7 +17,6 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using com.IvanMurzak.ReflectorNet.Converter;
 
 namespace com.IvanMurzak.McpPlugin.Tests.Data.ReflectorModules.Shared
 {
@@ -25,18 +24,6 @@ namespace com.IvanMurzak.McpPlugin.Tests.Data.ReflectorModules.Shared
     public sealed class ModulePayload
     {
         public string Value { get; set; } = string.Empty;
-    }
-
-    /// <summary>Type a fixture module registers a reflection converter for.</summary>
-    public sealed class ModuleReflectedType
-    {
-        public int Number { get; set; }
-    }
-
-    /// <summary>Type a fixture module blacklists from serialization.</summary>
-    public sealed class ModuleBlacklistedType
-    {
-        public string Secret { get; set; } = string.Empty;
     }
 
     /// <summary>A System.Text.Json converter contributed by a fixture module.</summary>
@@ -47,14 +34,6 @@ namespace com.IvanMurzak.McpPlugin.Tests.Data.ReflectorModules.Shared
 
         public override void Write(Utf8JsonWriter writer, ModulePayload value, JsonSerializerOptions options)
             => writer.WriteStringValue(value.Value);
-    }
-
-    /// <summary>
-    /// A reflection converter contributed by a fixture module. Extends ReflectorNet's concrete
-    /// generic converter so it satisfies <see cref="IReflectionConverter"/> with a parameterless ctor.
-    /// </summary>
-    public sealed class ModuleReflectionConverter : GenericReflectionConverter<ModuleReflectedType>
-    {
     }
 
     /// <summary>Shared, lock-guarded sink that records the order discovered modules ran in.</summary>
@@ -106,9 +85,8 @@ namespace com.IvanMurzak.McpPlugin.Tests.Data.ReflectorModules.FullContribution
     using com.IvanMurzak.McpPlugin.Tests.Data.ReflectorModules.Shared;
 
     /// <summary>
-    /// The flagship fixture: a single discoverable module that contributes a JSON converter, a
-    /// reflection converter, a serialization-blacklist type, AND scan-ignore entries (assembly +
-    /// namespace). Used to assert each contribution reaches effect.
+    /// The flagship fixture: a single discoverable module that contributes a JSON converter AND scan-ignore
+    /// entries (assembly + namespace). Used to assert each contribution reaches effect.
     /// </summary>
     public sealed class FullContributionModule : IReflectorModule
     {
@@ -127,8 +105,6 @@ namespace com.IvanMurzak.McpPlugin.Tests.Data.ReflectorModules.FullContribution
         public void Configure(IReflectorModuleContext ctx)
         {
             ctx.Reflector.JsonSerializer.AddConverter(new ModulePayloadJsonConverter());
-            ctx.Reflector.Converters.Add(new ModuleReflectionConverter());
-            ctx.Reflector.Converters.BlacklistType(typeof(ModuleBlacklistedType));
             ctx.Scan
                 .IgnoreAssemblies(IgnoredAssemblyPrefix)
                 .IgnoreNamespaces(PrunedNamespace);

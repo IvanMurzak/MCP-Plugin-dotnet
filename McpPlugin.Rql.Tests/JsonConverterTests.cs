@@ -465,16 +465,7 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
             response.StructuredContent!.ToJsonString().ShouldBe(expected);
         }
 
-        /// <summary>ReflectorNet converts a resource's URI text since the version after 5.7.0.</summary>
-        sealed class NewerReflectorNetTheoryAttribute : TheoryAttribute
-        {
-            public NewerReflectorNetTheoryAttribute()
-            {
-                if (typeof(Reflector).Assembly.GetName().Version <= new Version(5, 7, 0, 0)) Skip = "Needs a ReflectorNet newer than 5.7.0 (it converts raw argument values).";
-            }
-        }
-
-        [NewerReflectorNetTheory]
+        [Theory]
         [InlineData(nameof(Uses.Content), "(1, 2, 3)", "(1, 2, 3)")]
         [InlineData(nameof(Uses.Content), "[1, 2, 3]", "(1, 2, 3)")]
         [InlineData(nameof(Uses.NodeContent), "fake.find('Lamp')", "Lamp")]
