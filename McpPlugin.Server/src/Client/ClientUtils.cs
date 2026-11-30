@@ -296,7 +296,7 @@ namespace com.IvanMurzak.McpPlugin.Server
                         {
                             throw;
                         }
-                        catch (HubException ex)
+                        catch (HubException ex) when (!retryAfterDelivery || !IsHandlerGone(ex))
                         {
                             // The plugin received the call and its handler threw: it answered, the connection is fine.
                             return ResponseData<TResponse>.Error(request.RequestID,
@@ -368,6 +368,13 @@ namespace com.IvanMurzak.McpPlugin.Server
         /// </summary>
         static bool IsNotDelivered(Exception ex)
             => ex is IOException && ex.Message.Contains("does not exist", StringComparison.Ordinal);
+
+        /// <summary>
+        /// True when the plugin's SignalR client answered for a handler it does not have: a plugin that disconnects drops its
+        /// handlers before it closes the connection. No plugin code ran, and the next attempt finds the plugin gone.
+        /// </summary>
+        internal static bool IsHandlerGone(HubException ex)
+            => ex.Message is "Client failed to parse argument(s)." or "Client didn't provide a result.";
 
         /// <summary>The error when the retry ladder ended without reaching a plugin on any attempt.</summary>
         internal const string NoPluginConnectedMessage =

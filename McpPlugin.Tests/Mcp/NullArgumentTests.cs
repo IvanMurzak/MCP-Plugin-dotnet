@@ -44,8 +44,8 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
 
         public static class Methods
         {
-            public static string Defaults(int number = 7, string text = "dflt", bool flag = true, Color color = Color.Green, Vec vec = default, decimal dec = 1.5m, int? nullableNumber = 5, string? nullableText = "nt")
-                => Show(number, text, flag, color, vec, dec, nullableNumber, nullableText);
+            public static string Defaults(int number = 7, string text = "dflt", bool flag = true, Color color = Color.Green, Vec vec = default, decimal dec = 1.5m, int? nullableNumber = 5, string? nullableText = "nt", Color? nullableColor = Color.Green)
+                => Show(number, text, flag, color, vec, dec, nullableNumber, nullableText, nullableColor);
             public static string Nullables(int? number, string? text, bool? flag, Color? color, Vec? vec, Person? person, List<int>? list, JsonNode? node, JsonElement? element)
                 => Show(number, text, flag, color, vec, person, list, node, element);
             public static string Optional([System.Runtime.InteropServices.Optional] int number) => Show(number);
@@ -92,7 +92,7 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
             public ResponseCallTool? Result(MethodInfo method, object? value) => null;
         }
 
-        const string AllDefaults = "7|dflt|True|Green|vec0|1.5|5|nt";
+        const string AllDefaults = "7|dflt|True|Green|vec0|1.5|5|nt|Green";
         const string AllNull = "null|null|null|null|null|null|null|null|null";
 
         [Theory]

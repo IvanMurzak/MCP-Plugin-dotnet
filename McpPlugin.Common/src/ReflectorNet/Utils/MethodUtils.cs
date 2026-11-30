@@ -242,7 +242,12 @@ namespace com.IvanMurzak.ReflectorNet.Utils
 
         /// <summary>Whether the plugin fills this parameter with the request's token: it is no argument of the agent.</summary>
         public static bool IsCancellationToken(ParameterInfo parameter)
-            => parameter.ParameterType == typeof(CancellationToken) || parameter.ParameterType == typeof(CancellationToken?);
+        {
+            var type = parameter.ParameterType;
+            if (type.IsByRef && parameter.IsIn)
+                type = type.GetElementType()!;
+            return type == typeof(CancellationToken) || type == typeof(CancellationToken?);
+        }
 
         private const string NullableAttributeName = "System.Runtime.CompilerServices.NullableAttribute";
         private const string NullableContextAttributeName = "System.Runtime.CompilerServices.NullableContextAttribute";

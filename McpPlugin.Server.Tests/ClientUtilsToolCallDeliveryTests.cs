@@ -177,6 +177,44 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
                 It.IsAny<string>(), It.IsAny<object?[]>(), It.IsAny<CancellationToken>()), Times.Once());
         }
 
+        [Theory] // SignalR's own answer for a handler the plugin already dropped: it is disconnecting, not refusing
+        [InlineData("Client failed to parse argument(s).")]
+        [InlineData("Client didn't provide a result.")]
+        public async Task CatalogCall_ToAPluginThatDroppedItsHandlers_IsRetried(string message)
+        {
+            var answer = ResponseData<ResponseListTool[]>.Success("request");
+            answer.Value = Array.Empty<ResponseListTool>();
+            var client = new Mock<ISingleClientProxy>();
+            client.SetupSequence(c => c.InvokeCoreAsync<ResponseData<ResponseListTool[]>>(
+                    It.IsAny<string>(), It.IsAny<object?[]>(), It.IsAny<CancellationToken>()))
+                .ThrowsAsync(new HubException(message))
+                .ReturnsAsync(answer);
+            var (hub, strategy) = Route(client.Object, NewConnectionId());
+
+            var result = await ClientUtils.InvokeAsync<RequestListTool, ResponseListTool[], McpServerHub>(
+                    NullLogger.Instance, hub, "RunListTool", new RequestListTool(),
+                    Mock.Of<IDataArguments>(d => d.PluginTimeoutMs == 10_000), strategy)
+                .WaitAsync(TimeSpan.FromSeconds(10));
+
+            result.ShouldBeSameAs(answer);
+        }
+
+        [Fact]
+        public async Task RealSignalR_AMissingHandler_AnswersTheMessageTreatedAsGone()
+        {
+            // Pins ClientUtils.IsHandlerGone to what the SignalR client really answers.
+            await using var host = await NoneAuthMcpHost.StartAsync();
+            using var tools = new ToolCallClient(host);
+            await using var plugin = tools.Plugin("no-handlers", "Unity");
+            await plugin.StartAsync();
+            var hub = host.Services.GetRequiredService<IHubContext<McpServerHub>>();
+
+            var ex = await Should.ThrowAsync<HubException>(() => hub.Clients.Client(plugin.ConnectionId!)
+                .InvokeAsync<ResponseData<ResponseListTool[]>>("NoSuchMethod", new RequestListTool(), CancellationToken.None));
+
+            ClientUtils.IsHandlerGone(ex).ShouldBeTrue(ex.Message);
+        }
+
         [Fact]
         public async Task RemoteToolRunner_ToolSlowerThanPluginTimeout_IsSentOnce_AndAnswers()
         {

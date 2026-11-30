@@ -40,6 +40,8 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
             public static string Plain(int a, CancellationToken token) { _got = token; return "a" + a; }
             public static string Defaulted(int a, CancellationToken token = default) { _got = token; return "a" + a; }
             public static string Nullable(CancellationToken? token = null, int a = 1) { _got = token ?? default; return "a" + a; }
+            public static string In(in CancellationToken token, int a = 1) { _got = token; return "a" + a; }
+            public static ResponseCallTool Processing(CancellationToken token) { _got = token; return ResponseCallTool.Processing("later"); }
             public static string Only(CancellationToken token) { _got = token; return "only"; }
 
             public static async Task<string> Waits(CancellationToken token)
@@ -72,6 +74,7 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
         [InlineData(nameof(Methods.Plain), "{\"type\":\"object\",\"properties\":{\"a\":{\"type\":\"integer\"}},\"required\":[\"a\"]}")]
         [InlineData(nameof(Methods.Defaulted), "{\"type\":\"object\",\"properties\":{\"a\":{\"type\":\"integer\"}},\"required\":[\"a\"]}")]
         [InlineData(nameof(Methods.Nullable), "{\"type\":\"object\",\"properties\":{\"a\":{\"type\":\"integer\"}}}")]
+        [InlineData(nameof(Methods.In), "{\"type\":\"object\",\"properties\":{\"a\":{\"type\":\"integer\"}}}")]
         [InlineData(nameof(Methods.Only), "{\"type\":\"object\",\"additionalProperties\":false}")] // as a tool without parameters
         public void TheToken_IsInNoSchema(string name, string expected)
         {
@@ -86,6 +89,7 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
         [InlineData(nameof(Methods.Plain), "{\"a\":2,\"token\":null}", "a2")]
         [InlineData(nameof(Methods.Defaulted), "{\"a\":2,\"token\":\"text\"}", "a2")]
         [InlineData(nameof(Methods.Nullable), "{\"token\":5}", "a1")]
+        [InlineData(nameof(Methods.In), "{\"a\":2,\"token\":{}}", "a2")]
         [InlineData(nameof(Methods.Only), "{}", "only")]
         [InlineData(nameof(Methods.Only), null, "only")]
         public async Task TheToken_IsTheRequests(string name, string? json, string expected)
@@ -136,6 +140,17 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
                 token.IsCancellationRequested.ShouldBeTrue();
                 (await running.WaitAsync(Wait)).Status.ShouldBe(ResponseStatus.Error);
             }
+        }
+
+        [Fact]
+        public async Task AToolThatAnsweredProcessing_KeepsBothTokens()
+        {
+            using var call = new CancellationTokenSource();
+            using var own = new CancellationTokenSource();
+            (await ToolCallCancellation.RunWith(call.Token, () => Tool(nameof(Methods.Processing)).Run("r", Args("{}"), own.Token))).Status.ShouldBe(ResponseStatus.Processing);
+            _got.IsCancellationRequested.ShouldBeFalse();
+            own.Cancel();
+            _got.IsCancellationRequested.ShouldBeTrue();
         }
 
         sealed class Refusing : IToolBinding
@@ -198,6 +213,80 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
             token.IsCancellationRequested.ShouldBeTrue();
             manager.CallCancellations.Count.ShouldBe(0);
             manager.RequestActivity.InFlightCount.ShouldBe(0);
+        }
+
+        // The methods of prompts and resources, as on the SignalR invocation loop: never at once, each with its own request id.
+        static int _running, _mostRunning;
+
+        public static string Serial([RequestID] string id)
+        {
+            _mostRunning = Math.Max(_mostRunning, Interlocked.Increment(ref _running));
+            Thread.Sleep(1);
+            Interlocked.Decrement(ref _running);
+            return id;
+        }
+
+        public static async Task<string> Overlapping([RequestID] string id)
+        {
+            await Task.Yield();
+            return id;
+        }
+
+        [Fact]
+        public async Task PromptMethods_DoNotOverlap_AndGetTheirOwnRequestIds()
+        {
+            _mostRunning = 0;
+            var reflector = new Reflector();
+            var prompt = RunPrompt.CreateFromStaticMethod(reflector, "p", NullLogger.Instance, typeof(CancellationTokenParameterTests).GetMethod(nameof(Serial))!);
+            var prompts = new McpPromptManager(NullLogger<McpPromptManager>.Instance, reflector, new PromptRunnerCollection(reflector, null) { ["p"] = prompt });
+            var hub = new McpManager(NullLogger<McpManager>.Instance, reflector, prompts: prompts).PromptHub!;
+
+            var ids = Enumerable.Range(0, 100).Select(i => "id" + i).ToArray();
+            var answers = await Task.WhenAll(ids.Select(id => hub.RunGetPrompt(new RequestGetPrompt("p", new Dictionary<string, JsonElement>()) { RequestID = id })));
+            answers.Select(a => a.Value!.Messages.Single().Content.Text).ShouldBe(ids);
+            _mostRunning.ShouldBe(1);
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public async Task RequestsThatRunAtOnce_GetTheirOwnRequestIds(bool asTool)
+        {
+            var method = typeof(CancellationTokenParameterTests).GetMethod(nameof(Overlapping))!;
+            var tool = RunTool.CreateFromStaticMethod(new Reflector(), NullLogger.Instance, "t", method);
+            var prompt = RunPrompt.CreateFromStaticMethod(new Reflector(), "p", NullLogger.Instance, method);
+            await Task.WhenAll(Enumerable.Range(0, 8).Select(thread => Task.Run(async () =>
+            {
+                for (var i = 0; i < 300; i++)
+                {
+                    var id = $"{thread}-{i}";
+                    var got = asTool ? (await tool.Run(id, Args("{}"))).StructuredContent!["result"]!.GetValue<string>() : (await prompt.Run(id, Args("{}"))).Messages.Single().Content.Text;
+                    got.ShouldBe(id);
+                }
+            })));
+        }
+
+        // A server that gave up on a request sends it again with its id.
+        [Fact]
+        public async Task ARequestSentAgain_CancelsItsPreviousRun_AndIsCancelledItself()
+        {
+            var reflector = new Reflector();
+            var manager = new McpManager(NullLogger<McpManager>.Instance, reflector, resources: Resources(reflector));
+            var tokens = new List<CancellationToken>();
+            var answers = new List<Task<ResponseStatus>>();
+            for (var run = 0; run < 2; run++)
+            {
+                _started = new TaskCompletionSource<CancellationToken>(TaskCreationOptions.RunContinuationsAsynchronously);
+                answers.Add(Status(manager.ResourceHub!.RunResourceContent(new RequestResourceContent("wait://x") { RequestID = "id" })));
+                tokens.Add(await _started.Task.WaitAsync(Wait));
+            }
+            (await answers[0].WaitAsync(Wait)).ShouldBe(ResponseStatus.Error);
+            tokens[0].IsCancellationRequested.ShouldBeTrue();
+            tokens[1].IsCancellationRequested.ShouldBeFalse();
+
+            ((IClientCallCancellation)manager.ResourceHub!).CancelCall(new RequestCancelCall("id"));
+            await answers[1].WaitAsync(Wait);
+            tokens[1].IsCancellationRequested.ShouldBeTrue();
         }
 
         static async Task<ResponseStatus> Status<T>(Task<ResponseData<T>> task) => (await task).Status;

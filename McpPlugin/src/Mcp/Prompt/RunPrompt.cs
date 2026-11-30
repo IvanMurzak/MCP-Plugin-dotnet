@@ -34,7 +34,10 @@ namespace com.IvanMurzak.McpPlugin
         public Role Role { get; protected set; }
         public MethodInfo Method => _methodInfo;
 
-        protected string? RequestID { get; set; }
+        private readonly AsyncLocal<string?> _requestId = new AsyncLocal<string?>();
+
+        /// <summary>The id of the request that runs on the current async flow (one runner runs several at once).</summary>
+        protected string? RequestID { get => _requestId.Value; set => _requestId.Value = value; }
 
         /// <summary>
         /// Initializes the Prompt with the target method information.

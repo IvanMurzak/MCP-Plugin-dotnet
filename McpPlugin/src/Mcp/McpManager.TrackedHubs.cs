@@ -32,6 +32,7 @@ namespace com.IvanMurzak.McpPlugin
         sealed class TrackedHubs : IClientToolHub, IClientPromptHub, IClientResourceHub, IClientSystemToolHub, IClientCallCancellation
         {
             readonly McpManager _owner;
+            readonly object _oneAtATime = new object();
             readonly DuplicateRequestGuard<ResponseData<ResponseCallTool>> _toolCalls;
             readonly DuplicateRequestGuard<ResponseData<ResponseCallTool>> _systemToolCalls;
 
@@ -53,14 +54,26 @@ namespace com.IvanMurzak.McpPlugin
                 => _owner._tools!.RunListTool(request, cancellationToken);
 
             public Task<ResponseData<ResponseGetPrompt>> RunGetPrompt(RequestGetPrompt request)
-                => Activity.Track(() => Cancellations.Run(request?.RequestID, default, () => _owner._prompts!.RunGetPrompt(request!)));
+                => Activity.Track(() => Cancellations.Run(request?.RequestID, default,
+                    () => Answer(request?.RequestID, "get the prompt", () => OneAtATime(() => _owner._prompts!.RunGetPrompt(request!))), cancelPrevious: true));
 
             public Task<ResponseData<ResponseListPrompts>> RunListPrompts(RequestListPrompts request, CancellationToken cancellationToken = default)
                 => _owner._prompts!.RunListPrompts(request, cancellationToken);
 
             public Task<ResponseData<ResponseResourceContent[]>> RunResourceContent(RequestResourceContent request)
                 => Activity.Track(() => Cancellations.Run(request?.RequestID, default,
-                    () => Answer(request?.RequestID, "read the resource", () => _owner._resources!.RunResourceContent(request!))));
+                    () => Answer(request?.RequestID, "read the resource", () => OneAtATime(() => _owner._resources!.RunResourceContent(request!))), cancelPrevious: true));
+
+            // Off the SignalR invocation loop the methods of prompts and resources would overlap; on it they never did
+            // (up to their first await).
+            T OneAtATime<T>(Func<T> run)
+            {
+                lock (_oneAtATime)
+                {
+                    ToolCallCancellation.Token.ThrowIfCancellationRequested(); // cancelled while it waited
+                    return run();
+                }
+            }
 
             public Task<ResponseData<ResponseListResource[]>> RunListResources(RequestListResources request, CancellationToken cancellationToken = default)
                 => Answer(request?.RequestID, "list the resources", () => _owner._resources!.RunListResources(request!, cancellationToken));

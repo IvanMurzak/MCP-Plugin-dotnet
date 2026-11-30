@@ -19,6 +19,7 @@ using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 using com.IvanMurzak.McpPlugin;
+using com.IvanMurzak.McpPlugin.Common.Model;
 using com.IvanMurzak.ReflectorNet.Utils;
 using Microsoft.Extensions.Logging;
 
@@ -135,6 +136,7 @@ namespace com.IvanMurzak.ReflectorNet
         {
             var linked = PassCancellationToken(parameters, cancellationToken);
             Task? task = null;
+            object? value = null;
             try
             {
                 PrintParameters(parameters);
@@ -142,21 +144,21 @@ namespace com.IvanMurzak.ReflectorNet
                 var result = _methodInfo.Invoke(instance, parameters);
                 task = AsTask(result);
                 if (task == null)
-                    return result;
+                    return value = result;
 
                 await task
                     .WithCancellation(cancellationToken)
                     .ConfigureAwait(continueOnCapturedContext: false);
 
                 // A ValueTask has no result, though its task may be a Task<VoidTaskResult>
-                return result is ValueTask
+                return value = result is ValueTask
                     ? null
                     : task.GetType().GetProperty(nameof(Task<int>.Result))?.GetValue(task);
             }
             finally
             {
-                // A method whose wait was cancelled may still be running with its token.
-                if (linked != null)
+                // A method whose wait was cancelled, or a tool that answered Processing, still runs with its token.
+                if (linked != null && !(value is ResponseCallTool { Status: ResponseStatus.Processing }))
                     _ = (task ?? Task.CompletedTask).ContinueWith(static (_, source) => ((CancellationTokenSource)source!).Dispose(), linked,
                         CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
             }
@@ -274,12 +276,20 @@ namespace com.IvanMurzak.ReflectorNet
             return finalParameters;
         }
 
+        // The default of a nullable enum is reported as its underlying number.
+        private static object? DefaultValue(ParameterInfo parameter)
+        {
+            var value = parameter.DefaultValue;
+            var type = Nullable.GetUnderlyingType(parameter.ParameterType);
+            return value != null && type is { IsEnum: true } && !type.IsInstanceOfType(value) ? Enum.ToObject(type, value) : value;
+        }
+
         protected virtual object? GetDefaultParameterValue(Reflector reflector, ParameterInfo methodParameter)
         {
             if (methodParameter.HasDefaultValue)
             {
                 // Use the default value if no value is provided
-                return methodParameter.DefaultValue;
+                return DefaultValue(methodParameter);
             }
             else if (MethodUtils.IsCancellationToken(methodParameter))
             {
@@ -422,7 +432,7 @@ namespace com.IvanMurzak.ReflectorNet
             else if (parameter.HasDefaultValue)
             {
                 // Use the default value if no value is provided
-                return parameter.DefaultValue;
+                return DefaultValue(parameter);
             }
             else
             {

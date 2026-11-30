@@ -186,7 +186,10 @@ namespace com.IvanMurzak.McpPlugin
         JsonNode? IRunTool.InputSchema => BoundSignature() is { } s ? s.InputSchema : InputSchema;
         JsonNode? IRunTool.OutputSchema => BoundSignature() is { } s ? s.OutputSchema : OutputSchema;
 
-        protected string? RequestID { get; set; }
+        private readonly AsyncLocal<string?> _requestId = new AsyncLocal<string?>();
+
+        /// <summary>The id of the request that runs on the current async flow (one runner runs several at once).</summary>
+        protected string? RequestID { get => _requestId.Value; set => _requestId.Value = value; }
 
         /// <summary>
         /// Cached lookup dictionary for case-insensitive parameter name matching.

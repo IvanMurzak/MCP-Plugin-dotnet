@@ -60,15 +60,17 @@ namespace com.IvanMurzak.McpPlugin
         /// </para>
         /// </summary>
         public async Task<ResponseData<T>> Run<T>(string? requestId, CancellationToken callerToken,
-            Func<Task<ResponseData<T>>> run)
+            Func<Task<ResponseData<T>>> run, bool cancelPrevious = false)
         {
             if (string.IsNullOrEmpty(requestId))
                 return await ToolCallCancellation.RunWith(callerToken, run).ConfigureAwait(false);
 
             RemoveExpired();
             var entry = new Entry(callerToken);
-            // A tool call's request id runs once (DuplicateRequestGuard), so a previous entry here is a stale Processing one;
-            // a prompt or resource request that the server sends again is cancelled in its last run.
+            // A tool call's request id runs once (DuplicateRequestGuard), so a previous entry here is a stale Processing one.
+            // A prompt or resource request comes again after the server gave up on its previous run (cancelPrevious).
+            if (cancelPrevious && _entries.TryGetValue(requestId!, out var previous))
+                CancelInBackground(requestId!, previous);
             _entries[requestId!] = entry;
             var keep = false;
             try
@@ -101,7 +103,11 @@ namespace com.IvanMurzak.McpPlugin
                 return;
             }
             _logger?.LogInformation("Request '{requestId}': the caller went away; cancelling the call.", requestId);
-            ThreadPool.QueueUserWorkItem(_ =>
+            CancelInBackground(requestId!, entry);
+        }
+
+        void CancelInBackground(string requestId, Entry entry)
+            => ThreadPool.QueueUserWorkItem(_ =>
             {
                 try
                 {
@@ -117,7 +123,6 @@ namespace com.IvanMurzak.McpPlugin
                     _logger?.LogWarning(ex, "Request '{requestId}': a cancellation callback failed.", requestId);
                 }
             });
-        }
 
         /// <summary>A call that answered Processing reported its result: it can no longer be cancelled.</summary>
         public void Complete(string? requestId)
