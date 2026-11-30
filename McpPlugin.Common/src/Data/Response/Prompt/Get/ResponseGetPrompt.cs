@@ -11,6 +11,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Text.Json.Serialization;
 
 namespace com.IvanMurzak.McpPlugin.Common.Model
 {
@@ -25,6 +26,7 @@ namespace com.IvanMurzak.McpPlugin.Common.Model
         /// What kind of error it is: the server answers <c>prompts/get</c> with "invalid params" for
         /// <see cref="ResponseErrorKind.BadRequest"/> and <see cref="ResponseErrorKind.NotFound"/>, else with "internal error".
         /// </summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public ResponseErrorKind ErrorKind { get; set; } = ResponseErrorKind.None;
 
         public ResponseGetPrompt() { }

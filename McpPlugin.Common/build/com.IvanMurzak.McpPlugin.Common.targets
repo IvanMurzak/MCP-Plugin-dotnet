@@ -4,10 +4,11 @@
     MCPP001: a ReflectorNet older than 6.0.0 beside McpPlugin. Both have the types of com.IvanMurzak.ReflectorNet, so every file
     that names one would get CS0433; one error says what to do instead. 6.0.0 (the facade) only forwards its types.
     Off: <McpPluginCheckReflectorNet>false</McpPluginCheckReflectorNet>. Not in design-time builds: an IDE needs their results.
+    Before MarkupCompilePass1 too: WPF compiles a temporary project first, whose references no longer say their package.
     Looks at the resolved references, so whatever brings the assembly is found: a package (direct or not), a project, a file.
   -->
   <Target Name="McpPluginCheckReflectorNet"
-          BeforeTargets="CoreCompile"
+          BeforeTargets="MarkupCompilePass1;CoreCompile"
           Condition="'$(McpPluginCheckReflectorNet)' != 'false' and '$(DesignTimeBuild)' != 'true' and '$(BuildingProject)' != 'false'">
 
     <ItemGroup>
@@ -26,7 +27,6 @@
     <!-- Properties: the last one, should there be several, so that there is one error. -->
     <PropertyGroup Condition="'@(_McpPluginOldReflectorNet)' != ''">
       <_McpPluginOldReflectorNetVersion>%(_McpPluginOldReflectorNet.Version)</_McpPluginOldReflectorNetVersion>
-      <_McpPluginOldReflectorNetPath>@(_McpPluginReflectorNet)</_McpPluginOldReflectorNetPath>
       <_McpPluginOldReflectorNetPackage>%(_McpPluginOldReflectorNet.NuGetPackageId)</_McpPluginOldReflectorNetPackage>
       <_McpPluginOldReflectorNetPackageVersion>%(_McpPluginOldReflectorNet.NuGetPackageVersion)</_McpPluginOldReflectorNetPackageVersion>
       <_McpPluginOldReflectorNetProject>%(_McpPluginOldReflectorNet.MSBuildSourceProjectFile)</_McpPluginOldReflectorNetProject>
@@ -36,8 +36,9 @@
       <_McpPluginOldReflectorNetDirect Include="@(PackageReference)" Condition="'%(Identity)' == '$(_McpPluginOldReflectorNetPackage)'" />
     </ItemGroup>
 
-    <PropertyGroup Condition="'$(_McpPluginOldReflectorNetPath)' != ''">
-      <_McpPluginOldReflectorNetFrom>the file $(_McpPluginOldReflectorNetPath)</_McpPluginOldReflectorNetFrom>
+    <PropertyGroup Condition="'$(_McpPluginOldReflectorNetVersion)' != ''">
+      <_McpPluginOldReflectorNetFrom>the file @(_McpPluginReflectorNet)</_McpPluginOldReflectorNetFrom>
+      <_McpPluginMigrationGuide>https://github.com/IvanMurzak/MCP-Plugin-dotnet/blob/main/docs/migration-reflectornet.md#mcpp001</_McpPluginMigrationGuide>
       <_McpPluginOldReflectorNetRemove>remove that reference</_McpPluginOldReflectorNetRemove>
     </PropertyGroup>
     <PropertyGroup Condition="'$(_McpPluginOldReflectorNetProject)' != ''">
@@ -52,11 +53,11 @@
       <_McpPluginOldReflectorNetRemove>update or remove what brings it</_McpPluginOldReflectorNetRemove>
     </PropertyGroup>
 
-    <Error Condition="'$(_McpPluginOldReflectorNetPath)' != ''"
+    <Error Condition="'$(_McpPluginOldReflectorNetVersion)' != ''"
            Code="MCPP001"
            File="$(MSBuildProjectFullPath)"
-           HelpLink="https://github.com/IvanMurzak/MCP-Plugin-dotnet/blob/main/docs/migration-reflectornet.md#mcpp001"
-           Text="ReflectorNet $(_McpPluginOldReflectorNetVersion) cannot be used together with this McpPlugin, which has its types now. It comes from $(_McpPluginOldReflectorNetFrom). Either $(_McpPluginOldReflectorNetRemove) (the types moved to McpPlugin, the usings stay as they are), or, if something compiled against it cannot be rebuilt, reference com.IvanMurzak.ReflectorNet 6.0.0, which only forwards them. See https://github.com/IvanMurzak/MCP-Plugin-dotnet/blob/main/docs/migration-reflectornet.md#mcpp001" />
+           HelpLink="$(_McpPluginMigrationGuide)"
+           Text="ReflectorNet $(_McpPluginOldReflectorNetVersion) cannot be used together with this McpPlugin, which has its types now. It comes from $(_McpPluginOldReflectorNetFrom). Either $(_McpPluginOldReflectorNetRemove) (the types moved to McpPlugin, the usings stay as they are), or, if something compiled against it cannot be rebuilt, reference com.IvanMurzak.ReflectorNet 6.0.0, which only forwards them. See $(_McpPluginMigrationGuide)" />
   </Target>
 
 </Project>

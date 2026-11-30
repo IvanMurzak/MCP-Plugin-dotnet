@@ -11,7 +11,8 @@ tool's message. The table below only changes the HTTP status of the direct REST 
 ## Prompts
 
 A `prompts/get` that fails is a JSON-RPC error with the reason as its message: `-32602` when the prompt does not exist or its arguments are
-refused, else `-32603` (always, when the plugin is older than that rule: it sends no kind). Servers up to 8.26.1 answered with a prompt that
+refused, else `-32603` (always, when the plugin is older than that rule: it sends no kind).
+An `ArgumentException` or `JsonException` that an `async` prompt method throws directly counts as refused arguments. Servers up to 8.26.1 answered with a prompt that
 has no messages and the reason as its description, which clients show as an empty prompt. `ResponseGetPrompt.ErrorKind` carries the kind.
 
 ## Status table (`POST /api/tools/{name}`)

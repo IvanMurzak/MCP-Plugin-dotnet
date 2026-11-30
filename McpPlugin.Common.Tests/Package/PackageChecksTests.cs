@@ -146,6 +146,31 @@ namespace com.IvanMurzak.McpPlugin.Common.Tests.Package
             Assert.NotEmpty(result.Errors);
         }
 
+        /// <summary>WPF's markup compiler builds a temporary project, where the references no longer say their package.</summary>
+        [Fact]
+        public async Task TheError_IsBeforeTheMarkupCompiler()
+        {
+            var project = _feed.Project(McpPluginPackage + OldPackage);
+            project.Add("Consumer.csproj", Feed.ProjectText(_feed.Framework, "", McpPluginPackage + OldPackage,
+                "<Target Name=\"MarkupCompilePass1\" BeforeTargets=\"PrepareResources\"><Message Importance=\"high\" Text=\"MarkupCompilePass1 ran\" /></Target>"));
+
+            var result = await Build(project);
+            ShouldBeOneError(result, "of this project");
+            Assert.DoesNotContain("MarkupCompilePass1 ran", result.Output);
+
+            Assert.Contains("MarkupCompilePass1 ran", (await Build(project, "-p:McpPluginCheckReflectorNet=false")).Output);
+        }
+
+        /// <summary>The targets are no asset for a framework that has no assembly.</summary>
+        [Fact]
+        public async Task AFrameworkWithoutAssembly_DoesNotRestore()
+        {
+            var result = await _feed.Project(CommonPackage, "<DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>", framework: "netstandard2.0").Run("restore");
+
+            Assert.NotEqual(0, result.ExitCode);
+            Assert.True(result.Errors.Any(error => error.Contains("NU1202") && error.Contains("com.IvanMurzak.McpPlugin.Common")), result.Output);
+        }
+
         /// <summary>What an IDE runs to know the references and the compiler's arguments.</summary>
         [Fact]
         public async Task ADesignTimeBuild_IsNoError()
@@ -251,10 +276,10 @@ namespace com.IvanMurzak.McpPlugin.Common.Tests.Package
                 return installed.LastOrDefault(version => version.Major == Environment.Version.Major) ?? installed.Last();
             }
 
-            public static string ProjectText(string framework, string properties, string items)
+            public static string ProjectText(string framework, string properties, string items, string targets = "")
                 => $"<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFrameworks>{framework}</TargetFrameworks>"
                 + $"<EnableDefaultCompileItems>false</EnableDefaultCompileItems><NuGetAudit>false</NuGetAudit>{properties}</PropertyGroup>"
-                + $"<ItemGroup><Compile Include=\"*.cs\" />{items}</ItemGroup></Project>";
+                + $"<ItemGroup><Compile Include=\"*.cs\" />{items}</ItemGroup>{targets}</Project>";
 
             public Project Project(string items, string properties = "", string? framework = null)
             {

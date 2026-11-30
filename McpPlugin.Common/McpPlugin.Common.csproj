@@ -55,8 +55,9 @@
   <ItemGroup>
     <None Include="./../LICENSE" Pack="true" PackagePath="" />
     <None Include="./../README.md" Pack="true" PackagePath="" />
-    <!-- MCPP001. buildTransitive: also for a project that gets this package through McpPlugin or an extension; build: for packages.config. -->
-    <None Include="build/com.IvanMurzak.McpPlugin.Common.targets" Pack="true" PackagePath="build/;buildTransitive/" />
+    <!-- MCPP001, also for a project that gets this package through McpPlugin or an extension (buildTransitive). In the folder of the
+         lowest framework: in the root, the package would restore on every framework, without an assembly. -->
+    <None Include="build/com.IvanMurzak.McpPlugin.Common.targets" Pack="true" PackagePath="build/netstandard2.1/;buildTransitive/netstandard2.1/" />
   </ItemGroup>
 
   <!-- Exclude the local publish output folder so successive publishes don't recursively include previous outputs -->

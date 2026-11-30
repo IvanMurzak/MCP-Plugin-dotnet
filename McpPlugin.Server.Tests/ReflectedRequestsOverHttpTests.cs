@@ -19,9 +19,12 @@ using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 using com.IvanMurzak.McpPlugin.Common;
+using com.IvanMurzak.McpPlugin.Common.Hub.Client;
 using com.IvanMurzak.McpPlugin.Common.Model;
 using com.IvanMurzak.McpPlugin.Server.Tests.Infrastructure;
 using com.IvanMurzak.ReflectorNet;
+using Microsoft.Extensions.DependencyInjection;
+using Moq;
 using Shouldly;
 using Xunit;
 using Version = com.IvanMurzak.McpPlugin.Common.Version;
@@ -72,6 +75,10 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             [AiPrompt(Name = "throws", Role = Role.User)]
             [Description("Throws")]
             public static string Throws() => throw new InvalidOperationException("the scene is not loaded");
+
+            [AiPrompt(Name = "no-image", Role = Role.User)]
+            [Description("An image without data")]
+            public static ResponseGetPrompt NoImage() => ResponseGetPrompt.Success(new ResponsePromptMessage { Content = new ContentBlock { Type = "image" } });
 
             // Answers as a plugin before ErrorKind does.
             [AiPrompt(Name = "returns-error", Role = Role.User)]
@@ -200,6 +207,7 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
         [InlineData("{\"name\":\"no-such\",\"arguments\":{}}", -32602, "Prompt with Name 'no-such' not found.", "")]
         [InlineData("{\"name\":\"throws\",\"arguments\":{}}", -32603, "Prompt execution failed for 'throws': the scene is not loaded", "")]
         [InlineData("{\"name\":\"returns-error\",\"arguments\":{}}", -32603, "the project is closed", "")]
+        [InlineData("{\"name\":\"no-image\",\"arguments\":{}}", -32603, "[Error] The answer of prompt 'no-image' cannot be sent:", "Image content block is missing Data.")]
         public Task AnErrorOfAPrompt_IsAnErrorWithTheReason(string @params, int code, string message, string also) => Run(async (_, send) =>
         {
             var response = await send("prompts/get", JsonNode.Parse(@params)!);
@@ -209,6 +217,21 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             response["error"]!["message"]!.GetValue<string>().ShouldStartWith(message);
             response["error"]!["message"]!.GetValue<string>().ShouldContain(also);
         });
+
+        /// <summary>The server's own "not found" (no plugin of the pinned project) says nothing about the params.</summary>
+        [Fact]
+        public async Task AnErrorOfTheServer_IsNoInvalidParams()
+        {
+            var prompts = new Mock<IClientPromptHub>();
+            prompts.Setup(x => x.RunGetPrompt(It.IsAny<RequestGetPrompt>()))
+                .ReturnsAsync(ResponseData<ResponseGetPrompt>.Error("id", "The project is not connected.", ResponseErrorKind.NotFound));
+            await using var host = await NoneAuthMcpHost.StartAsync(services => services.AddSingleton(prompts.Object));
+            using var client = new ToolCallClient(host);
+
+            var error = (await client.RawAsync("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"prompts/get\",\"params\":{\"name\":\"prompt\"}}"))["error"]!;
+            error["code"]!.GetValue<int>().ShouldBe(-32603);
+            error["message"]!.GetValue<string>().ShouldBe("The project is not connected.");
+        }
 
         [Fact]
         public Task APromptWithoutArguments_NeedsNone() => Run(async (_, send) =>
