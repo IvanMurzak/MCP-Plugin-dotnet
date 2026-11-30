@@ -13,7 +13,7 @@
   </PropertyGroup>
 
   <!-- TEMPORARY pre-release feed: RQL is integrated unreleased as a -dev package committed under prerelease-packages/
-       (com.IvanMurzak.Rql 0.5.1-dev.767d03b, built from RQL 767d03b by its scripts/pack.sh: ADR-0015 to ADR-0018), used
+       (com.IvanMurzak.Rql 0.5.1-dev.af48c3e, built from RQL af48c3e by its scripts/pack.sh: ADR-0015 to ADR-0018), used
        by McpPlugin.Rql only. Before a release: pin a published RQL in McpPlugin.Rql/McpPlugin.Rql.csproj, delete
        prerelease-packages/, this property and the .gitignore exception. -->
   <PropertyGroup>
