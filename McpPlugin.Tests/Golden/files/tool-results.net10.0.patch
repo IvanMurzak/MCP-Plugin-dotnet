@@ -1,0 +1,4 @@
+@222,3
++ReadOnlyIPAddress 127.0.0.1 | Error Internal  null Tool execution failed for 'Give': Operation not supported
++  json !SocketException: Operation not supported
++  to   !SocketException: Operation not supported

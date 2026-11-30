@@ -1,0 +1,328 @@
+
+## String
+"" t  <=  
+"1" t  <=  1
+"1.5" t  <=  1.5
+"-1" t  <=  -1
+"true" t  <=  true
+"x" t  <=  x
+"Green" t  <=  Green
+"purple" t  <=  purple
+"null" t  <=  null
+"2024-02-03" t  <=  2024-02-03
+"3f2504e0-4f89-11d3-9a0c-0305e82c3301" t  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+"00:00:01" t  <=  00:00:01
+"1.2.3" t  <=  1.2.3
+"[1,2]" t  <=  [1,2]
+"{"x":1}" t  <=  {"x":1}
+"{"Name":"n"}" t  <=  {"Name":"n"}
+"12.5C" t  <=  12.5C
+"https://e.com" t  <=  https://e.com
+
+## Boolean
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.Boolean', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Char
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.Char', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Byte
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.Byte', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## SByte
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.SByte', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Int16
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.Int16', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## UInt16
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.UInt16', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Int32
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.Int32', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## UInt32
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.UInt32', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Int64
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.Int64', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## UInt64
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.UInt64', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Single
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.Single', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Double
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.Double', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Decimal
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.Decimal', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Half
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.Half', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## IntPtr
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.IntPtr', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## UIntPtr
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.UIntPtr', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## DateTime
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.DateTime', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## DateTimeOffset
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.DateTimeOffset', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## DateOnly
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.DateOnly', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## TimeOnly
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.TimeOnly', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## TimeSpan
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.TimeSpan', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Guid
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.Guid', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Uri
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.Uri', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Version
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.Version', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## BigInteger
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.Numerics.BigInteger', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Complex
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.Numerics.Complex', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## IPAddress
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.Net.IPAddress', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## IPEndPoint
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.Net.IPEndPoint', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Color
+!ArgumentException: Value '' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  
+!ArgumentException: Value '1' for parameter 'value' was parsed but is not a defined member of 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  1
+!ArgumentException: Value '1.5' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  1.5
+Color.Blue t  <=  -1
+!ArgumentException: Value 'true' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  true
+!ArgumentException: Value 'x' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  x
+Color.Green t  <=  Green
+!ArgumentException: Value 'purple' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  purple
+!ArgumentException: Value 'null' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  null
+!ArgumentException: Value '2024-02-03' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  2024-02-03
+!ArgumentException: Value '3f2504e0-4f89-11d3-9a0c-0305e82c3301' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Value '00:00:01' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  00:00:01
+!ArgumentException: Value '1.2.3' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  1.2.3
+!ArgumentException: Value '[1,2]' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  [1,2]
+!ArgumentException: Value '{"x":1}' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  {"x":1}
+!ArgumentException: Value '{"Name":"n"}' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  {"Name":"n"}
+!ArgumentException: Value '12.5C' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  12.5C
+!ArgumentException: Value 'https://e.com' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  https://e.com
+
+## Sides
+!ArgumentException: Value '' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Sides'. Valid values are: None, Left, Right, Both  <=  
+Sides.Left t  <=  1
+!ArgumentException: Value '1.5' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Sides'. Valid values are: None, Left, Right, Both  <=  1.5
+!ArgumentException: Value '-1' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Sides'. Valid values are: None, Left, Right, Both  <=  -1
+!ArgumentException: Value 'true' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Sides'. Valid values are: None, Left, Right, Both  <=  true
+!ArgumentException: Value 'x' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Sides'. Valid values are: None, Left, Right, Both  <=  x
+!ArgumentException: Value 'Green' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Sides'. Valid values are: None, Left, Right, Both  <=  Green
+!ArgumentException: Value 'purple' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Sides'. Valid values are: None, Left, Right, Both  <=  purple
+!ArgumentException: Value 'null' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Sides'. Valid values are: None, Left, Right, Both  <=  null
+!ArgumentException: Value '2024-02-03' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Sides'. Valid values are: None, Left, Right, Both  <=  2024-02-03
+!ArgumentException: Value '3f2504e0-4f89-11d3-9a0c-0305e82c3301' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Sides'. Valid values are: None, Left, Right, Both  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Value '00:00:01' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Sides'. Valid values are: None, Left, Right, Both  <=  00:00:01
+!ArgumentException: Value '1.2.3' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Sides'. Valid values are: None, Left, Right, Both  <=  1.2.3
+!ArgumentException: Value '[1,2]' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Sides'. Valid values are: None, Left, Right, Both  <=  [1,2]
+!ArgumentException: Value '{"x":1}' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Sides'. Valid values are: None, Left, Right, Both  <=  {"x":1}
+!ArgumentException: Value '{"Name":"n"}' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Sides'. Valid values are: None, Left, Right, Both  <=  {"Name":"n"}
+!ArgumentException: Value '12.5C' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Sides'. Valid values are: None, Left, Right, Both  <=  12.5C
+!ArgumentException: Value 'https://e.com' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Sides'. Valid values are: None, Left, Right, Both  <=  https://e.com
+
+## Big
+!ArgumentException: Value '' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Big'. Valid values are: Zero, Max  <=  
+!ArgumentException: Value '1' for parameter 'value' was parsed but is not a defined member of 'com.IvanMurzak.McpPlugin.Tests.Golden.Big'. Valid values are: Zero, Max  <=  1
+!ArgumentException: Value '1.5' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Big'. Valid values are: Zero, Max  <=  1.5
+!ArgumentException: Value '-1' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Big'. Valid values are: Zero, Max  <=  -1
+!ArgumentException: Value 'true' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Big'. Valid values are: Zero, Max  <=  true
+!ArgumentException: Value 'x' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Big'. Valid values are: Zero, Max  <=  x
+!ArgumentException: Value 'Green' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Big'. Valid values are: Zero, Max  <=  Green
+!ArgumentException: Value 'purple' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Big'. Valid values are: Zero, Max  <=  purple
+!ArgumentException: Value 'null' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Big'. Valid values are: Zero, Max  <=  null
+!ArgumentException: Value '2024-02-03' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Big'. Valid values are: Zero, Max  <=  2024-02-03
+!ArgumentException: Value '3f2504e0-4f89-11d3-9a0c-0305e82c3301' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Big'. Valid values are: Zero, Max  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Value '00:00:01' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Big'. Valid values are: Zero, Max  <=  00:00:01
+!ArgumentException: Value '1.2.3' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Big'. Valid values are: Zero, Max  <=  1.2.3
+!ArgumentException: Value '[1,2]' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Big'. Valid values are: Zero, Max  <=  [1,2]
+!ArgumentException: Value '{"x":1}' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Big'. Valid values are: Zero, Max  <=  {"x":1}
+!ArgumentException: Value '{"Name":"n"}' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Big'. Valid values are: Zero, Max  <=  {"Name":"n"}
+!ArgumentException: Value '12.5C' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Big'. Valid values are: Zero, Max  <=  12.5C
+!ArgumentException: Value 'https://e.com' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Big'. Valid values are: Zero, Max  <=  https://e.com
+
+## Nullable<Boolean>
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.Boolean', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Nullable<Int32>
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.Int32', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Nullable<Int64>
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.Int64', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Nullable<Single>
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.Single', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Nullable<Decimal>
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.Decimal', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Nullable<DateTime>
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.DateTime', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Nullable<Guid>
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.Guid', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Nullable<TimeSpan>
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.TimeSpan', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Nullable<Color>
+!ArgumentException: Value '' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  
+!ArgumentException: Value '1' for parameter 'value' was parsed but is not a defined member of 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  1
+!ArgumentException: Value '1.5' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  1.5
+Color.Blue t  <=  -1
+!ArgumentException: Value 'true' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  true
+!ArgumentException: Value 'x' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  x
+Color.Green t  <=  Green
+!ArgumentException: Value 'purple' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  purple
+!ArgumentException: Value 'null' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  null
+!ArgumentException: Value '2024-02-03' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  2024-02-03
+!ArgumentException: Value '3f2504e0-4f89-11d3-9a0c-0305e82c3301' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  3f2504e0-4f89-11d3-9a0c-0305e82c3301
+!ArgumentException: Value '00:00:01' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  00:00:01
+!ArgumentException: Value '1.2.3' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  1.2.3
+!ArgumentException: Value '[1,2]' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  [1,2]
+!ArgumentException: Value '{"x":1}' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  {"x":1}
+!ArgumentException: Value '{"Name":"n"}' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  {"Name":"n"}
+!ArgumentException: Value '12.5C' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  12.5C
+!ArgumentException: Value 'https://e.com' for parameter 'value' could not be parsed as 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'. Valid values are: Red, Green, Blue  <=  https://e.com
+
+## Nullable<Vec3>
+!ArgumentException: Parameter 'value' type mismatch. Expected 'com.IvanMurzak.McpPlugin.Tests.Golden.Vec3', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Nullable<Char>
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.Char', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Nullable<Wrapped>
+!ArgumentException: Parameter 'value' type mismatch. Expected 'com.IvanMurzak.McpPlugin.Tests.Golden.Wrapped', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Vec3
+!ArgumentException: Parameter 'value' type mismatch. Expected 'com.IvanMurzak.McpPlugin.Tests.Golden.Vec3', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Frozen
+!ArgumentException: Parameter 'value' type mismatch. Expected 'com.IvanMurzak.McpPlugin.Tests.Golden.Frozen', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Wrapped
+!ArgumentException: Parameter 'value' type mismatch. Expected 'com.IvanMurzak.McpPlugin.Tests.Golden.Wrapped', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Person
+!ArgumentException: Parameter 'value' type mismatch. Expected 'com.IvanMurzak.McpPlugin.Tests.Golden.Person', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Address
+!ArgumentException: Parameter 'value' type mismatch. Expected 'com.IvanMurzak.McpPlugin.Tests.Golden.Address', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Node
+!ArgumentException: Parameter 'value' type mismatch. Expected 'com.IvanMurzak.McpPlugin.Tests.Golden.Node', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Required2
+!ArgumentException: Parameter 'value' type mismatch. Expected 'com.IvanMurzak.McpPlugin.Tests.Golden.Required2', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Shape
+!ArgumentException: Parameter 'value' type mismatch. Expected 'com.IvanMurzak.McpPlugin.Tests.Golden.Shape', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Circle
+!ArgumentException: Parameter 'value' type mismatch. Expected 'com.IvanMurzak.McpPlugin.Tests.Golden.Circle', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## IShape
+!ArgumentException: Parameter 'value' type mismatch. Expected 'com.IvanMurzak.McpPlugin.Tests.Golden.IShape', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## INamedShape
+!ArgumentException: Parameter 'value' type mismatch. Expected 'com.IvanMurzak.McpPlugin.Tests.Golden.INamedShape', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Point
+!ArgumentException: Parameter 'value' type mismatch. Expected 'com.IvanMurzak.McpPlugin.Tests.Golden.Point', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Pair
+!ArgumentException: Parameter 'value' type mismatch. Expected 'com.IvanMurzak.McpPlugin.Tests.Golden.Pair', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## NoDefaultCtor
+!ArgumentException: Parameter 'value' type mismatch. Expected 'com.IvanMurzak.McpPlugin.Tests.Golden.NoDefaultCtor', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Generic<Int32>
+!ArgumentException: Parameter 'value' type mismatch. Expected 'com.IvanMurzak.McpPlugin.Tests.Golden.Generic(System.Int32)', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Generic<Person>
+!ArgumentException: Parameter 'value' type mismatch. Expected 'com.IvanMurzak.McpPlugin.Tests.Golden.Generic(com.IvanMurzak.McpPlugin.Tests.Golden.Person)', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Generic<List<Vec3>>
+!ArgumentException: Parameter 'value' type mismatch. Expected 'com.IvanMurzak.McpPlugin.Tests.Golden.Generic(System.Collections.Generic.List(com.IvanMurzak.McpPlugin.Tests.Golden.Vec3))', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Outer
+!ArgumentException: Parameter 'value' type mismatch. Expected 'com.IvanMurzak.McpPlugin.Tests.Golden.Outer', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Outer.Inner
+!ArgumentException: Parameter 'value' type mismatch. Expected 'com.IvanMurzak.McpPlugin.Tests.Golden.Outer-Inner', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Extra
+!ArgumentException: Parameter 'value' type mismatch. Expected 'com.IvanMurzak.McpPlugin.Tests.Golden.Extra', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## ThrowingSetter
+!ArgumentException: Parameter 'value' type mismatch. Expected 'com.IvanMurzak.McpPlugin.Tests.Golden.ThrowingSetter', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## WithObject
+!ArgumentException: Parameter 'value' type mismatch. Expected 'com.IvanMurzak.McpPlugin.Tests.Golden.WithObject', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## AllScalars
+!ArgumentException: Parameter 'value' type mismatch. Expected 'com.IvanMurzak.McpPlugin.Tests.Golden.AllScalars', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Temperature
+!ArgumentException: Parameter 'value' type mismatch. Expected 'com.IvanMurzak.McpPlugin.Tests.Golden.Temperature', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Money
+!ArgumentException: Parameter 'value' type mismatch. Expected 'com.IvanMurzak.McpPlugin.Tests.Golden.Money', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## ValueTuple<Int32,String>
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.ValueTuple(System.Int32,System.String)', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## ValueTuple<Int32,String,Boolean>
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.ValueTuple(System.Int32,System.String,System.Boolean)', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Tuple<Int32,String>
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.Tuple(System.Int32,System.String)', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## KeyValuePair<String,Int32>
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.Collections.Generic.KeyValuePair(System.String,System.Int32)', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Int32[]
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.Int32-1', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## String[]
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.String-1', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Int32[][]
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.Int32-1-1', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Int32[,]
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.Int32-2', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Int32[,,]
+!ArgumentException: Parameter 'value' type mismatch. Expected 'System.Int32-3', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Vec3[]
+!ArgumentException: Parameter 'value' type mismatch. Expected 'com.IvanMurzak.McpPlugin.Tests.Golden.Vec3-1', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Person[]
+!ArgumentException: Parameter 'value' type mismatch. Expected 'com.IvanMurzak.McpPlugin.Tests.Golden.Person-1', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com
+
+## Color[]
+!ArgumentException: Parameter 'value' type mismatch. Expected 'com.IvanMurzak.McpPlugin.Tests.Golden.Color-1', but got 'System.String'.  <=    1  1.5  -1  true  x  Green  purple  null  2024-02-03  3f2504e0-4f89-11d3-9a0c-0305e82c3301  00:00:01  1.2.3  [1,2]  {"x":1}  {"Name":"n"}  12.5C  https://e.com

@@ -1,0 +1,156 @@
+
+## Person
+{"typeName":"System.Int32","value":5} | Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="none", Nick=null, Old=null, ReadOnly="none!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]}
+{"name":"n","typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","value":{"Name":"v"}} | Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="n", Nick=null, Old=null, ReadOnly="n!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]}
+{"typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","props":[{"name":"Age","typeName":"System.Int32","value":3}]} | Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="none", Nick=null, Old=null, ReadOnly="none!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]}
+{"typeName":"System.Int32[]","value":[{"typeName":"System.Int32","value":1}]} | Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="none", Nick=null, Old=null, ReadOnly="none!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]}
+{"fields":[{"name":"x","typeName":"System.Single","value":2}]} | Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="none", Nick=null, Old=null, ReadOnly="none!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]}
+{"value":{"x":1}} | Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="none", Nick=null, Old=null, ReadOnly="none!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]}
+{"value":"5"} | Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="none", Nick=null, Old=null, ReadOnly="none!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]}
+{"typeName":"No.Such.Type","value":1} | Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="none", Nick=null, Old=null, ReadOnly="none!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]}
+{"typeName":"System.String","value":"s"} | Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="none", Nick=null, Old=null, ReadOnly="none!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]}
+{"name":"n"} | Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="n", Nick=null, Old=null, ReadOnly="n!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]}
+{"typeName":"","value":null} | Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="none", Nick=null, Old=null, ReadOnly="none!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]}
+
+## Vec3
+{"typeName":"System.Int32","value":5} | Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0}
+{"name":"n","typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","value":{"Name":"v"}} | Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0}
+{"typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","props":[{"name":"Age","typeName":"System.Int32","value":3}]} | Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0}
+{"typeName":"System.Int32[]","value":[{"typeName":"System.Int32","value":1}]} | Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0}
+{"fields":[{"name":"x","typeName":"System.Single","value":2}]} | Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0}
+{"value":{"x":1}} | Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0}
+{"value":"5"} | Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0}
+{"typeName":"No.Such.Type","value":1} | Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0}
+{"typeName":"System.String","value":"s"} | Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0}
+{"name":"n"} | Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0}
+{"typeName":"","value":null} | Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0}
+
+## Int32
+{"typeName":"System.Int32","value":5} | Int32 5
+{"name":"n","typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","value":{"Name":"v"}} | !BadRequest/: Parameter validation failed for tool 'Take': Unable to convert value to parameter 'value' of type 'System.Int32'.⏎Input value: {"name":"n","typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","value":{"Name":"v"}}⏎Original exception: Expected string or number token but got StartObject for type 'System.Int32'⏎Second exception: Failed to deserialize member 'n' of type 'com.IvanMurzak.McpPlugin.Tests.Golden.Person':⏎No converter understood the 'value' payload shape. Unexpected property name: 'Name'. Did you want to use 'name', 'typeName', 'value', 'fields', 'props'?
+{"typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","props":[{"name":"Age","typeName":"System.Int32","value":3}]} | !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Int32', but got 'com.IvanMurzak.McpPlugin.Tests.Golden.Person'.
+{"typeName":"System.Int32[]","value":[{"typeName":"System.Int32","value":1}]} | !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Int32', but got 'System.Int32[]'.
+{"fields":[{"name":"x","typeName":"System.Single","value":2}]} | Int32 0
+{"value":{"x":1}} | !BadRequest/: Parameter validation failed for tool 'Take': Unable to convert value to parameter 'value' of type 'System.Int32'.⏎Input value: {"value":{"x":1}}⏎Original exception: Expected string or number token but got StartObject for type 'System.Int32'⏎Second exception: Expected string or number token but got StartObject for type 'System.Int32'
+{"value":"5"} | Int32 5
+{"typeName":"No.Such.Type","value":1} | Int32 1
+{"typeName":"System.String","value":"s"} | !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Int32', but got 'System.String'.
+{"name":"n"} | Int32 0
+{"typeName":"","value":null} | Int32 0
+
+## String
+{"typeName":"System.Int32","value":5} | "{"typeName":"System.Int32","value":5}"
+{"name":"n","typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","value":{"Name":"v"}} | "{"name":"n","typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","value":{"Name":"v"}}"
+{"typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","props":[{"name":"Age","typeName":"System.Int32","value":3}]} | "{"typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","props":[{"name":"Age","typeName":"System.Int32","value":3}]}"
+{"typeName":"System.Int32[]","value":[{"typeName":"System.Int32","value":1}]} | "{"typeName":"System.Int32[]","value":[{"typeName":"System.Int32","value":1}]}"
+{"fields":[{"name":"x","typeName":"System.Single","value":2}]} | "{"fields":[{"name":"x","typeName":"System.Single","value":2}]}"
+{"value":{"x":1}} | "{"value":{"x":1}}"
+{"value":"5"} | "{"value":"5"}"
+{"typeName":"No.Such.Type","value":1} | "{"typeName":"No.Such.Type","value":1}"
+{"typeName":"System.String","value":"s"} | "{"typeName":"System.String","value":"s"}"
+{"name":"n"} | "{"name":"n"}"
+{"typeName":"","value":null} | "{"typeName":"","value":null}"
+
+## List<Int32>
+{"typeName":"System.Int32","value":5} | !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Collections.Generic.List(System.Int32)', but got 'System.Int32'.
+{"name":"n","typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","value":{"Name":"v"}} | !BadRequest/: Parameter validation failed for tool 'Take': Unable to convert value to parameter 'value' of type 'System.Collections.Generic.List(System.Int32)'.⏎Input value: {"name":"n","typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","value":{"Name":"v"}}⏎Original exception: The JSON value could not be converted to System.Collections.Generic.List`1[System.Int32]. Path: $ | LineNumber: 0 | BytePositionInLine: 1.⏎Second exception: Failed to deserialize member 'n' of type 'com.IvanMurzak.McpPlugin.Tests.Golden.Person':⏎No converter understood the 'value' payload shape. Unexpected property name: 'Name'. Did you want to use 'name', 'typeName', 'value', 'fields', 'props'?
+{"typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","props":[{"name":"Age","typeName":"System.Int32","value":3}]} | !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Collections.Generic.List(System.Int32)', but got 'com.IvanMurzak.McpPlugin.Tests.Golden.Person'.
+{"typeName":"System.Int32[]","value":[{"typeName":"System.Int32","value":1}]} | !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Collections.Generic.List(System.Int32)', but got 'System.Int32[]'.
+{"fields":[{"name":"x","typeName":"System.Single","value":2}]} | null
+{"value":{"x":1}} | !BadRequest/: Parameter validation failed for tool 'Take': Unable to convert value to parameter 'value' of type 'System.Collections.Generic.List(System.Int32)'.⏎Input value: {"value":{"x":1}}⏎Original exception: The JSON value could not be converted to System.Collections.Generic.List`1[System.Int32]. Path: $ | LineNumber: 0 | BytePositionInLine: 1.⏎Second exception: Failed to deserialize member 'null' of type 'System.Collections.Generic.List(System.Int32)':⏎No converter understood the 'value' payload shape. Unexpected property name: 'x'. Did you want to use 'name', 'typeName', 'value', 'fields', 'props'?
+{"value":"5"} | !BadRequest/: Parameter validation failed for tool 'Take': Unable to convert value to parameter 'value' of type 'System.Collections.Generic.List(System.Int32)'.⏎Input value: {"value":"5"}⏎Original exception: The JSON value could not be converted to System.Collections.Generic.List`1[System.Int32]. Path: $ | LineNumber: 0 | BytePositionInLine: 1.⏎Second exception: Failed to deserialize member 'null' of type 'System.Collections.Generic.List(System.Int32)': 'value' is not a JSON array, it is 'String'. Converter: ArrayReflectionConverter
+{"typeName":"No.Such.Type","value":1} | !BadRequest/: Parameter validation failed for tool 'Take': Unable to convert value to parameter 'value' of type 'System.Collections.Generic.List(System.Int32)'.⏎Input value: {"typeName":"No.Such.Type","value":1}⏎Original exception: The JSON value could not be converted to System.Collections.Generic.List`1[System.Int32]. Path: $ | LineNumber: 0 | BytePositionInLine: 1.⏎Second exception: Failed to deserialize member 'null' of type 'System.Collections.Generic.List(System.Int32)': 'value' is not a JSON array, it is 'Number'. Converter: ArrayReflectionConverter
+{"typeName":"System.String","value":"s"} | !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Collections.Generic.List(System.Int32)', but got 'System.String'.
+{"name":"n"} | null
+{"typeName":"","value":null} | null
+
+## Int32[]
+{"typeName":"System.Int32","value":5} | !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Int32-1', but got 'System.Int32'.
+{"name":"n","typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","value":{"Name":"v"}} | !BadRequest/: Parameter validation failed for tool 'Take': Unable to convert value to parameter 'value' of type 'System.Int32-1'.⏎Input value: {"name":"n","typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","value":{"Name":"v"}}⏎Original exception: The JSON value could not be converted to System.Int32[]. Path: $ | LineNumber: 0 | BytePositionInLine: 1.⏎Second exception: Failed to deserialize member 'n' of type 'com.IvanMurzak.McpPlugin.Tests.Golden.Person':⏎No converter understood the 'value' payload shape. Unexpected property name: 'Name'. Did you want to use 'name', 'typeName', 'value', 'fields', 'props'?
+{"typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","props":[{"name":"Age","typeName":"System.Int32","value":3}]} | !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Int32-1', but got 'com.IvanMurzak.McpPlugin.Tests.Golden.Person'.
+{"typeName":"System.Int32[]","value":[{"typeName":"System.Int32","value":1}]} | Int32[][Int32 1]
+{"fields":[{"name":"x","typeName":"System.Single","value":2}]} | null
+{"value":{"x":1}} | !BadRequest/: Parameter validation failed for tool 'Take': Unable to convert value to parameter 'value' of type 'System.Int32-1'.⏎Input value: {"value":{"x":1}}⏎Original exception: The JSON value could not be converted to System.Int32[]. Path: $ | LineNumber: 0 | BytePositionInLine: 1.⏎Second exception: Failed to deserialize member 'null' of type 'System.Int32-1':⏎No converter understood the 'value' payload shape. Unexpected property name: 'x'. Did you want to use 'name', 'typeName', 'value', 'fields', 'props'?
+{"value":"5"} | !BadRequest/: Parameter validation failed for tool 'Take': Unable to convert value to parameter 'value' of type 'System.Int32-1'.⏎Input value: {"value":"5"}⏎Original exception: The JSON value could not be converted to System.Int32[]. Path: $ | LineNumber: 0 | BytePositionInLine: 1.⏎Second exception: Failed to deserialize member 'null' of type 'System.Int32-1': 'value' is not a JSON array, it is 'String'. Converter: ArrayReflectionConverter
+{"typeName":"No.Such.Type","value":1} | !BadRequest/: Parameter validation failed for tool 'Take': Unable to convert value to parameter 'value' of type 'System.Int32-1'.⏎Input value: {"typeName":"No.Such.Type","value":1}⏎Original exception: The JSON value could not be converted to System.Int32[]. Path: $ | LineNumber: 0 | BytePositionInLine: 1.⏎Second exception: Failed to deserialize member 'null' of type 'System.Int32-1': 'value' is not a JSON array, it is 'Number'. Converter: ArrayReflectionConverter
+{"typeName":"System.String","value":"s"} | !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Int32-1', but got 'System.String'.
+{"name":"n"} | null
+{"typeName":"","value":null} | null
+
+## Color
+{"typeName":"System.Int32","value":5} | Color.Green
+{"name":"n","typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","value":{"Name":"v"}} | !BadRequest/: Parameter validation failed for tool 'Take': Unable to convert value to parameter 'value' of type 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'.⏎Input value: {"name":"n","typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","value":{"Name":"v"}}⏎Original exception: Expected string or number token but got StartObject for enum type 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'⏎Second exception: Failed to deserialize member 'n' of type 'com.IvanMurzak.McpPlugin.Tests.Golden.Person':⏎No converter understood the 'value' payload shape. Unexpected property name: 'Name'. Did you want to use 'name', 'typeName', 'value', 'fields', 'props'?
+{"typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","props":[{"name":"Age","typeName":"System.Int32","value":3}]} | !BadRequest/: Parameter validation failed for tool 'Take': The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+{"typeName":"System.Int32[]","value":[{"typeName":"System.Int32","value":1}]} | !BadRequest/: Parameter validation failed for tool 'Take': The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+{"fields":[{"name":"x","typeName":"System.Single","value":2}]} | Color.Red
+{"value":{"x":1}} | !BadRequest/: Parameter validation failed for tool 'Take': Unable to convert value to parameter 'value' of type 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'.⏎Input value: {"value":{"x":1}}⏎Original exception: Expected string or number token but got StartObject for enum type 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'⏎Second exception: Expected string or number token but got StartObject for enum type 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'
+{"value":"5"} | Color.Green
+{"typeName":"No.Such.Type","value":1} | !BadRequest/: Parameter validation failed for tool 'Take': Unable to convert value to parameter 'value' of type 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'.⏎Input value: {"typeName":"No.Such.Type","value":1}⏎Original exception: Expected string or number token but got StartObject for enum type 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'⏎Second exception: Value '1' is not defined for enum Color. Valid values are: Red, Green, Blue
+{"typeName":"System.String","value":"s"} | !BadRequest/: Parameter validation failed for tool 'Take': The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+{"name":"n"} | Color.Red
+{"typeName":"","value":null} | Color.Red
+
+## DateTime
+{"typeName":"System.Int32","value":5} | !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.DateTime', but got 'System.Int32'.
+{"name":"n","typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","value":{"Name":"v"}} | !BadRequest/: Parameter validation failed for tool 'Take': Unable to convert value to parameter 'value' of type 'System.DateTime'.⏎Input value: {"name":"n","typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","value":{"Name":"v"}}⏎Original exception: Expected string or number token but got StartObject for type 'System.DateTime'⏎Second exception: Failed to deserialize member 'n' of type 'com.IvanMurzak.McpPlugin.Tests.Golden.Person':⏎No converter understood the 'value' payload shape. Unexpected property name: 'Name'. Did you want to use 'name', 'typeName', 'value', 'fields', 'props'?
+{"typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","props":[{"name":"Age","typeName":"System.Int32","value":3}]} | !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.DateTime', but got 'com.IvanMurzak.McpPlugin.Tests.Golden.Person'.
+{"typeName":"System.Int32[]","value":[{"typeName":"System.Int32","value":1}]} | !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.DateTime', but got 'System.Int32[]'.
+{"fields":[{"name":"x","typeName":"System.Single","value":2}]} | DateTime 0001-01-01T00:00:00.0000000 Unspecified
+{"value":{"x":1}} | !BadRequest/: Parameter validation failed for tool 'Take': Unable to convert value to parameter 'value' of type 'System.DateTime'.⏎Input value: {"value":{"x":1}}⏎Original exception: Expected string or number token but got StartObject for type 'System.DateTime'⏎Second exception: Expected string or number token but got StartObject for type 'System.DateTime'
+{"value":"5"} | !BadRequest/: Parameter validation failed for tool 'Take': Unable to convert value to parameter 'value' of type 'System.DateTime'.⏎Input value: {"value":"5"}⏎Original exception: Expected string or number token but got StartObject for type 'System.DateTime'⏎Second exception: Unable to convert '5' to System.DateTime.
+{"typeName":"No.Such.Type","value":1} | DateTime 1970-01-01T00:00:00.0010000 Unspecified
+{"typeName":"System.String","value":"s"} | !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.DateTime', but got 'System.String'.
+{"name":"n"} | DateTime 0001-01-01T00:00:00.0000000 Unspecified
+{"typeName":"","value":null} | DateTime 0001-01-01T00:00:00.0000000 Unspecified
+
+## IShape
+{"typeName":"System.Int32","value":5} | !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'com.IvanMurzak.McpPlugin.Tests.Golden.IShape', but got 'System.Int32'.
+{"name":"n","typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","value":{"Name":"v"}} | !BadRequest/: Parameter validation failed for tool 'Take': Unable to convert value to parameter 'value' of type 'com.IvanMurzak.McpPlugin.Tests.Golden.IShape'.⏎Input value: {"name":"n","typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","value":{"Name":"v"}}⏎Original exception: Deserialization of interface or abstract types is not supported. Type 'com.IvanMurzak.McpPlugin.Tests.Golden.IShape'. Path: $ | LineNumber: 0 | BytePositionInLine: 1.⏎Second exception: Failed to deserialize member 'n' of type 'com.IvanMurzak.McpPlugin.Tests.Golden.Person':⏎No converter understood the 'value' payload shape. Unexpected property name: 'Name'. Did you want to use 'name', 'typeName', 'value', 'fields', 'props'?
+{"typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","props":[{"name":"Age","typeName":"System.Int32","value":3}]} | !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'com.IvanMurzak.McpPlugin.Tests.Golden.IShape', but got 'com.IvanMurzak.McpPlugin.Tests.Golden.Person'.
+{"typeName":"System.Int32[]","value":[{"typeName":"System.Int32","value":1}]} | !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'com.IvanMurzak.McpPlugin.Tests.Golden.IShape', but got 'System.Int32[]'.
+{"fields":[{"name":"x","typeName":"System.Single","value":2}]} | null
+{"value":{"x":1}} | !BadRequest/: Parameter validation failed for tool 'Take': Unable to convert value to parameter 'value' of type 'com.IvanMurzak.McpPlugin.Tests.Golden.IShape'.⏎Input value: {"value":{"x":1}}⏎Original exception: Deserialization of interface or abstract types is not supported. Type 'com.IvanMurzak.McpPlugin.Tests.Golden.IShape'. Path: $ | LineNumber: 0 | BytePositionInLine: 1.⏎Second exception: Cannot deserialize interface type 'com.IvanMurzak.McpPlugin.Tests.Golden.IShape'
+{"value":"5"} | !BadRequest/: Parameter validation failed for tool 'Take': Unable to convert value to parameter 'value' of type 'com.IvanMurzak.McpPlugin.Tests.Golden.IShape'.⏎Input value: {"value":"5"}⏎Original exception: Deserialization of interface or abstract types is not supported. Type 'com.IvanMurzak.McpPlugin.Tests.Golden.IShape'. Path: $ | LineNumber: 0 | BytePositionInLine: 1.⏎Second exception: Cannot deserialize interface type 'com.IvanMurzak.McpPlugin.Tests.Golden.IShape'
+{"typeName":"No.Such.Type","value":1} | !BadRequest/: Parameter validation failed for tool 'Take': Unable to convert value to parameter 'value' of type 'com.IvanMurzak.McpPlugin.Tests.Golden.IShape'.⏎Input value: {"typeName":"No.Such.Type","value":1}⏎Original exception: Deserialization of interface or abstract types is not supported. Type 'com.IvanMurzak.McpPlugin.Tests.Golden.IShape'. Path: $ | LineNumber: 0 | BytePositionInLine: 1.⏎Second exception: Cannot deserialize interface type 'com.IvanMurzak.McpPlugin.Tests.Golden.IShape'
+{"typeName":"System.String","value":"s"} | !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'com.IvanMurzak.McpPlugin.Tests.Golden.IShape', but got 'System.String'.
+{"name":"n"} | null
+{"typeName":"","value":null} | null
+
+## Object
+{"typeName":"System.Int32","value":5} | json(Object) {"typeName":"System.Int32","value":5}
+{"name":"n","typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","value":{"Name":"v"}} | json(Object) {"name":"n","typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","value":{"Name":"v"}}
+{"typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","props":[{"name":"Age","typeName":"System.Int32","value":3}]} | json(Object) {"typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","props":[{"name":"Age","typeName":"System.Int32","value":3}]}
+{"typeName":"System.Int32[]","value":[{"typeName":"System.Int32","value":1}]} | json(Object) {"typeName":"System.Int32[]","value":[{"typeName":"System.Int32","value":1}]}
+{"fields":[{"name":"x","typeName":"System.Single","value":2}]} | json(Object) {"fields":[{"name":"x","typeName":"System.Single","value":2}]}
+{"value":{"x":1}} | json(Object) {"value":{"x":1}}
+{"value":"5"} | json(Object) {"value":"5"}
+{"typeName":"No.Such.Type","value":1} | json(Object) {"typeName":"No.Such.Type","value":1}
+{"typeName":"System.String","value":"s"} | json(Object) {"typeName":"System.String","value":"s"}
+{"name":"n"} | json(Object) {"name":"n"}
+{"typeName":"","value":null} | json(Object) {"typeName":"","value":null}
+
+## Dictionary<String,Int32>
+{"typeName":"System.Int32","value":5} | !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Collections.Generic.Dictionary(System.String,System.Int32)', but got 'System.Int32'.
+{"name":"n","typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","value":{"Name":"v"}} | !BadRequest/: Parameter validation failed for tool 'Take': Unable to convert value to parameter 'value' of type 'System.Collections.Generic.Dictionary(System.String,System.Int32)'.⏎Input value: {"name":"n","typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","value":{"Name":"v"}}⏎Original exception: Unable to convert 'n' to System.Int32.⏎Second exception: Failed to deserialize member 'n' of type 'com.IvanMurzak.McpPlugin.Tests.Golden.Person':⏎No converter understood the 'value' payload shape. Unexpected property name: 'Name'. Did you want to use 'name', 'typeName', 'value', 'fields', 'props'?
+{"typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","props":[{"name":"Age","typeName":"System.Int32","value":3}]} | !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Collections.Generic.Dictionary(System.String,System.Int32)', but got 'com.IvanMurzak.McpPlugin.Tests.Golden.Person'.
+{"typeName":"System.Int32[]","value":[{"typeName":"System.Int32","value":1}]} | !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Collections.Generic.Dictionary(System.String,System.Int32)', but got 'System.Int32[]'.
+{"fields":[{"name":"x","typeName":"System.Single","value":2}]} | Dictionary<String,Int32>[]
+{"value":{"x":1}} | !BadRequest/: Parameter validation failed for tool 'Take': Unable to convert value to parameter 'value' of type 'System.Collections.Generic.Dictionary(System.String,System.Int32)'.⏎Input value: {"value":{"x":1}}⏎Original exception: Expected string or number token but got StartObject for type 'System.Int32'⏎Second exception: Failed to deserialize member '' of type 'System.Collections.Generic.Dictionary(System.String,System.Int32)':⏎No converter understood the 'value' payload shape. Unexpected property name: 'x'. Did you want to use 'name', 'typeName', 'value', 'fields', 'props'?
+{"value":"5"} | Dictionary<String,Int32>[KeyValuePair<String,Int32>{Key="value", Value=Int32 5}]
+{"typeName":"No.Such.Type","value":1} | !BadRequest/: Parameter validation failed for tool 'Take': Unable to convert value to parameter 'value' of type 'System.Collections.Generic.Dictionary(System.String,System.Int32)'.⏎Input value: {"typeName":"No.Such.Type","value":1}⏎Original exception: Unable to convert 'No.Such.Type' to System.Int32.⏎Second exception: Failed to deserialize member '' of type 'System.Collections.Generic.Dictionary(System.String,System.Int32)': 'value' is not a JSON object, it is 'Number'. Converter: GenericReflectionConverter<Object>
+{"typeName":"System.String","value":"s"} | !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Collections.Generic.Dictionary(System.String,System.Int32)', but got 'System.String'.
+{"name":"n"} | null
+{"typeName":"","value":null} | null
+
+## Address
+{"typeName":"System.Int32","value":5} | !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'com.IvanMurzak.McpPlugin.Tests.Golden.Address', but got 'System.Int32'.
+{"name":"n","typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","value":{"Name":"v"}} | !BadRequest/: Parameter validation failed for tool 'Take': Unable to convert value to parameter 'value' of type 'com.IvanMurzak.McpPlugin.Tests.Golden.Address'.⏎Input value: {"name":"n","typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","value":{"Name":"v"}}⏎Original exception: JSON deserialization for type 'com.IvanMurzak.McpPlugin.Tests.Golden.Address' was missing required properties including: 'City'.⏎Second exception: Failed to deserialize member 'n' of type 'com.IvanMurzak.McpPlugin.Tests.Golden.Person':⏎No converter understood the 'value' payload shape. Unexpected property name: 'Name'. Did you want to use 'name', 'typeName', 'value', 'fields', 'props'?
+{"typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","props":[{"name":"Age","typeName":"System.Int32","value":3}]} | !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'com.IvanMurzak.McpPlugin.Tests.Golden.Address', but got 'com.IvanMurzak.McpPlugin.Tests.Golden.Person'.
+{"typeName":"System.Int32[]","value":[{"typeName":"System.Int32","value":1}]} | !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'com.IvanMurzak.McpPlugin.Tests.Golden.Address', but got 'System.Int32[]'.
+{"fields":[{"name":"x","typeName":"System.Single","value":2}]} | Address{City="", Number=null, Street=null}
+{"value":{"x":1}} | !BadRequest/: Parameter validation failed for tool 'Take': Unable to convert value to parameter 'value' of type 'com.IvanMurzak.McpPlugin.Tests.Golden.Address'.⏎Input value: {"value":{"x":1}}⏎Original exception: JSON deserialization for type 'com.IvanMurzak.McpPlugin.Tests.Golden.Address' was missing required properties including: 'City'.⏎Second exception: Failed to deserialize member '' of type 'com.IvanMurzak.McpPlugin.Tests.Golden.Address':⏎No converter understood the 'value' payload shape. Unexpected property name: 'x'. Did you want to use 'name', 'typeName', 'value', 'fields', 'props'?
+{"value":"5"} | !BadRequest/: Parameter validation failed for tool 'Take': Unable to convert value to parameter 'value' of type 'com.IvanMurzak.McpPlugin.Tests.Golden.Address'.⏎Input value: {"value":"5"}⏎Original exception: JSON deserialization for type 'com.IvanMurzak.McpPlugin.Tests.Golden.Address' was missing required properties including: 'City'.⏎Second exception: Failed to deserialize member '' of type 'com.IvanMurzak.McpPlugin.Tests.Golden.Address': 'value' is not a JSON object, it is 'String'. Converter: GenericReflectionConverter<Object>
+{"typeName":"No.Such.Type","value":1} | !BadRequest/: Parameter validation failed for tool 'Take': Unable to convert value to parameter 'value' of type 'com.IvanMurzak.McpPlugin.Tests.Golden.Address'.⏎Input value: {"typeName":"No.Such.Type","value":1}⏎Original exception: JSON deserialization for type 'com.IvanMurzak.McpPlugin.Tests.Golden.Address' was missing required properties including: 'City'.⏎Second exception: Failed to deserialize member '' of type 'com.IvanMurzak.McpPlugin.Tests.Golden.Address': 'value' is not a JSON object, it is 'Number'. Converter: GenericReflectionConverter<Object>
+{"typeName":"System.String","value":"s"} | !BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'com.IvanMurzak.McpPlugin.Tests.Golden.Address', but got 'System.String'.
+{"name":"n"} | null
+{"typeName":"","value":null} | null
