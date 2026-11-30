@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Text;
 using com.IvanMurzak.ReflectorNet;
 using com.IvanMurzak.ReflectorNet.Utils;
 using Microsoft.Extensions.Logging;
@@ -27,11 +28,11 @@ namespace com.IvanMurzak.McpPlugin
     {
         public static string From(object result, Reflector reflector, ILogger? logger)
         {
-            if (ReadsWell(result, reflector))
-                return result.ToString()!;
-
             try
             {
+                if (ReadsWell(result, reflector))
+                    return result.ToString()!;
+
                 var json = reflector.JsonSerializer.Serialize(result, result.GetType());
                 return json.StartsWith("\"", StringComparison.Ordinal)
                     ? System.Text.Json.JsonSerializer.Deserialize<string>(json)!
@@ -55,6 +56,8 @@ namespace com.IvanMurzak.McpPlugin
             if (value == null)
                 return true;
 
+            RuntimeHelpers.EnsureSufficientExecutionStack(); // members of members
+
             var type = value.GetType();
             if (TypeUtils.IsPrimitive(type))
                 return true;
@@ -63,7 +66,7 @@ namespace com.IvanMurzak.McpPlugin
             if (converter != null && converter.GetType().Assembly != typeof(Reflector).Assembly)
                 return false;
 
-            var toString = type.GetMethod(nameof(ToString), Type.EmptyTypes)!;
+            var toString = ((Func<string?>)value.ToString).Method; // the override
             if (toString.DeclaringType == typeof(object) || toString.DeclaringType == typeof(ValueType))
                 return false;
 
@@ -71,14 +74,30 @@ namespace com.IvanMurzak.McpPlugin
         }
 
         private static bool ListsMembers(Type type, MethodInfo toString)
-            => typeof(ITuple).IsAssignableFrom(type)
+            => IsTuple(type)
             || (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(KeyValuePair<,>))
             || type.IsDefined(typeof(CompilerGeneratedAttribute), inherit: false)      // an anonymous type
-            || toString.IsDefined(typeof(CompilerGeneratedAttribute), inherit: false); // a record
+            || (toString.IsDefined(typeof(CompilerGeneratedAttribute), inherit: false) && !PrintsItself(type)); // a record
+
+        private static bool IsTuple(Type type)
+            => typeof(ITuple).IsAssignableFrom(type) && type.IsGenericType && type.Namespace == nameof(System);
+
+        // A record that chooses what its ToString lists.
+        private static bool PrintsItself(Type type)
+        {
+            for (var t = type; t != null; t = t.BaseType)
+            {
+                var print = t.GetMethod("PrintMembers", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.DeclaredOnly,
+                    binder: null, new[] { typeof(StringBuilder) }, modifiers: null);
+                if (print != null && !print.IsDefined(typeof(CompilerGeneratedAttribute), inherit: false))
+                    return true;
+            }
+            return false;
+        }
 
         private static IEnumerable<object?> Members(object value, Type type)
         {
-            if (value is ITuple tuple)
+            if (IsTuple(type) && value is ITuple tuple)
                 return Enumerable.Range(0, tuple.Length).Select(i => tuple[i]);
 
             return type.GetProperties(BindingFlags.Public | BindingFlags.Instance)

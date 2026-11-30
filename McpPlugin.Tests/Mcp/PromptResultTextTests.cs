@@ -67,6 +67,21 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
         public record Placed(string Title, Vec Position);
         public record Custom(List<int> Items) { public override string ToString() => "custom"; }
         public record Nested(Point Point, Report Report);
+        public record Cyclic(string Name)
+        {
+            public Cyclic? Parent { get; set; }
+            public int Throws => throw new InvalidOperationException("getter");
+            protected virtual bool PrintMembers(StringBuilder b) { b.Append("Name = " + Name); return true; }
+        }
+        public record Printed(string Title, List<string> Lines) { protected virtual bool PrintMembers(StringBuilder b) { b.Append(Lines[0]); return true; } }
+        public record PrintedChild(string Title, List<string> Lines) : Printed(Title, Lines);
+        public sealed class GenericToString { public override string ToString() => "generic"; public string ToString<T>() => "x"; }
+        public sealed class OwnTuple : System.Runtime.CompilerServices.ITuple
+        {
+            public int Length => 1;
+            public object? this[int index] => new List<int>();
+            public override string ToString() => "row";
+        }
         public sealed class Node { public Node? Next => this; public Func<int> Callback => () => 1; }
 
         static Reflector CreateReflector()
@@ -117,12 +132,20 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
             new InvalidOperationException("boom"), CultureInfo.InvariantCulture, JsonNode.Parse("{\"a\":[1,2]}")!, JsonDocument.Parse("{\"a\":  1}").RootElement,
             new Named(), new Point(1, 2), new PointStruct(1, "n"), new Custom(new List<int>()), (1, "a"), Tuple.Create(1, "a"), new { A = 1, B = "b" },
             new KeyValuePair<string, int>("k", 1), new KeyValuePair<string, Point>("k", new Point(1, 2)), (1, (2, Mode.On)), (1, (string?)null),
+            Ring(), new Printed("t", new List<string> { "a" }), new PrintedChild("t", new List<string> { "a" }), new GenericToString(), new OwnTuple(),
         }.Select(v => new[] { v });
 
         [Theory]
         [MemberData(nameof(Unchanged), DisableDiscoveryEnumeration = true)]
         public async Task ATextThatReadsWell_StaysAsItWas(object result)
             => (await Text(result)).ShouldBe(result.ToString());
+
+        static Cyclic Ring()
+        {
+            var a = new Cyclic("a");
+            a.Parent = new Cyclic("b") { Parent = a };
+            return a;
+        }
 
         public static IEnumerable<object[]> Serialized() => new[]
         {
