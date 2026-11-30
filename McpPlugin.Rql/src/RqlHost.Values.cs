@@ -1,0 +1,156 @@
+/*
+┌────────────────────────────────────────────────────────────────────────┐
+│  Author: Ivan Murzak (https://github.com/IvanMurzak)                   │
+│  Repository: GitHub (https://github.com/IvanMurzak/MCP-Plugin-dotnet)  │
+│  Copyright (c) 2026 Ivan Murzak                                        │
+│  Licensed under the Apache License, Version 2.0.                       │
+│  See the LICENSE file in the project root for more information.        │
+└────────────────────────────────────────────────────────────────────────┘
+*/
+
+#nullable enable
+using System;
+using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+using global::Rql;
+using global::Rql.Execution;
+
+namespace com.IvanMurzak.McpPlugin.Rql
+{
+    // The conversions of a host, shared by the tool binding and the JSON converter.
+    public abstract partial class RqlHost
+    {
+        private const string MissingValue = "the value is missing"; // RqlEngine.TryEvaluateValue: an expression of nothing
+
+        private Regex? _referenceCall;
+
+        // ref("…") or the find function at the start of a text, whatever follows.
+        private Regex ReferenceCall => _referenceCall ??= new Regex(
+            @"^\s*(ref" + (FindFunction == null ? "" : "|" + Regex.Escape(FindFunction)) + @")\s*\(\s*[""']", RegexOptions.CultureInvariant);
+
+        /// <summary>The value of <paramref name="type"/> that the agent's JSON stands for, or the reason it is none.</summary>
+        internal bool TryEvaluate(RqlEngine engine, JsonElement value, Type type, out object? result, out string? error)
+        {
+            // A JSON string carries RQL text ("3", "Front", "{a: 1}", "ref(\"Node3D#12\")"); other JSON is RQL already.
+            if (value.ValueKind == JsonValueKind.String) return TryEvaluateText(engine, value.GetString()!, type, out result, out error);
+            var text = value.GetRawText();
+            // An object as a result shows it ({"$ref": "Node3D#12", "name": …}) is that object.
+            if (value.ValueKind == JsonValueKind.Object && value.TryGetProperty("$ref", out var reference) && reference.ValueKind == JsonValueKind.String
+                && AcceptsRefObject(Nullable.GetUnderlyingType(type) ?? type))
+                text = "ref(" + reference.GetRawText() + ")";
+            return engine.TryEvaluateValue(text, type, out result, out error);
+        }
+
+        private bool TryEvaluateText(RqlEngine engine, string text, Type type, out object? result, out string? error)
+        {
+            if (engine.TryEvaluateValue(text, type, out result, out error)) return true; // the declared type: "null" is a value of a Vector3?
+            // A reference that did not resolve is an error, never a name or a path.
+            if (ReferenceCall.IsMatch(text)) return false;
+            // Not an expression (e.g. "Root/Lamp" reads as a division): the text itself is the value.
+            if (engine.TryEvaluateValue(JsonSerializer.Serialize(text), type, out result, out var textError)) return true;
+            error = RefusalReason(text, error, textError);
+            return false;
+        }
+
+        private static bool IsExpression(string text)
+        {
+            try { RqlParser.ParseValue(text); return true; }
+            catch (Exception) { return false; }
+        }
+
+        /// <summary>One type as the agent sees it in a tool's schema (for error messages).</summary>
+        internal string TypeText(RqlEngine engine, Type type)
+        {
+            var writer = new TypeWriter(this, engine);
+            var inline = writer.Ref(type);
+            var block = writer.Block();
+            var name = writer.Resolve(inline);
+            return block.Split('\n').Skip(1).FirstOrDefault(l => l.StartsWith(name + " ", StringComparison.Ordinal)) ?? name;
+        }
+
+        // ------------------------------------------------------------ JSON
+
+        /// <summary>The value of <paramref name="type"/> that <paramref name="json"/> stands for, converted as a tool argument is.</summary>
+        internal object? FromJson(JsonElement json, Type type)
+        {
+            var target = Nullable.GetUnderlyingType(type) ?? type;
+            if (json.ValueKind == JsonValueKind.Null)
+                return type.IsValueType && target == type ? throw new JsonException($"null is not allowed for a {type.Name}") : (object?)null;
+
+            if (IsPlainValue(target) && IsPlainJson(json))
+            {
+                // What may only be read on the main thread the first time (the names of an enum in an editor): again there.
+                try { return TryFromJson(EngineForPlainValues, json, type, target, out var result, out var refusal) ? result : throw new JsonException(refusal); }
+                catch (Exception e) when (!(e is OutOfMemoryException || e is JsonException)) { }
+            }
+            return FromJsonOnMainThread(json, type, target);
+        }
+
+        // Its own method: the closure is not allocated per plain value.
+        private object? FromJsonOnMainThread(JsonElement json, Type type, Type target)
+        {
+            object? result = null;
+            string? refusal = null;
+            RunOnMainThread(() =>
+            {
+                var engine = Engine;
+                try { TryFromJson(engine, json, type, target, out result, out refusal); }
+                catch (Exception e) when (!(e is OutOfMemoryException)) { refusal = RefusalOf(engine, e.GetBaseException().Message, target); }
+            });
+            return refusal == null ? result : throw new JsonException(refusal);
+        }
+
+        private bool TryFromJson(RqlEngine engine, JsonElement json, Type type, Type target, out object? result, out string? refusal)
+        {
+            string? error;
+            // ReflectorNet makes JSON of a prompt's text first: a number or bool may be the text of a name.
+            if (TryFiniteForm(engine, json, target, out var finite) ? engine.TryEvaluateValue(finite, type, out result, out error)
+                : TryEvaluate(engine, json, type, out result, out error)
+                    || ((json.ValueKind == JsonValueKind.Number || json.ValueKind == JsonValueKind.True || json.ValueKind == JsonValueKind.False)
+                        && AcceptsNumberAsText(target) && TryEvaluateText(engine, json.GetRawText(), type, out result, out _)))
+            {
+                refusal = null;
+                return true;
+            }
+            refusal = RefusalOf(engine, error, target);
+            return false;
+        }
+
+        private string RefusalOf(RqlEngine engine, string? reason, Type target) =>
+            Refusal(reason, ExpectedJson(engine.Types.Info(target)) ?? TypeText(engine, target));
+
+        // NaN and the infinities as JsonMembers are written ("NaN"), as RQL numbers (it has no literal for them); false = none.
+        private bool TryFiniteForm(RqlEngine engine, JsonElement json, Type target, out string text)
+        {
+            text = "";
+            if ((json.ValueKind != JsonValueKind.Object && json.ValueKind != JsonValueKind.Array) || !IsPlainValue(target) || !HasNonFinite(json)
+                || JsonMembers(engine.Types.Info(target)) == null) return false;
+            text = json.GetRawText().Replace("\"NaN\"", "(1e300 * 1e300 - 1e300 * 1e300)").Replace("\"-Infinity\"", "(-1e300 * 1e300)").Replace("\"Infinity\"", "(1e300 * 1e300)");
+            return true;
+        }
+
+        private static bool HasNonFinite(JsonElement json)
+        {
+            if (json.ValueKind == JsonValueKind.String) return json.ValueEquals("NaN") || json.ValueEquals("Infinity") || json.ValueEquals("-Infinity");
+            if (json.ValueKind == JsonValueKind.Array)
+                foreach (var item in json.EnumerateArray()) if (HasNonFinite(item)) return true;
+            if (json.ValueKind == JsonValueKind.Object)
+                foreach (var property in json.EnumerateObject()) if (HasNonFinite(property.Value)) return true;
+            return false;
+        }
+
+        /// <summary>The JSON of <paramref name="value"/> as a query result shows it: "(1, 2, 3)", {"$ref": "Node3D#12", "name": …}, a list.</summary>
+        internal static JsonNode? PresentJson(RqlEngine engine, object value)
+        {
+            var presented = engine.Present(value, expand: 0); // an object is its reference (whole values write its members)
+            if (!presented.Ok) throw new JsonException(AgentFormat.Render(presented, OutputFormat.Table));
+            if (presented.HasValue) return presented.Value;
+            if (engine.Types.Info(value.GetType()).Kind != TypeKind.List) return presented.Items?.FirstOrDefault();
+            var list = new JsonArray(presented.Items!.ToArray());
+            if (presented.Total > list.Count) list.Add("…+" + (presented.Total - list.Count)); // as RQL marks a shortened nested list
+            return list;
+        }
+    }
+}

@@ -49,11 +49,12 @@ with these constraints, and the bridge pattern solves all three problems cleanly
 ### II. Package-First Design
 
 Every significant capability MUST be delivered as a self-contained, independently buildable and
-testable NuGet package. The three canonical packages are:
+testable NuGet package. The four canonical packages are:
 
 - `McpPlugin` (netstandard2.1 / net8.0 / net9.0 / net10.0) — client library embedded in .NET apps.
 - `McpPlugin.Server` (net8.0 / net9.0 / net10.0) — bridge/gateway hosted via ASP.NET Core.
 - `McpPlugin.Common` (netstandard2.1) — shared DTOs, interfaces, and protocol definitions.
+- `McpPlugin.Rql` (netstandard2.1 / net8.0 / net9.0 / net10.0) — RQL as the value layer of engine plugins; the only package that references RQL.
 
 Rules:
 
@@ -135,6 +136,7 @@ SynchronizationContext by default, unlike `System.Reactive`.
 | `McpPlugin` (client) | `netstandard2.1`, `net8.0`, `net9.0`, `net10.0` |
 | `McpPlugin.Server` (bridge) | `net8.0`, `net9.0`, `net10.0` |
 | `McpPlugin.Common` (shared) | `netstandard2.1` |
+| `McpPlugin.Rql` (RQL value layer) | `netstandard2.1`, `net8.0`, `net9.0`, `net10.0` |
 
 ### Required Dependencies
 
@@ -143,6 +145,7 @@ SynchronizationContext by default, unlike `System.Reactive`.
 | `Microsoft.AspNetCore.SignalR.Client` | Client-bridge transport | McpPlugin |
 | `Microsoft.AspNetCore.SignalR` | Hub hosting | McpPlugin.Server |
 | `com.IvanMurzak.ReflectorNet` | Reflection, fuzzy matching, schema gen | McpPlugin, McpPlugin.Server |
+| `com.IvanMurzak.Rql` | Value layer of engine plugins (PolyForm Shield 1.0.0) | McpPlugin.Rql |
 | `R3` | Reactive observables and properties | All packages |
 | `Microsoft.Extensions.Logging` | Logging abstractions | All packages |
 | `Microsoft.Extensions.DependencyInjection` | DI container | All packages |
@@ -162,7 +165,7 @@ SynchronizationContext by default, unlike `System.Reactive`.
   - MAJOR: Breaking API or protocol changes.
   - MINOR: New backward-compatible features.
   - PATCH: Bug fixes and internal improvements.
-- `commands/bump_version.py` MUST be used to propagate version changes across all three
+- `commands/bump_version.py` MUST be used to propagate version changes across all four
   projects. Manual edits to version fields in individual project files are NOT permitted.
 
 ### Release Gate (CI/CD)

@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The RQL value layer of engine plugins: IToolBinding and a System.Text.Json converter over com.IvanMurzak.Rql.
+       A package of its own so that McpPlugin does not depend on RQL (another license, PolyForm Shield). -->
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="McpPlugin.Rql.Tests" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.1;net8.0;net9.0</TargetFrameworks>
+    <!-- net10.0 only when the building SDK is .NET 10+: chain consumers still build this repo from
+         source with SDK 9, where the other TFMs must keep building exactly as before. -->
+    <TargetFrameworks Condition="$([MSBuild]::VersionGreaterThanOrEquals('$(NETCoreSdkVersion)', '10.0'))">$(TargetFrameworks);net10.0</TargetFrameworks>
+    <RootNamespace>com.IvanMurzak.McpPlugin.Rql</RootNamespace>
+    <LangVersion>9.0</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <OutputType>Library</OutputType>
+    <!-- netstandard2.1 does not run the SDK analyzers by default; .editorconfig enforces CA2007/CA2008 (DEV-240). -->
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+
+    <!-- NuGet Package Information -->
+    <IsPackable>true</IsPackable>
+    <PackageId>com.IvanMurzak.McpPlugin.Rql</PackageId>
+    <Version>8.26.1</Version>
+    <Authors>Ivan Murzak</Authors>
+    <Company>Ivan Murzak</Company>
+    <Copyright>Copyright © Ivan Murzak 2026</Copyright>
+    <Description>RQL as the value layer of McpPlugin tools: argument types described, arguments converted and results shown as RQL values, plus a System.Text.Json converter for an engine's own types. Depends on com.IvanMurzak.Rql, which is licensed under PolyForm Shield 1.0.0.</Description>
+    <PackageTags>AI;MCP;Plugin;RQL</PackageTags>
+    <RepositoryUrl>https://github.com/IvanMurzak/MCP-Plugin-dotnet</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/IvanMurzak/MCP-Plugin-dotnet</PackageProjectUrl>
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="/" />
+    <None Include="./../LICENSE" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="./../McpPlugin/McpPlugin.csproj" />
+    <!-- RqlEngine.LiteralShapes needs the release after 0.5.0: until then the -dev package of prerelease-packages/ (Directory.Build.props). -->
+    <PackageReference Include="com.IvanMurzak.Rql" Version="0.5.1-dev.17f1fcd" />
+  </ItemGroup>
+
+</Project>

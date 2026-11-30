@@ -1,0 +1,263 @@
+/*
+┌────────────────────────────────────────────────────────────────────────┐
+│  Author: Ivan Murzak (https://github.com/IvanMurzak)                   │
+│  Repository: GitHub (https://github.com/IvanMurzak/MCP-Plugin-dotnet)  │
+│  Copyright (c) 2026 Ivan Murzak                                        │
+│  Licensed under the Apache License, Version 2.0.                       │
+│  See the LICENSE file in the project root for more information.        │
+└────────────────────────────────────────────────────────────────────────┘
+*/
+
+#nullable enable
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+using System.Threading;
+using com.IvanMurzak.McpPlugin.Common.Model;
+using com.IvanMurzak.ReflectorNet.Utils;
+using global::Rql;
+using global::Rql.Execution;
+
+namespace com.IvanMurzak.McpPlugin.Rql
+{
+    /// <summary>
+    /// RQL as the data layer of every tool (<see cref="IToolBinding"/>): one type model, one set of adapters and one literal
+    /// syntax for rql-query / rql-mutate and for every other tool:
+    /// <list type="bullet">
+    /// <item>schema: simple parameters (text, number, bool, enum, lists of those) are plain JSON schema; every other parameter
+    /// is an RQL value given as text, its type described once per tool from RQL's type model and adapters;</item>
+    /// <item>arguments: evaluated by RQL (literals, <c>ref("Node3D#12")</c>, the engine's find function) and coerced with
+    /// the same rules as <c>set</c>;</item>
+    /// <item>results: returned values are shown as RQL query results; JSON results as compact text.</item>
+    /// </list>
+    /// What differs between engines is <see cref="RqlHost"/>'s. Thread-safe; override <see cref="Result"/> for a tool result
+    /// of the engine with a text of its own.
+    /// </summary>
+    public class RqlToolBinding : IToolBinding
+    {
+        private readonly ConcurrentDictionary<MethodInfo, ToolSignature> _signatures = new ConcurrentDictionary<MethodInfo, ToolSignature>();
+
+        private volatile CompactText _compact = new CompactText(ToolTextEscaping.Minimal);
+
+        public RqlToolBinding(RqlHost host) { Host = host ?? throw new ArgumentNullException(nameof(host)); }
+
+        public RqlHost Host { get; }
+
+        /// <summary>How quoted text in results is escaped (Minimal keeps non-ASCII and most characters as they are).</summary>
+        public ToolTextEscaping Escaping
+        {
+            get => _compact.Escaping;
+            set { if (value != _compact.Escaping) _compact = new CompactText(value); }
+        }
+
+        /// <summary>Install this binding on <paramref name="tools"/>, with <paramref name="escaping"/> for quoted result text. On the main thread.</summary>
+        public void Install(IToolManager? tools, ToolTextEscaping escaping)
+        {
+            Escaping = escaping;
+            if (tools == null) return;
+            Prebuild(tools);
+            tools.ToolBinding = this;
+        }
+
+        /// <summary>
+        /// Build every tool's signature now, on the calling (main) thread, before the binding is installed: a tools/list on a
+        /// background thread then reads them from the cache and does not wait for the main thread, which may be waiting for it.
+        /// </summary>
+        private void Prebuild(IToolManager tools)
+        {
+            foreach (var tool in tools.GetAllTools())
+                if (tool is RunTool run && run.Method != null)
+                {
+                    // The class member is ReflectorNet's description, the one McpPlugin passes. A failure here is left to
+                    // McpPlugin's guarded Describe (it logs and keeps ReflectorNet's signature for that tool).
+                    try { Describe(run.Name, run.Method, run.Description); }
+                    catch (Exception) { }
+                }
+        }
+
+        /// <summary>Forget cached signatures (after modules / adapters change).</summary>
+        public void Reset() => _signatures.Clear();
+
+        // ------------------------------------------------------------ schema
+
+        public ToolSignature? Describe(string toolName, MethodInfo method, string? description) =>
+            _signatures.TryGetValue(method, out var known) ? known : DescribeOnMainThread(method, description);
+
+        private ToolSignature DescribeOnMainThread(MethodInfo method, string? description)
+        {
+            ToolSignature? built = null;
+            // Waits through a modal window: a failed describe is cached for good (the tool would keep the ReflectorNet signature).
+            Host.RunThroughModalWindows(() => built = Build(method, description));
+            return _signatures.GetOrAdd(method, built!);
+        }
+
+        private ToolSignature Build(MethodInfo method, string? description)
+        {
+            var writer = new TypeWriter(Host, Host.Engine);
+            var properties = new JsonObject();
+            var required = new JsonArray();
+            foreach (var p in AgentParameters(method))
+            {
+                var text = (p.GetCustomAttribute<RqlArgumentAttribute>()?.Description ?? p.GetCustomAttribute<DescriptionAttribute>()?.Description)?.Trim();
+                var schema = Scalars.Schema(p.ParameterType);
+                if (schema == null)
+                {
+                    schema = new JsonObject { ["type"] = "string" };
+                    text = (text == null ? "" : text + " ") + "RQL: " + writer.Ref(p.ParameterType);
+                }
+                if (!string.IsNullOrEmpty(text)) schema["description"] = text;
+                properties[p.Name!] = schema;
+                // Required = no default, not [Optional] and not nullable (int? or an NRT-annotated string? / NodeRef?), the same
+                // rule as ReflectorNet's JSON layer; an omitted nullable argument reaches the method as null.
+                if (!p.HasDefaultValue && !p.IsOptional && !MethodUtils.IsParameterNullable(p)) required.Add(p.Name);
+            }
+            var block = writer.Block();
+            foreach (var kv in properties)
+                if (kv.Value is JsonObject schema && schema["description"] is JsonValue d && d.TryGetValue<string>(out var text))
+                    schema["description"] = writer.Resolve(text);
+            var input = new JsonObject { ["type"] = "object", ["properties"] = properties };
+            if (required.Count > 0) input["required"] = required;
+            var full = block.Length == 0 ? description : string.IsNullOrWhiteSpace(description) ? block : description!.TrimEnd() + "\n\n" + block;
+            return new ToolSignature(full, input, outputSchema: null);
+        }
+
+        private static IEnumerable<ParameterInfo> AgentParameters(MethodInfo method) =>
+            method.GetParameters().Where(p => p.GetCustomAttribute<RequestIDAttribute>() == null && p.ParameterType != typeof(CancellationToken));
+
+        // ------------------------------------------------------------ arguments
+
+        public bool TryConvert(MethodInfo method, ParameterInfo parameter, JsonElement value, out object? converted)
+        {
+            converted = null;
+            var type = parameter.ParameterType;
+            var target = Nullable.GetUnderlyingType(type) ?? type;
+            if (value.ValueKind == JsonValueKind.Null || value.ValueKind == JsonValueKind.Undefined)
+            {
+                if (target == typeof(JsonElement)) return false; // null is a value of it
+                // Refused here: ReflectorNet's conversion would refuse it too, with a message about its own types.
+                if (type.IsValueType && target == type) throw RefusedNull(parameter);
+                return true;
+            }
+            if (target == typeof(string))
+            {
+                converted = value.ValueKind == JsonValueKind.String ? value.GetString() : value.GetRawText();
+                return true;
+            }
+            return Convert(parameter, value, out converted);
+        }
+
+        private bool Convert(ParameterInfo parameter, JsonElement value, out object? converted)
+        {
+            var type = parameter.ParameterType;
+            object? result = null;
+            string? error = null, expected = null;
+            Host.RunOnMainThread(() =>
+            {
+                var engine = Host.Engine;
+                if (!Host.TryEvaluate(engine, value, type, out result, out error)) expected = Host.TypeText(engine, type);
+            });
+            if (expected != null)
+            {
+                var name = NameInRef(value.ValueKind == JsonValueKind.String ? value.GetString() : value.GetRawText());
+                throw Refused(parameter, name == null ? error : error + Host.RefByNameHint(name), expected);
+            }
+            converted = result;
+            return true;
+        }
+
+        private ArgumentException RefusedNull(ParameterInfo parameter)
+        {
+            string? expected = null;
+            Host.RunOnMainThread(() => expected = Host.TypeText(Host.Engine, parameter.ParameterType));
+            return Refused(parameter, "null is not allowed", expected!);
+        }
+
+        private ArgumentException Refused(ParameterInfo parameter, string? reason, string expected) =>
+            new ArgumentException($"'{parameter.Name}': {Host.Refusal(reason, expected)}");
+
+        // ref("Spawner") / ref('Spawner'): a name where ref() takes a $ref (Type#id / Type@handle). Group 2 is the name.
+        private static readonly Regex RefByName = new Regex(@"\bref\(\s*([""'])([^""'#@]+)\1\s*\)");
+
+        /// <summary>The name in the first <c>ref("Name")</c> of <paramref name="text"/> that holds no <c>#</c> / <c>@</c>; null when there is none.</summary>
+        public static string? NameInRef(string? text) =>
+            text != null && RefByName.Match(text) is var m && m.Success ? m.Groups[2].Value : null;
+
+        // ------------------------------------------------------------ results
+
+        public virtual ResponseCallTool? Result(MethodInfo method, object? value)
+        {
+            switch (value)
+            {
+                case null:
+                    return null;
+                case ResponseCallTool response:
+                    if (response.StructuredContent == null) return null;
+                    var node = response.StructuredContent is JsonObject o && o.Count == 1 && o.ContainsKey("result") ? o["result"] : response.StructuredContent;
+                    var json = response.StructuredContent.ToJsonString();
+                    response.StructuredContent = null;
+                    // The rendered data replaces only the JSON copy of that data; every other block the tool returned (an
+                    // image, audio, a resource, a caption) still reaches the agent, as it does without the binding.
+                    var content = new List<ContentBlock> { new ContentBlock { Type = Common.Consts.ContentType.Text, Text = _compact.Render(node) } };
+                    if (response.Content != null)
+                        content.AddRange(response.Content.Where(c => !Host.IsDataBlock(c, json)));
+                    response.Content = content;
+                    return response;
+                case string s:
+                    return ResponseCallTool.Success(s);
+                default:
+                    // A value RQL could not present is reported as an error, not as success with error text.
+                    return TryPresent(value, out var text) ? ResponseCallTool.Success(text) : ResponseCallTool.Error(text);
+            }
+        }
+
+        /// <summary>
+        /// A returned value as the agent text of its result (a string as it is), e.g. to bound it before returning it; false
+        /// when RQL cannot present the value (the text is then the error).
+        /// </summary>
+        public bool TryPresent(object? value, out string text)
+        {
+            if (value == null) { text = "null"; return true; }
+            if (value is string s) { text = s; return true; }
+            var ok = false;
+            var shown = "";
+            Host.RunOnMainThread(() =>
+            {
+                var engine = Host.Engine;
+                var presented = engine.Present(value);
+                ok = presented.Ok;
+                // One object (not a list) reads as the object itself, without a "1 result" header.
+                shown = ok && engine.Types.Info(value.GetType()).Kind != TypeKind.List && presented.Items is { Count: 1 } one
+                    ? AgentFormat.Cell(one[0])
+                    : Show(presented);
+            });
+            text = shown;
+            return ok;
+        }
+
+        /// <summary>
+        /// A presented value as text: a list of flat objects as rows ("2 results / name|count / a|1 …", like rql-query
+        /// output, keys once instead of on every line); anything else in RQL's agent format.
+        /// </summary>
+        public string Show(QueryResult r)
+        {
+            // One column would read like a list of plain values: keep the "{k:v}" item lines then.
+            if (!r.Ok || !(r.Items is { } items) || !(CompactText.FlatColumns(items, v => v != null) is { Count: > 1 } columns))
+                return AgentFormat.Render(r, OutputFormat.Table);
+            var compact = _compact;
+            var sb = new StringBuilder();
+            sb.Append(items.Count).Append(" results");
+            if (r.Total is long total && total > items.Count) sb.Append(" (of ").Append(total).Append(')');
+            sb.Append('\n').Append(string.Join("|", columns));
+            foreach (var row in items.Cast<JsonObject>())
+                sb.Append('\n').Append(string.Join("|", columns.Select(c => row.TryGetPropertyValue(c, out var v) ? compact.RowCell(v) : "")));
+            return sb.ToString();
+        }
+    }
+}

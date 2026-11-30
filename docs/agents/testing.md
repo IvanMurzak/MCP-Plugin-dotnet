@@ -9,6 +9,8 @@
   `CollectionDefinition`, no `[assembly: CollectionBehavior]`, no `xunit.runner.json`), and not every
   class carries it, so classes without it DO run in parallel with yours.
 
+- `McpPlugin.Rql.Tests` has no shared state: its classes run in parallel, against a fake engine (`FakeEngine.cs`).
+
 ## Logging in tests
 
 The two test projects log through **different** stacks, and a helper from one is useless in the

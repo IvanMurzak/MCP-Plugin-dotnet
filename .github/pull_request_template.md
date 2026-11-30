@@ -29,6 +29,7 @@
 - [ ] `McpPlugin` (client library)
 - [ ] `McpPlugin.Server` (bridge/gateway)
 - [ ] `McpPlugin.Common` (shared DTOs)
+- [ ] `McpPlugin.Rql` (RQL value layer)
 
 ## Checklist
 

@@ -114,6 +114,41 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
             plain.Description!.ShouldNotStartWith("bound: ");
         }
 
+        sealed class WaitingBinding : IToolBinding
+        {
+            public readonly System.Threading.ManualResetEventSlim Describing = new(), Finish = new();
+            private int _calls;
+
+            public ToolSignature? Describe(string toolName, MethodInfo method, string? description)
+            {
+                var call = System.Threading.Interlocked.Increment(ref _calls);
+                if (call == 1)
+                {
+                    Describing.Set();
+                    Finish.Wait(TimeSpan.FromSeconds(30));
+                }
+                return new ToolSignature("bound " + call, new JsonObject());
+            }
+
+            public bool TryConvert(MethodInfo method, ParameterInfo parameter, JsonElement value, out object? converted) { converted = null; return false; }
+            public ResponseCallTool? Result(MethodInfo method, object? value) => null;
+        }
+
+        // Describe of a background thread may wait for the main thread while that one asks for the same signature.
+        [Fact]
+        public async Task ASignatureIsReadWhileAnotherThreadStillDescribesIt()
+        {
+            var binding = new WaitingBinding();
+            var manager = Manager(binding);
+            async Task<string> Listed() => (await manager.RunListTool(new RequestListTool())).Value!.Single().Description!;
+            var first = Task.Run(Listed);
+            binding.Describing.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue();
+            (await Task.Run(Listed).WaitAsync(TimeSpan.FromSeconds(30))).ShouldBe("bound 2");
+            binding.Finish.Set();
+            (await first).ShouldBe("bound 2"); // one signature from then on
+            (await Listed()).ShouldBe("bound 2");
+        }
+
         [Fact]
         public void SwitchingTheBindingAppliesToEveryToolAndTheTokenCount()
         {

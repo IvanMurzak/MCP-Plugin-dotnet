@@ -56,6 +56,7 @@ FILES = {
     "McpPlugin.Server/server.json": SERVER_JSON,
     "McpPlugin.Common/McpPlugin.Common.csproj": CSPROJ,
     "McpPlugin.Server/McpPlugin.Server.csproj": CSPROJ,
+    "McpPlugin.Rql/McpPlugin.Rql.csproj": CSPROJ,
     "McpPlugin/McpPlugin.csproj": CSPROJ,
     "McpPlugin.Common/src/Utils/Consts.cs": CONSTS_CS,
 }
@@ -101,6 +102,7 @@ class BumpVersionTests(TempTree):
             "McpPlugin.Server/server.json": SERVER_JSON.replace('"version": "8.13.1"', '"version": "8.14.0"'),
             "McpPlugin.Common/McpPlugin.Common.csproj": csproj,
             "McpPlugin.Server/McpPlugin.Server.csproj": csproj,
+            "McpPlugin.Rql/McpPlugin.Rql.csproj": csproj,
             "McpPlugin/McpPlugin.csproj": csproj,
             "McpPlugin.Common/src/Utils/Consts.cs": CONSTS_CS.replace('"8.13.1"', '"8.14.0"'),
         }
@@ -113,7 +115,7 @@ class BumpVersionTests(TempTree):
             self.assertEqual(self.read(rel), text, rel)
         # A dependency that happens to share the version is left alone.
         self.assertIn('Include="Some.Package" Version="8.13.1"', self.read("McpPlugin/McpPlugin.csproj"))
-        self.assertIn("Total replacements: 6", out)
+        self.assertIn("Total replacements: 7", out)
 
     def test_crlf_is_preserved_and_bom_dropped(self):
         self.write_tree("\r\n", bom=b"\xef\xbb\xbf")
@@ -125,7 +127,7 @@ class BumpVersionTests(TempTree):
     def test_what_if_writes_nothing(self):
         code, out = self.bump("--new-version", "8.14.0", "--what-if")
         self.assertEqual(code, 0, out)
-        self.assertIn("Files to be modified: 5", out)
+        self.assertIn("Files to be modified: 6", out)
         for rel, text in FILES.items():
             self.assertEqual(self.read(rel), text, rel)
 

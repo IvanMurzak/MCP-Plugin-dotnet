@@ -1,8 +1,9 @@
 # AGENTS.md
 
 MCP Plugin for .NET — a SignalR bridge that lets heavy .NET apps (Unity, WPF, game servers) expose
-MCP tools/prompts/resources to AI clients without being spawned as subprocesses. Three NuGet
-packages: `McpPlugin` (client), `McpPlugin.Server` (bridge), `McpPlugin.Common` (shared).
+MCP tools/prompts/resources to AI clients without being spawned as subprocesses. Four NuGet
+packages: `McpPlugin` (client), `McpPlugin.Server` (bridge), `McpPlugin.Common` (shared), `McpPlugin.Rql` (RQL value layer
+of engine plugins).
 
 ## Build / run
 
@@ -17,12 +18,13 @@ cd DemoWebApp && dotnet run port=11111 client-transport=stdio
 - ALL `.cs` files must start with the ASCII art Apache 2.0 license header — copy from any existing file.
 - Namespaces are reverse-domain `com.IvanMurzak.McpPlugin.*` — not standard C# convention.
 - Version is single-sourced in `McpPlugin/McpPlugin.csproj`; use `python commands/bump_version.py --new-version <x.y.z>` to change it.
+- `McpPlugin.Rql` is the only project that may depend on RQL (PolyForm Shield); `McpPlugin` must not.
 - Public API changes here cascade to Unity-MCP and downstream extensions — call them out to the owner in the PR.
 
 ## Layout
 
-- `McpPlugin/`, `McpPlugin.Server/`, `McpPlugin.Common/` — the three packed libraries; source under `src/<area>/`.
-- `McpPlugin.Tests/`, `McpPlugin.Server.Tests/` — xUnit tests for the client and the server; put a
+- `McpPlugin/`, `McpPlugin.Server/`, `McpPlugin.Common/`, `McpPlugin.Rql/` — the four packed libraries; source under `src/<area>/`.
+- `McpPlugin.Tests/`, `McpPlugin.Server.Tests/`, `McpPlugin.Rql.Tests/` — xUnit tests of the client, the server and the RQL layer; put a
   test in the project of the code it covers.
 - `McpPlugin.Tests.LockHarness/`, `McpPlugin.Tests.RefreshHarness/` — helper processes used by tests.
 - `McpPlugin.NullEngine/` — engine-free test host (see its README).

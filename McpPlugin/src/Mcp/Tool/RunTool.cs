@@ -87,7 +87,8 @@ namespace com.IvanMurzak.McpPlugin
             public Bound(IToolBinding binding, System.Func<ToolSignature?> describe)
             {
                 Binding = binding;
-                Signature = new System.Lazy<ToolSignature?>(describe, System.Threading.LazyThreadSafetyMode.ExecutionAndPublication);
+                // No lock while describing: a binding may wait for the main thread, which may be asking for this signature.
+                Signature = new System.Lazy<ToolSignature?>(describe, System.Threading.LazyThreadSafetyMode.PublicationOnly);
             }
             public readonly IToolBinding Binding;
             public readonly System.Lazy<ToolSignature?> Signature;

@@ -21,9 +21,11 @@ _spec.loader.exec_module(guard)
 COMMON = "McpPlugin.Common/McpPlugin.Common.csproj"
 PLUGIN = "McpPlugin/McpPlugin.csproj"
 SERVER = "McpPlugin.Server/McpPlugin.Server.csproj"
+RQL = "McpPlugin.Rql/McpPlugin.Rql.csproj"
 PUBLISHED = {
     "com.ivanmurzak.reflectornet": ["5.4.0", "5.5.0"],
     "microsoft.aspnetcore.signalr.client": ["8.0.15", "10.0.3"],
+    "com.ivanmurzak.rql": ["0.5.0"],
     "modelcontextprotocol": ["1.4.0"],
     "r3": ["1.3.0"],
 }
@@ -69,14 +71,17 @@ def csproj(reflectornet="5.5.0", signalr="8.0.15", extra="", packable=True,
 
 
 class Fixture:
-    """A minimal MCP-Plugin-dotnet tree: the three packed csprojs plus unshipped test/demo projects."""
+    """A minimal MCP-Plugin-dotnet tree: the four packed csprojs plus unshipped test/demo projects."""
 
-    def __init__(self, root: Path, reflectornet="5.5.0", feed=False):
+    def __init__(self, root: Path, reflectornet="5.5.0", feed=False, rql="0.5.0"):
         self.root = root
         self.write(COMMON, csproj(reflectornet, reference=None))
         self.write(PLUGIN, csproj(reflectornet))
         self.write(SERVER, csproj(reflectornet, signalr="10.0.3",
                                   extra='\n    <PackageReference Include="ModelContextProtocol" Version="1.4.0" />'))
+        self.write(RQL, '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><IsPackable>true</IsPackable></PropertyGroup><ItemGroup>'
+                        '<ProjectReference Include="./../McpPlugin/McpPlugin.csproj" />'
+                        f'<PackageReference Include="com.IvanMurzak.Rql" Version="{rql}" /></ItemGroup></Project>')
         # Test and demo projects ship nothing: their pins and local feeds must not trip the guard.
         self.write("McpPlugin.Tests/McpPlugin.Tests.csproj",
                    '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><IsPackable>false</IsPackable></PropertyGroup>'
@@ -111,10 +116,10 @@ class GuardTests(unittest.TestCase):
         Fixture(self.root)
         pins, problems = guard.run(self.root, fake_registry())
         self.assertEqual([], problems)
-        self.assertEqual({COMMON, PLUGIN, SERVER}, {guard.rel(p.file, self.root) for p in pins})
+        self.assertEqual({COMMON, PLUGIN, SERVER, RQL}, {guard.rel(p.file, self.root) for p in pins})
         self.assertEqual({("com.IvanMurzak.ReflectorNet", "5.5.0"), ("Microsoft.AspNetCore.SignalR.Client", "8.0.15"),
                           ("Microsoft.AspNetCore.SignalR.Client", "10.0.3"), ("R3", "1.3.0"),
-                          ("ModelContextProtocol", "1.4.0")},
+                          ("ModelContextProtocol", "1.4.0"), ("com.IvanMurzak.Rql", "0.5.0")},
                          {(p.package, p.version) for p in pins})
 
     def test_prerelease_reflectornet_and_local_feed_fail(self):
@@ -126,6 +131,10 @@ class GuardTests(unittest.TestCase):
                             "feed '$(MSBuildThisFileDirectory)prerelease-packages'" in m for f, m in problems))
         self.assertFalse(any(f.startswith(("McpPlugin.Tests/", "DemoWebApp/")) for f, _ in problems))
         self.assertEqual(4, len(problems))  # the shared Directory.Build.props is reported once
+
+    def test_prerelease_rql_fails(self):
+        Fixture(self.root, rql="0.5.1-dev.17f1fcd")
+        self.assertEqual([(RQL, "com.IvanMurzak.Rql 0.5.1-dev.17f1fcd is a pre-release version")], self.problems())
 
     def test_feed_problem_points_at_the_property_line(self):
         Fixture(self.root, feed=True)
@@ -146,7 +155,7 @@ class GuardTests(unittest.TestCase):
         registry._fetch = lambda url: calls.append(url) or fetch(url)
         problems = self.problems(registry)
         self.assertEqual(1, len(calls))  # one retry cycle in total, not one per package
-        self.assertEqual(10, len(problems))  # every pin of the three projects
+        self.assertEqual(11, len(problems))  # every pin of the four projects
         self.assertTrue(all("cannot verify on nuget.org" in m for _, m in problems))
 
     def test_msbuild_property_versions_are_resolved(self):
@@ -266,10 +275,10 @@ class GuardTests(unittest.TestCase):
                            "scripts/release_dependency_guard.py)")], self.problems())
 
     def test_this_repository_layout_is_understood(self):
-        """Offline: the real checkout has the three packed projects and the guard finds pins in each."""
+        """Offline: the real checkout has the four packed projects and the guard finds pins in each."""
         pins, problems = guard.collect(guard.ROOT)
         # A superset: under a chain lock, chain_feed.py adds a root Directory.Build.targets override pin.
-        self.assertLessEqual({COMMON, PLUGIN, SERVER}, {guard.rel(p.file, guard.ROOT) for p in pins})
+        self.assertLessEqual({COMMON, PLUGIN, SERVER, RQL}, {guard.rel(p.file, guard.ROOT) for p in pins})
         self.assertFalse([p for p in problems if "update scripts/release_dependency_guard.py" in p.message], problems)
 
 

@@ -19,12 +19,13 @@
   - Register: `builder.Services.WithMcpServer(...)`
   - Middleware: `app.UseMcpPluginServer(...)`
 - **Common (`McpPlugin.Common`)**: Shared utilities like `IDisposableAsync` and `Version` info.
+- **RQL (`McpPlugin.Rql`)**: RQL as the value layer of engine plugins' tools (`RqlHost`, `RqlToolBinding`, `RqlJsonConverter`).
 - **Transports**: Supports `stdio` (local process) and `streamableHttp` (SSE/HTTP).
 
 ## Build and Test
 
 - **Build**: `dotnet build McpPlugin.sln`
-- **Test**: `dotnet test` (Runs `McpPlugin.Tests` and `McpPlugin.Server.Tests`)
+- **Test**: `dotnet test` (Runs `McpPlugin.Tests`, `McpPlugin.Server.Tests` and `McpPlugin.Rql.Tests`)
   - Testing uses **xUnit**, **Shouldly**, and **Moq**.
 - **Automation**: Check `commands/` for the Python maintainer scripts (e.g., `bump_version.py`, `update_reflectornet.py`).
 

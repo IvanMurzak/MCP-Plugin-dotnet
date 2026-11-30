@@ -9,8 +9,8 @@ but a release cut in that state publishes NuGet packages whose dependencies nuge
 satisfy. This guard runs as the FIRST step of `release.yml` and fails the run (dry runs included)
 before anything is built or published while any such pin or feed is left.
 
-What it checks (everything the release publishes: the three NuGet packages packed from
-`McpPlugin.Common`, `McpPlugin` and `McpPlugin.Server`; the GitHub Release ships no binaries):
+What it checks (everything the release publishes: the four NuGet packages packed from
+`McpPlugin.Common`, `McpPlugin`, `McpPlugin.Server` and `McpPlugin.Rql`; the GitHub Release ships no binaries):
   * every NuGet pin of those projects and the `Directory.Build.props` / `Directory.Packages.props` /
     `Directory.Build.targets` above them plus the `.props` / `.targets` / `.nuspec` files in their
     folders, MSBuild `$(Property)` versions resolved: a pre-release version (any `-` suffix), a
@@ -51,6 +51,7 @@ PACKED_PROJECTS = (
     "McpPlugin.Common/McpPlugin.Common.csproj",
     "McpPlugin/McpPlugin.csproj",
     "McpPlugin.Server/McpPlugin.Server.csproj",
+    "McpPlugin.Rql/McpPlugin.Rql.csproj",
 )
 # MSBuild item types that pin a NuGet package version.
 PACKAGE_ITEMS = {"PackageReference", "PackageVersion", "GlobalPackageReference", "PackageDownload"}
@@ -395,7 +396,7 @@ def unknown_packable_projects(root: Path) -> list[Problem]:
 
 
 def collect(root: Path) -> tuple[list[Pin], list[Problem]]:
-    """Every dependency pin and restore source the three published NuGet packages use."""
+    """Every dependency pin and restore source the four published NuGet packages use."""
     problems: list[Problem] = []
     pins: list[Pin] = []
     for relative in PACKED_PROJECTS:
@@ -439,7 +440,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         print(f"  {location}:{line}: {problem.message}")
         if annotate:
             print(f"::error file={location},line={line}::{problem.message}")
-    print("\nPin a published ReflectorNet (and every other dependency), delete prerelease-packages/ and the "
+    print("\nPin a published ReflectorNet and RQL (and every other dependency), delete prerelease-packages/ and the "
           "Directory.Build.props feed (plus its .gitignore exception and Dockerfile.local COPY lines) before releasing.")
     return 1
 
