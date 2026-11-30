@@ -13,6 +13,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using System.Runtime.ExceptionServices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
@@ -68,10 +69,53 @@ namespace com.IvanMurzak.McpPlugin.Rql
             var text = RqlText.Of(value.GetRawText());
             var target = Nullable.GetUnderlyingType(type) ?? type;
             // Digits no double holds keep their value as text.
-            if (value.ValueKind == JsonValueKind.Number && Scalars.IsWide(target) && engine.TryConvertValue(text, type, out result, out error)) return true;
+            if (value.ValueKind == JsonValueKind.Number && Scalars.IsWide(target) && ConvertValue(engine, text, type, out result, out error)) return true;
             // A converter gets the JSON as it is, with every digit. An object as a result shows it ({"$ref": "Node3D#12", "name": …}) is that object (RQL).
-            if (!IsRefObject(value, type) && ReadsJson(engine, target)) return engine.TryConvertValue(value, type, out result, out error);
-            return engine.TryEvaluateValue(text, type, out result, out error);
+            if (!IsRefObject(value, type) && ReadsJson(engine, target)) return ConvertValue(engine, value, type, out result, out error);
+            return Evaluate(engine, text, type, out result, out error);
+        }
+
+        // What the host's code throws is thrown: it is no refusal, so no other reading of the value is tried, and on the main thread it may not throw.
+        internal static bool Evaluate(RqlEngine engine, string text, Type type, out object? result, out string? error)
+        {
+            var ok = engine.TryEvaluateValue(text, type, out result, out error, out var thrown);
+            if (thrown != null) ExceptionDispatchInfo.Capture(thrown).Throw();
+            return ok;
+        }
+
+        internal static bool ConvertValue(RqlEngine engine, object? value, Type type, out object? result, out string? error)
+        {
+            var ok = engine.TryConvertValue(value, type, out result, out error, out var thrown);
+            if (thrown != null) ExceptionDispatchInfo.Capture(thrown).Throw();
+            return ok;
+        }
+
+        private static readonly Regex TooDeep = new Regex("deeper than [0-9]+ levels|nested too deep", RegexOptions.CultureInvariant);
+
+        /// <summary>Brackets or calls on one another as deep as no expression may be: a hostile text, unlike a line of dashes or a path.</summary>
+        private static bool IsNested(string text)
+        {
+            int open = 0, calls = 0;
+            var quote = '\0';
+            for (var i = 0; i < text.Length; i++)
+            {
+                var c = text[i];
+                if (quote != '\0')
+                {
+                    if (c == '\\') i++;
+                    else if (c == quote) quote = '\0';
+                    continue;
+                }
+                if (c == '"' || c == '\'') quote = c;
+                else if (c == '(' || c == '[' || c == '{') open++;
+                else if (c == ')' || c == ']' || c == '}')
+                {
+                    if (open > 0) open--;
+                    if (i + 1 < text.Length && text[i + 1] == '.') calls++;
+                }
+                if (open >= RqlParser.MaxNesting || calls >= Expr.MaxDepth - 1) return true;
+            }
+            return false;
         }
 
         private bool IsRefObject(JsonElement json, Type type)
@@ -86,25 +130,23 @@ namespace com.IvanMurzak.McpPlugin.Rql
             if (TakesText(engine, type, text))
             {
                 // "2020-01-02" would be a subtraction: the text itself first, then what it says as an expression ("36.6" for a number).
-                if (engine.TryConvertValue(Scalars.IsWide(Nullable.GetUnderlyingType(type) ?? type) ? text.Trim() : text, type, out result, out error)) return true;
-                if (engine.TryEvaluateValue(text, type, out result, out var why)) return true;
+                if (ConvertValue(engine, Scalars.IsWide(Nullable.GetUnderlyingType(type) ?? type) ? text.Trim() : text, type, out result, out error)) return true;
+                if (Evaluate(engine, text, type, out result, out var why)) return true;
                 // A call that failed says more than that its text is none.
                 if (text.IndexOf('(') >= 0 && IsExpression(text) && why?.StartsWith(engine.Types.Info(Nullable.GetUnderlyingType(type) ?? type).JsonConverterName + " (", StringComparison.Ordinal) == false) error = why;
                 return false;
             }
             var target = Nullable.GetUnderlyingType(type) ?? type;
             // A text on its own is shown as it is: where any value is taken, "12-3" is no subtraction.
-            if (target == typeof(object) && Parsed(text) is OpExpr { Op: not "neg" }) return engine.TryEvaluateValue(RqlText.Quote(text), type, out result, out error);
-            if (engine.TryEvaluateValue(text, type, out result, out error)) return true; // the declared type: "null" is a value of a Vector3?
+            if (target == typeof(object) && Parsed(text) is OpExpr { Op: not "neg" }) return Evaluate(engine, RqlText.Quote(text), type, out result, out error);
+            if (Evaluate(engine, text, type, out result, out error)) return true; // the declared type: "null" is a value of a Vector3?
             if (error?.EndsWith(RqlEngine.DestroyedValue, StringComparison.Ordinal) == true) return false;
-            // Too deep to be read: no name either, unless it is a line ("--------") or a path.
-            var deep = error != null && TooDeep.IsMatch(error);
-            if (deep && (IsLiteral(text) || text.IndexOf('(') >= 0)) return false;
+            if (error != null && TooDeep.IsMatch(error) && IsNested(text)) return false; // no name either
             // A reference that did not resolve is an error, never a name or a path; so is what a result shows of another value.
             if (ReferenceCall.IsMatch(text) || IsReference(engine, text, target) || IsValue(engine, text, target, ref error)) return false;
             // Not an expression (e.g. "Root/Lamp" reads as a division): the text itself is the value.
-            if (engine.TryEvaluateValue(RqlText.Quote(text), type, out result, out var textError)) return true;
-            if (!deep && ExplainsPlainText && !IsLiteral(text) && (error == MissingValue || !IsExpression(text))) error = textError;
+            if (Evaluate(engine, RqlText.Quote(text), type, out result, out var textError)) return true;
+            if (ExplainsPlainText && !IsLiteral(text) && (error == MissingValue || !IsExpression(text))) error = textError;
             return false;
         }
 
@@ -119,10 +161,6 @@ namespace com.IvanMurzak.McpPlugin.Rql
 
         // An enum's names are RQL's too, and an adapter of values takes RQL values.
         private static bool ReadsJson(RqlEngine engine, Type target) => !target.IsEnum && engine.Types.Info(target).JsonConverterName != null && !HasAdapters(engine, target);
-
-        // RqlEngine.TryEvaluateValue / TryConvertValue: what a host's code threw.
-        private static readonly Regex Thrown = new Regex(@"^\w*Exception: ", RegexOptions.CultureInvariant);
-        private static readonly Regex TooDeep = new Regex("deeper than [0-9]+ levels|more than [0-9]+ operators|nested too deep", RegexOptions.CultureInvariant);
 
         private static bool IsLiteral(string text)
         {
@@ -247,11 +285,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
             if (IsPlainValue(target) && IsPlainJson(json) && !IsRefObject(json, target))
             {
                 // What may only be read on the main thread the first time (the names of an enum in an editor): again there.
-                try
-                {
-                    if (TryFromJson(EngineForPlainValuesNow, json, type, target, out var result, out var refusal, out var threw)) return result;
-                    if (!threw) throw new JsonException(refusal);
-                }
+                try { return TryFromJson(EngineForPlainValuesNow, json, type, target, out var result, out var refusal) ? result : throw new JsonException(refusal); }
                 catch (Exception e) when (!(e is OutOfMemoryException || e is JsonException)) { }
             }
             return FromJsonOnMainThread(json.Clone(), type, target); // its own copy: the caller may dispose the document
@@ -265,19 +299,17 @@ namespace com.IvanMurzak.McpPlugin.Rql
             RunOnMainThread(() =>
             {
                 var engine = EngineNow;
-                try { TryFromJson(engine, json, type, target, out result, out refusal, out _); }
+                try { TryFromJson(engine, json, type, target, out result, out refusal); }
                 catch (Exception e) when (!(e is OutOfMemoryException)) { refusal = RefusalOf(engine, e.GetBaseException().Message, target); }
             });
             return refusal == null ? result : throw new JsonException(refusal);
         }
 
-        /// <param name="threw">Code of the host failed: the reason is its exception.</param>
-        private bool TryFromJson(RqlEngine engine, JsonElement json, Type type, Type target, out object? result, out string? refusal, out bool threw)
+        private bool TryFromJson(RqlEngine engine, JsonElement json, Type type, Type target, out object? result, out string? refusal)
         {
             string? error;
             var ok = TryEvaluate(engine, json, type, out result, out error) || TryNumberAsText(engine, json, type, target, out result)
-                || (TryFiniteForm(engine, json, target, out var finite) && engine.TryEvaluateValue(finite, type, out result, out error));
-            threw = !ok && error != null && Thrown.IsMatch(error);
+                || (TryFiniteForm(engine, json, target, out var finite) && Evaluate(engine, finite, type, out result, out error));
             refusal = ok ? null : RefusalOf(engine, error, target);
             return ok;
         }

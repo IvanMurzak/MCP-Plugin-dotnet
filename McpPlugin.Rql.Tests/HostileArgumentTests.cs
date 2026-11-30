@@ -54,11 +54,11 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
             return result.ShouldNotBeNull();
         }
 
-        private static void ShouldBeRefused(string answer, string what)
+        private static void ShouldBeRefused(string answer, string what, int most = 2_000)
         {
             answer.ShouldStartWith("Error: ", Case.Sensitive, what);
             answer.ShouldContain("'value'", Case.Sensitive, what);
-            answer.Length.ShouldBeLessThan(2_000, what);
+            answer.Length.ShouldBeLessThan(most, what);
         }
 
         [Theory, MemberData(nameof(Cases))]
@@ -67,10 +67,11 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
             foreach (var type in Types)
             {
                 // Operators alone are a text where any value is taken ("12-3", a line of dashes).
-                if (type == typeof(object) && name is "operators" or "negations") continue;
+                var operators = name is "operators" or "negations";
+                if (type == typeof(object) && operators) continue;
                 var answer = Call(type, Json(Texts[name](n)));
-                ShouldBeRefused(answer, type.Name);
-                answer.ShouldMatch("deeper than|more than|nested too deep", type.Name);
+                ShouldBeRefused(answer, type.Name, operators ? int.MaxValue : 2_000); // a name that is none is told by the host's own text
+                if (!operators) answer.ShouldMatch("deeper than|more than|nested too deep", type.Name);
             }
         }
 
@@ -87,6 +88,7 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
 
         // What is no expression to anyone stays the text it is.
         [Theory, InlineData("--------------------------------------------------------------------------------"), InlineData("a/b/c/d/e/f/g/h/i/j/k/l/m/n/o/p/q/r/s/t/u/v/w/x/y/z/a/b/c/d/e/f/g/h/i/j/k/l/m/n/o/p/q/r/s/t/u/v/w/x/y/z/a/b/c/d/e/f/g/h/i/j/k/l/m/n/o/p/q/r/s/t/u/v/w/x/y/z/a/b/c/d/e/f/g/h/i/j/k/l/m/n/o/p/q/r/s/t/u/v/w/x/y/z/a/b/c/d/e/f/g/h/i/j/k/l/m/n/o/p/q/r/s/t/u/v/w/x/y/z")]
+        [InlineData("---------------------------------------- Build (Release) ----------------------------------------"), InlineData("[----------------------------------------] x"), InlineData("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! wow (x)")]
         public void ALineIsAText(string text)
         {
             Call(typeof(object), Json(text)).ShouldBe("Success: " + text);

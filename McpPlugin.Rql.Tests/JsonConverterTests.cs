@@ -388,12 +388,23 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
 
         [Theory]
         [InlineData(false, "(1, 2, 3)")]
-        [InlineData(true, "!InvalidOperationException: only on the main thread. Expected Vec3 — Vec3: [x, y, z]")]
+        [InlineData(true, "!only on the main thread. Expected Vec3 — Vec3: [x, y, z]")]
         public void WhatThrowsElsewhereIsConvertedOnTheMainThread(bool always, string expected)
         {
             var host = new MainThreadEngineHost();
             host.Rql!.AddAdapter(new OnceOnMainAdapter { OnMain = () => host.OnMain, Always = always });
             Read("[1, 2, 3]", typeof(Vec3), Options(host)).ShouldBe(expected);
+            host.MainCalls.ShouldBe(1);
+        }
+
+        // As an argument of a tool, too; what a text means is not read another way because its adapter threw.
+        [Theory, InlineData(typeof(Vec3), "[1, 2, 3]"), InlineData(typeof(Vec3), "\"[1, 2, 3]\""), InlineData(typeof(List<Vec3>), "[[1, 2, 3]]")]
+        public void AnArgumentIsConvertedOnTheMainThreadToo(Type type, string json)
+        {
+            var host = new MainThreadEngineHost();
+            host.Rql!.AddAdapter(new OnceOnMainAdapter { OnMain = () => host.OnMain });
+            Calls.TryConvert(new RqlToolBinding(host), type, json, out var value).ShouldBeTrue();
+            (value is List<Vec3> list ? list[0] : value).ShouldBe(new Vec3(1, 2, 3));
             host.MainCalls.ShouldBe(1);
         }
 

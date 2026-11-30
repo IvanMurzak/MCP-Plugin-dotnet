@@ -174,7 +174,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
             string? error = null, expected = null;
             Host.Run(Host.IsPlainArgument(type, buffer ? default : value), engine =>
             {
-                var ok = buffer ? engine.TryConvertValue(RqlText.TextOrRaw(value), type, out result, out error) : Host.TryEvaluate(engine, value, type, out result, out error);
+                var ok = buffer ? RqlHost.ConvertValue(engine, RqlText.TextOrRaw(value), type, out result, out error) : Host.TryEvaluate(engine, value, type, out result, out error);
                 expected = ok ? null : Host.TypeText(engine, type);
                 return true;
             });
@@ -190,7 +190,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
             string? expected = null;
             Host.Run(Host.IsPlainArgument(parameter.ParameterType, default), engine =>
             {
-                expected = engine.TryConvertValue(null, parameter.ParameterType, out result, out _) ? null : Host.TypeText(engine, parameter.ParameterType);
+                expected = RqlHost.ConvertValue(engine, null, parameter.ParameterType, out result, out _) ? null : Host.TypeText(engine, parameter.ParameterType);
                 return true;
             });
             return expected == null ? result : throw Refused(parameter, "null is not allowed", expected);
@@ -265,12 +265,11 @@ namespace com.IvanMurzak.McpPlugin.Rql
             Host.Run(Host.IsPlainResult(value), engine =>
             {
                 var presented = engine.Present(value, declared);
-                // The value itself could not be shown: one part of a value that could not is an error cell of it.
-                ok = presented.Ok && !(presented.Items is { Count: 1 } only && !IsList(engine.Types.Info(value.GetType())) && only[0] is JsonObject { Count: 1 } cell && cell.ContainsKey("$error") && presented.CellErrors.Count > 0);
                 // One object (not a list) reads as the object itself, without a "1 result" header.
-                shown = presented.Ok && !IsList(engine.Types.Info(value.GetType())) && presented.Items is { Count: 1 } one
-                    ? AgentFormat.Cell(one[0]) + Shortened(presented)
-                    : Show(presented);
+                var isOne = presented.Ok && presented.Items is { Count: 1 } && !IsList(engine.Types.Info(value.GetType()));
+                // The value itself could not be shown (a part that could not is an error cell of it).
+                ok = presented.Ok && !(isOne && presented.CellErrors.Count > 0 && presented.Items![0] is JsonObject { Count: 1 } cell && cell["$error"] is JsonValue);
+                shown = isOne ? AgentFormat.Cell(presented.Items![0]) + Shortened(presented) : Show(presented);
                 foreach (var note in presented.CellErrors) shown += "\nnote: error cell " + note;
                 return ok && presented.CellErrors.Count == 0 && presented.Diagnostics.All(d => d.Code != "getter-threw"); // else once more on the main thread
             });
