@@ -36,8 +36,8 @@ namespace com.IvanMurzak.McpPlugin.Rql
         /// <summary>
         /// The engine for values that need no main thread: arguments that are numbers, bools, texts, enums, dates, ids (and lists
         /// of them) or <see cref="IsPlainValue">plain values</see>, and results of plain data. Read on any thread; by default the engine last read on the
-        /// main thread (<see cref="Engine"/> before that). What describes types (<see cref="RqlEngine.TypeDisplayName"/>) is
-        /// asked on that thread then; where converting throws, the main thread is used. A tool must not
+        /// main thread (<see cref="Engine"/> before that). What the host says of types (<see cref="RqlEngine.TypeDisplayName"/>, excluded types, the literal kinds of
+        /// <see cref="MutationPolicy"/>) is asked on that thread then, from the type alone; where converting throws, the main thread is used. A tool must not
         /// return collections that another thread goes on changing.
         /// </summary>
         protected internal virtual RqlEngine EngineForPlainValues => _lastEngine ?? Engine;
@@ -111,8 +111,9 @@ namespace com.IvanMurzak.McpPlugin.Rql
         // ------------------------------------------------------------ arguments
 
         /// <summary>
-        /// Whether the JSON object <c>{"$ref": "Node3D#12", …}</c>, the form results show objects in, is that object where
-        /// <paramref name="type"/> is expected. Not for a type whose own data may have a <c>$ref</c> key (a dictionary).
+        /// Whether the JSON object <c>{"$ref": "Node3D#12", …}</c>, the form results show objects in, may be that object where
+        /// <paramref name="type"/> is expected, so that it is converted on the main thread and never given to the type's JSON converter; RQL decides
+        /// what it is. Not for a type whose own data may have a <c>$ref</c> key (a dictionary).
         /// </summary>
         protected internal virtual bool AcceptsRefObject(Type type) => IsEngineObject(type);
 

@@ -239,8 +239,9 @@ namespace com.IvanMurzak.McpPlugin.Rql
         // What a method gives the agent: the value a task has, not the task.
         private static Type Returned(MethodInfo method)
         {
-            var type = method.ReturnType;
-            return type.IsGenericType && (type.GetGenericTypeDefinition() == typeof(Task<>) || type.GetGenericTypeDefinition() == typeof(ValueTask<>)) ? type.GetGenericArguments()[0] : type;
+            for (var type = method.ReturnType; type != null; type = type.BaseType)
+                if (type.IsGenericType && (type.GetGenericTypeDefinition() == typeof(Task<>) || type.GetGenericTypeDefinition() == typeof(ValueTask<>))) return type.GetGenericArguments()[0];
+            return method.ReturnType;
         }
 
         /// <summary>
@@ -291,6 +292,12 @@ namespace com.IvanMurzak.McpPlugin.Rql
             var sb = new StringBuilder();
             sb.Append(items.Count).Append(" results");
             if (r.Total is long total && total > items.Count) sb.Append(" (of ").Append(total).Append(')');
+            // The type all of them have (the method says another one), once.
+            if (columns.Count > 2 && items[0]!["$type"]?.ToString() is string type && items.All(i => i!["$type"]?.ToString() == type))
+            {
+                sb.Append(" of $type ").Append(AgentFormat.NestedText(type));
+                columns.Remove("$type");
+            }
             sb.Append('\n').Append(string.Join("|", columns));
             foreach (var row in items.Cast<JsonObject>())
                 sb.Append('\n').Append(string.Join("|", columns.Select(c => row.TryGetPropertyValue(c, out var v) ? compact.RowCell(v) : "")));

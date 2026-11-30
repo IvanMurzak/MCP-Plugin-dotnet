@@ -82,13 +82,13 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
                 foreach (var value in new object[] { new Thing { Count = 1, Parts = new() { new() } }, new[] { new Thing(), new Thing() }, Kind.Two, new List<Kind> { Kind.One }, new { a = 1 }, FakeHost.Lamp, new Vec3(1, 2, 3), 5 })
                     binding.TryPresent(value, out _).ShouldBeTrue();
                 // What names types and looks them up.
-                foreach (var declared in new[] { typeof(Base), typeof(object) })
-                {
-                    binding.TryPresent(new Derived { N = 1 }, declared, out var text).ShouldBeTrue();
-                    text.ShouldStartWith("{$type:");
-                    Calls.TryConvert(binding, declared, JsonSerializer.Serialize(text), out var back).ShouldBeTrue();
-                    back!.GetType().Name.ShouldBe(nameof(Derived)); // for any value, the copy that stays
-                }
+                binding.TryPresent(new Derived { N = 1 }, typeof(Base), out var text).ShouldBeTrue();
+                text.ShouldStartWith("{$type:");
+                Calls.TryConvert(binding, typeof(Base), JsonSerializer.Serialize(text), out var back).ShouldBeTrue();
+                back.ShouldBeOfType<Derived>();
+                // For any value a name finds the copy that stays: the other one shows none.
+                binding.TryPresent(new Derived { N = 1 }, typeof(object), out var any).ShouldBeTrue();
+                Calls.TryConvert(binding, typeof(object), JsonSerializer.Serialize("{$type: \"" + typeof(Derived).FullName + "\"}"), out _).ShouldBeTrue();
                 Calls.TryConvert(binding, typeof(NodeName), "\"Enemy#2\"", out _).ShouldBeTrue();
                 foreach (var (type, json) in new[] { (typeof(Thing), "{\"Count\": 1, \"Kind\": \"Two\", \"Map\": {\"a\": \"One\"}}"), (typeof(Kind), "\"One\""), (typeof(List<Thing>), "[{\"Count\": 2}]"), (typeof(Vec3), "[1, 2, 3]"), (typeof(int), "5") })
                     Calls.TryConvert(binding, type, json, out _).ShouldBeTrue();

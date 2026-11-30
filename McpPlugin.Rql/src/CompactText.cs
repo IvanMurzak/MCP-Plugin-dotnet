@@ -17,7 +17,6 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using global::Rql.Execution;
-using global::Rql;
 
 namespace com.IvanMurzak.McpPlugin.Rql
 {
@@ -95,7 +94,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
                     return "[" + string.Join(", ", a.Select(i => Inline(i, nested: true))) + "]";
                 case JsonValue v when v.GetValueKind() == JsonValueKind.String:
                     var s = v.GetValue<string>();
-                    if (nested) return AgentFormat.NestedText(s, t => ToolText.Quote(t, Escaping)); // as RQL shows a value
+                    if (nested) return AgentFormat.NestedText(s, t => RqlText.Of(ToolText.Quote(t, Escaping))); // as RQL shows a value
 
                     var quoted = ToolText.Quote(s, Escaping);
                     return NeedsQuotes(s, quoted) ? quoted : s;
@@ -112,7 +111,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
             quoted.Length != s.Length + 2;
 
         private string Key(string key, bool nested = false) =>
-            nested && (key.IndexOf('-') >= 0 || !RqlParser.IsName(key)) ? ToolText.Quote(key, Escaping)
+            nested ? AgentFormat.NestedKey(key, k => RqlText.Of(ToolText.Quote(k, Escaping)))
             : key.Length > 0 && (char.IsLetter(key[0]) || key[0] == '_' || key[0] == '$') && key.All(c => char.IsLetterOrDigit(c) || c == '_' || c == '$')
                 ? key : ToolText.Quote(key, Escaping);
 

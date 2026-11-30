@@ -19,6 +19,7 @@ using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging;
 using global::Rql;
 using global::Rql.Execution;
+using global::Rql.Parsing;
 using TypeInfo = global::Rql.Execution.TypeInfo;
 
 namespace com.IvanMurzak.McpPlugin.Rql
@@ -68,7 +69,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
             var target = Nullable.GetUnderlyingType(type) ?? type;
             // Digits no double holds keep their value as text.
             if (value.ValueKind == JsonValueKind.Number && Scalars.IsWide(target) && engine.TryConvertValue(text, type, out result, out error)) return true;
-            // A converter gets the JSON as it is, with every digit; an object as a result shows it ({"$ref": "Node3D#12", "name": …}) is that object (RQL).
+            // A converter gets the JSON as it is, with every digit. An object as a result shows it ({"$ref": "Node3D#12", "name": …}) is that object (RQL).
             if (!IsRefObject(value, type) && ReadsJson(engine, target)) return engine.TryConvertValue(value, type, out result, out error);
             return engine.TryEvaluateValue(text, type, out result, out error);
         }
@@ -91,9 +92,12 @@ namespace com.IvanMurzak.McpPlugin.Rql
                 if (text.IndexOf('(') >= 0 && IsExpression(text) && why?.StartsWith(engine.Types.Info(Nullable.GetUnderlyingType(type) ?? type).JsonConverterName + " (", StringComparison.Ordinal) == false) error = why;
                 return false;
             }
+            var target = Nullable.GetUnderlyingType(type) ?? type;
+            // A text on its own is shown as it is: where any value is taken, "12-3" is no subtraction.
+            if (target == typeof(object) && Parsed(text) is OpExpr { Op: not "neg" }) return engine.TryEvaluateValue(RqlText.Quote(text), type, out result, out error);
             if (engine.TryEvaluateValue(text, type, out result, out error)) return true; // the declared type: "null" is a value of a Vector3?
-            // A reference that did not resolve is an error, never a name or a path; so is a value that does not fit.
-            if (ReferenceCall.IsMatch(text) || ObjectLiteral.IsMatch(text)) return false;
+            // A reference that did not resolve is an error, never a name or a path; so is what a result shows of another value.
+            if (ReferenceCall.IsMatch(text) || engine.IsReference(text, target) || IsValue(text, type, ref error)) return false;
             // Not an expression (e.g. "Root/Lamp" reads as a division): the text itself is the value.
             if (engine.TryEvaluateValue(RqlText.Quote(text), type, out result, out var textError)) return true;
             if (ExplainsPlainText && !IsLiteral(text) && (error == MissingValue || !IsExpression(text))) error = textError;
@@ -106,7 +110,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
             var target = Nullable.GetUnderlyingType(type) ?? type;
             if (!Scalars.IsWide(target) && !ReadsJson(engine, target)) return false;
             var start = text.TrimStart();
-            return start.Length > 0 && start[0] != '{' && start[0] != '[' && start[0] != '"' && start[0] != '\'' && start.TrimEnd() != "null" && !ReferenceCall.IsMatch(text);
+            return start.Length > 0 && start[0] != '{' && start[0] != '[' && start[0] != '"' && start[0] != '\'' && start.TrimEnd() != "null" && !ReferenceCall.IsMatch(text) && !engine.IsReference(text, target);
         }
 
         // An enum's names are RQL's too, and an adapter takes RQL values.
@@ -118,10 +122,37 @@ namespace com.IvanMurzak.McpPlugin.Rql
             return literal.Length > 0 && (literal[0] == '{' || literal[0] == '[');
         }
 
-        private static bool IsExpression(string text)
+        private static bool IsExpression(string text) => Parsed(text) != null;
+
+        private static Expr? Parsed(string text)
         {
-            try { RqlParser.ParseValue(text); return true; }
-            catch (Exception) { return false; }
+            try { return RqlParser.ParseValue(text); }
+            catch (Exception) { return null; }
+        }
+
+        // The first line of a list of results, a text that was shortened.
+        private static readonly Regex Results = new Regex(@"^\s*[0-9]+ (results?|of [0-9]+ \()[^\n]*\n", RegexOptions.CultureInvariant);
+        private static readonly Regex Marker = new Regex(@"…(\+([0-9]+|\?))?[\]}\s]*$", RegexOptions.CultureInvariant);
+
+        /// <summary>Whether a text is what results show of a value with parts, of several, of an error or of what was left out: no name, no path.</summary>
+        private static bool IsValue(string text, Type type, ref string? error)
+        {
+            var is_ = Parsed(text) switch
+            {
+                ObjectExpr _ => true,
+                ListExpr list => list.Items.Any(i => !(i is PathExpr { On: null } word && word.Segments.Count == 1)), // "[Managers]" may be a name
+                // As written: "Enemy#2", which is read as a reference too, may be a name (RqlEngine.IsReference).
+                CallExpr call => call.On == null && (call.Name == "ref" || call.Name == "error") && !ReferenceText.TryParse(text, out _, out var _),
+                LitExpr literal => literal.Value is string,
+                null => ObjectLiteral.IsMatch(text),
+                _ => false,
+            };
+            if (!is_ && (Results.IsMatch(text) || Marker.IsMatch(text)))
+            {
+                is_ = true;
+                error = "the text of a result that was shortened or has several values is no value: give one whole value";
+            }
+            return is_;
         }
 
         /// <summary>One type as the agent sees it in a tool's schema (for error messages).</summary>

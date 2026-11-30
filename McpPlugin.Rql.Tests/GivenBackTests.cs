@@ -34,6 +34,8 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
             public static ValueTask<Animal> Soon() => new ValueTask<Animal>(new Dog { Age = 3 });
             public static object Any() => new Dog { Age = 3 };
             public static Dog Exact() => new Dog { Age = 3 };
+            public static Animal[] Same() => new Animal[] { new Dog { Age = 3 }, new Dog { Age = 4 } };
+            public static object Untyped() => new List<Dog> { new Dog { Age = 3 }, new Dog { Age = 4 } };
             public static List<Animal> Many() => new List<Animal> { new Dog { Age = 3 } };
         }
 
@@ -62,6 +64,8 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
         [InlineData(nameof(Tools.Soon), typeof(Animal), "{$type:Dog,")]
         [InlineData(nameof(Tools.Any), typeof(object), "{$type:\"com.IvanMurzak.McpPlugin.Rql.Tests.GivenBackTests+Dog\",")]
         [InlineData(nameof(Tools.Exact), typeof(Dog), "{Age:3,")]
+        [InlineData(nameof(Tools.Same), null, "2 results of $type Dog\nAge|Bark|Chip\n3|a b|")]
+        [InlineData(nameof(Tools.Untyped), null, "2 results of $type \"com.IvanMurzak.McpPlugin.Rql.Tests.GivenBackTests+Dog\"\nAge|")]
         [InlineData(nameof(Tools.Many), null, "1 result\n{$type:Dog,")]
         public void AResultOfAnotherTypeThanTheMethodReturnsNamesIt(string tool, Type? type, string start)
         {
@@ -100,6 +104,27 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
         [InlineData("{Text: Root/Lamp}", "!missing")]
         [InlineData("[{Text: \"a\"}]", "!expected NodeName")]
         [InlineData("{\"a b\": 1}", "!no member 'a b'")]
+        [InlineData("[FakeNode#9(Gone)]", "!")]
+        [InlineData("[FakeNode#1(Lamp)]", "!")]
+        [InlineData("[ref(\"FakeNode#9\")]", "!")]
+        [InlineData("[\"a\",\"b\"]", "!")]
+        [InlineData("[0, 0, 0]", "!")]
+        [InlineData("( ref(\"FakeNode#9\") )", "!does not resolve")]
+        [InlineData("{`a`: 1}", "!no member 'a'")]
+        [InlineData("error(getter-threw)", "!")]
+        [InlineData("…", "!shortened")]
+        [InlineData("…+3", "!shortened")]
+        [InlineData("\"Root\"…+12", "!shortened")]
+        [InlineData("Root/La…+12", "!shortened")]
+        [InlineData("[a,b,…+3]", "!")]
+        [InlineData("[…]", "!")]
+        [InlineData("1 result\nFakeNode#1(Lamp)", "!")]
+        [InlineData("2 results\nname|count\na|1\nb|2", "!shortened")]
+        [InlineData("FakeNode#1(2)/Bulb", "!")]
+        [InlineData("FakeNode#1 copy", "!")]
+        [InlineData("\"ref(\\\"FakeNode#1\\\")\"", "!without quotes")]
+        [InlineData("{$ref: \"Lamp\"}", "!malformed reference 'Lamp'")]
+        [InlineData("12 results", "12 results")]
         [InlineData("Enemy#2", "Enemy#2")]
         [InlineData("Root/Lamp", "Root/Lamp")]
         [InlineData("[Managers]/Player", "[Managers]/Player")]
@@ -121,6 +146,79 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
             Given(typeof(FakeNode[]), "[{\"$ref\": \"FakeNode#1\"}]").ShouldBeOfType<FakeNode[]>()[0].ShouldBeSameAs(FakeHost.Lamp);
             Refused(typeof(FakeNode), "{\"$ref\": \"FakeNode#1\", \"Name\": \"Other\", \"Id\": 1}").ShouldContain("Name of FakeNode#1 is another value now");
             Refused(typeof(NodeName), "{\"$ref\": \"FakeNode#9\"}").ShouldContain("does not resolve");
+        }
+
+        // Nested texts too, as an agent gives a list of shown elements.
+        [Theory]
+        [InlineData("[\"ref(\\\"FakeNode#1\\\")\"]", "without quotes")]
+        [InlineData("[\"FakeNode#9(Gone)\"]", "does not resolve")]
+        public void NestedReferencesAreNoNames(string json, string why) => Refused(typeof(NodeName[]), json).ShouldContain(why);
+
+        // Where any value is taken: a text is that text, a reference is an object or refused.
+        [Theory]
+        [InlineData("2020-01-02", "2020-01-02")]
+        [InlineData("12-3", "12-3")]
+        [InlineData("a/b", "a/b")]
+        [InlineData("-5", -5d)]
+        [InlineData("5", 5d)]
+        [InlineData("Enemy#2", "Enemy#2")]
+        public void AnyValueOfAText(string text, object expected) => Given(typeof(object), Json(text)).ShouldBe(expected);
+
+        [Fact]
+        public void AnyValueOfAReference()
+        {
+            Given(typeof(object), Json("FakeNode#1(Lamp)")).ShouldBeSameAs(FakeHost.Lamp);
+            Given(typeof(List<object>), Json("[FakeNode#1(Lamp)]")).ShouldBeOfType<List<object?>>()[0].ShouldBeSameAs(FakeHost.Lamp);
+            foreach (var (type, text) in new[] { (typeof(object), "FakeNode#9(Gone)"), (typeof(object), "FakeNode#9"), (typeof(object), "Gone#9(x)"), (typeof(List<object>), "[FakeNode#9(Gone)]"), (typeof(object[]), "[FakeNode#9(Gone)]") })
+                Refused(type, Json(text)).ShouldContain("does not resolve");
+        }
+
+        // An object of the host's is never read by its class's converter.
+        [System.Text.Json.Serialization.JsonConverter(typeof(MarkedConverter))]
+        public sealed class Marked : FakeNode { }
+        public sealed class MarkedConverter : System.Text.Json.Serialization.JsonConverter<Marked>
+        {
+            public override Marked Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options) { reader.Skip(); return new Marked { Id = -77 }; }
+            public override void Write(Utf8JsonWriter writer, Marked value, JsonSerializerOptions options) => writer.WriteStringValue("x");
+        }
+        [System.Text.Json.Serialization.JsonConverter(typeof(WordConverter))]
+        public sealed class Word { public string Text = ""; }
+        public sealed class WordConverter : System.Text.Json.Serialization.JsonConverter<Word>
+        {
+            public override Word Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options) => new Word { Text = reader.GetString()! };
+            public override void Write(Utf8JsonWriter writer, Word value, JsonSerializerOptions options) => writer.WriteStringValue(value.Text);
+        }
+
+        [Fact]
+        public void ConvertersAndReferences()
+        {
+            var marked = new Marked { Id = 5, Name = "M" };
+            var host = new FakeHost();
+            host.Rql!.ResolveStableRef = (type, id) => id == "5" ? marked : null;
+            var binding = new RqlToolBinding(host);
+            foreach (var json in new[] { "{\"$ref\": \"Marked#5\"}", "\"Marked#5\"", "\"Marked#5(M)\"", "\"ref(\\\"Marked#5\\\")\"" })
+            {
+                Calls.TryConvert(binding, typeof(Marked), json, out var value).ShouldBeTrue();
+                value.ShouldBeSameAs(marked);
+            }
+            Should.Throw<ArgumentException>(() => Calls.TryConvert(binding, typeof(Word), "\"FakeNode#9(Gone)\"", out _));
+            Given(typeof(Word), "\"a b\"").ShouldBeOfType<Word>().Text.ShouldBe("a b");
+        }
+
+        public sealed class Work<T> : Task<T> { public Work(T value) : base(() => value) { RunSynchronously(); } }
+        public static Work<Animal> Worked() => new Work<Animal>(new Dog());
+
+        [Fact]
+        public void ATasksValueNamesItsType() =>
+            Calls.Text(Binding.Result(typeof(GivenBackTests).GetMethod(nameof(Worked))!, new Dog())!).ShouldStartWith("{$type:Dog,");
+
+        [Fact]
+        public void EscapesOfJsonReadBack()
+        {
+            var binding = new RqlToolBinding(new FakeHost()) { Escaping = ToolTextEscaping.Json };
+            var response = new ResponseCallTool { StructuredContent = JsonNode.Parse("{\"of\": {\"b\": \"a\\b\\f/b\"}}")!, Content = new List<ContentBlock>() };
+            var shown = Calls.Text(binding.Result(typeof(Tools).GetMethod(nameof(Tools.Any))!, response)!).Substring("of: ".Length);
+            Given(typeof(Dictionary<string, string>), Json(shown)).ShouldBeOfType<Dictionary<string, string>>()["b"].ShouldBe("a\b\f/b");
         }
 
         // A result the tool built itself: what is inside a value is written as RQL writes it, what stands alone as it is.
