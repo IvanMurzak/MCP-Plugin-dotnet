@@ -56,11 +56,18 @@ namespace com.IvanMurzak.McpPlugin.Server
         public async Task<ResponseData<ResponseResourceContent[]>> RunResourceContent(RequestResourceContent requestData, CancellationToken cancellationToken = default)
         {
             using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(_cancellationTokenSource.Token, cancellationToken);
-            cancellationToken = linkedCts.Token;
-
-            return await CatalogAwareInvoke.SendAsync<RequestResourceContent, ResponseResourceContent[]>(
-                _logger, _remoteAppContext, nameof(IClientResourceHub.RunResourceContent), requestData, _dataArguments.PluginTimeoutMs,
-                retryAfterDelivery: true, _strategy, _catalog, cancellationToken);
+            string? sentTo = null;
+            try
+            {
+                return await CatalogAwareInvoke.SendAsync<RequestResourceContent, ResponseResourceContent[]>(
+                    _logger, _remoteAppContext, nameof(IClientResourceHub.RunResourceContent), requestData, _dataArguments.PluginTimeoutMs,
+                    retryAfterDelivery: true, _strategy, _catalog, linkedCts.Token, connectionId => sentTo = connectionId);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                PluginCallCancellation.Send(_logger, _remoteAppContext, sentTo, requestData.RequestID);
+                throw;
+            }
         }
 
         public Task<ResponseData<ResponseListResource[]>> RunListResources(RequestListResources requestData) => RunListResources(requestData, default);

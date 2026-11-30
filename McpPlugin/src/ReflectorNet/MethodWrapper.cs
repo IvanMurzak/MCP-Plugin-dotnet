@@ -18,6 +18,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
+using com.IvanMurzak.McpPlugin;
 using com.IvanMurzak.ReflectorNet.Utils;
 using Microsoft.Extensions.Logging;
 
@@ -111,36 +112,7 @@ namespace com.IvanMurzak.ReflectorNet
             //     ? $"Invoke method: {_methodInfo.ReturnType.Name} {_methodInfo.Name}({string.Join(", ", namedParameters!.Select(x => $"{x.Value?.GetType()?.Name ?? StringUtils.Null} {x.Key}"))})"
             //     : $"Invoke method: {_methodInfo.ReturnType.Name} {_methodInfo.Name}()");
 
-            PrintParameters(finalParameters);
-
-            // Invoke the method (static or instance)
-            var result = _methodInfo.Invoke(instance, finalParameters);
-
-            // Handle Task, Task<T>, or synchronous return types
-            if (result is Task task)
-            {
-                await task
-                    .WithCancellation(cancellationToken)
-                    .ConfigureAwait(continueOnCapturedContext: false);
-
-                // If it's a Task<T>, extract the result
-                var resultProperty = task.GetType().GetProperty(nameof(Task<int>.Result));
-                return resultProperty?.GetValue(task);
-            }
-            else if (result is ValueTask valueTask)
-            {
-                await valueTask
-                    .AsTask()
-                    .WithCancellation(cancellationToken)
-                    .ConfigureAwait(continueOnCapturedContext: false);
-
-                // If it's a ValueTask<T>, extract the result
-                var resultProperty = valueTask.GetType().GetProperty(nameof(ValueTask<int>.Result));
-                return resultProperty?.GetValue(valueTask);
-            }
-
-            // For synchronous methods, return the result directly
-            return result;
+            return await InvokeMethod(instance, finalParameters, cancellationToken).ConfigureAwait(false);
         }
 
         public virtual async Task<object?> InvokeDict(IReadOnlyDictionary<string, object?>? namedParameters, CancellationToken cancellationToken = default)
@@ -156,30 +128,83 @@ namespace com.IvanMurzak.ReflectorNet
             //         ? $"Invoke method: {_methodInfo.ReturnType.Name} {_methodInfo.Name}({string.Join(", ", namedParameters!.Select(x => $"{x.Value?.GetType()?.Name ?? "null"} {x.Key}"))})"
             //         : $"Invoke method: {_methodInfo.ReturnType.Name} {_methodInfo.Name}()");
 
-            PrintParameters(finalParameters);
+            return await InvokeMethod(instance, finalParameters, cancellationToken).ConfigureAwait(false);
+        }
 
-            // Invoke the method (static or instance)
-            var result = _methodInfo.Invoke(instance, finalParameters);
-
-            // Handle Task, Task<T>, or synchronous return types
-            if (result is Task task)
+        private async Task<object?> InvokeMethod(object? instance, object?[]? parameters, CancellationToken cancellationToken)
+        {
+            var linked = PassCancellationToken(parameters, cancellationToken);
+            Task? task = null;
+            try
             {
+                PrintParameters(parameters);
+
+                // Invoke the method (static or instance)
+                var result = _methodInfo.Invoke(instance, parameters);
+
+                // For synchronous methods, return the result directly
+                task = AsTask(result);
+                if (task == null)
+                    return result;
+
                 await task
                     .WithCancellation(cancellationToken)
                     .ConfigureAwait(continueOnCapturedContext: false);
 
-                // If it's a Task<T>, extract the result
-                var resultProperty = task.GetType().GetProperty(nameof(Task<int>.Result));
-                return resultProperty?.GetValue(task);
+                // If it's a Task<T> or ValueTask<T>, extract the result
+                return result is ValueTask
+                    ? null
+                    : task.GetType().GetProperty(nameof(Task<int>.Result))?.GetValue(task);
             }
+            finally
+            {
+                // A method whose wait was cancelled may still be running with its token.
+                if (linked != null && (task == null || task.IsCompleted))
+                    linked.Dispose();
+                else if (linked != null)
+                    _ = task!.ContinueWith(static (_, source) => ((CancellationTokenSource)source!).Dispose(), linked,
+                        CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+            }
+        }
 
-            // For synchronous methods, return the result directly
-            return result;
+        private static Task? AsTask(object? result)
+        {
+            if (result is Task task)
+                return task;
+            if (result is ValueTask valueTask)
+                return valueTask.AsTask();
+            var type = result?.GetType();
+            return type is { IsGenericType: true } && type.GetGenericTypeDefinition() == typeof(ValueTask<>)
+                ? (Task)type.GetMethod(nameof(ValueTask<int>.AsTask))!.Invoke(result, null)!
+                : null;
+        }
+
+        /// <summary>
+        /// Fills the method's <see cref="CancellationToken"/> parameters with the token of the request: the one passed to
+        /// <c>Invoke</c>, the one of the running call (<see cref="ToolCallCancellation.Token"/>), or both, linked in the
+        /// returned source. A token that code passed as an argument stays.
+        /// </summary>
+        private CancellationTokenSource? PassCancellationToken(object?[]? parameters, CancellationToken cancellationToken)
+        {
+            CancellationTokenSource? linked = null;
+            var methodParameters = _methodInfo.GetParameters();
+            for (int i = 0; i < methodParameters.Length && i < (parameters?.Length ?? 0); i++)
+            {
+                if (!MethodUtils.IsCancellationToken(methodParameters[i]) || parameters![i] is CancellationToken { CanBeCanceled: true })
+                    continue;
+
+                var call = ToolCallCancellation.Token;
+                if (call != cancellationToken && call.CanBeCanceled && cancellationToken.CanBeCanceled)
+                    linked ??= CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, call);
+
+                parameters[i] = linked?.Token ?? (cancellationToken.CanBeCanceled ? cancellationToken : call);
+            }
+            return linked;
         }
 
         public virtual bool VerifyParameters(IReadOnlyDictionary<string, object?>? namedParameters, out string? error)
         {
-            var methodParameters = _methodInfo.GetParameters();
+            var methodParameters = _methodInfo.GetParameters().Where(p => !MethodUtils.IsCancellationToken(p)).ToArray();
             if (methodParameters.Length == 0)
             {
                 if ((namedParameters?.Count ?? 0) == 0)
@@ -261,6 +286,10 @@ namespace com.IvanMurzak.ReflectorNet
                 // Use the default value if no value is provided
                 return methodParameter.DefaultValue;
             }
+            else if (MethodUtils.IsCancellationToken(methodParameter))
+            {
+                return null; // see PassCancellationToken
+            }
             else if (MethodUtils.IsParameterNullable(methodParameter))
             {
                 // Optional in the arguments schema (see JsonSchema.GetArgumentsSchema): a missing nullable parameter is null.
@@ -273,7 +302,25 @@ namespace com.IvanMurzak.ReflectorNet
         }
 
         protected virtual object? GetParameterValue(Reflector reflector, ParameterInfo methodParameter, object? value)
-            => ConvertParameterValue(methodParameter, value);
+            => IsNotGiven(methodParameter, value)
+                ? GetDefaultParameterValue(reflector, methodParameter)
+                : ConvertParameterValue(methodParameter, value);
+
+        /// <summary>
+        /// Whether an argument counts as left out: JSON null for an optional parameter (except a <see cref="JsonElement"/>,
+        /// null is a value of it), no JSON value at all, and any JSON for a parameter the agent does not fill (a <see cref="CancellationToken"/>).
+        /// </summary>
+        private protected static bool IsNotGiven(ParameterInfo parameter, object? value)
+        {
+            if (MethodUtils.IsCancellationToken(parameter))
+                return value is null || value is JsonElement;
+
+            return value is JsonElement { ValueKind: var kind }
+                && (kind == JsonValueKind.Undefined
+                    || kind == JsonValueKind.Null
+                        && (parameter.HasDefaultValue || parameter.IsOptional)
+                        && parameter.ParameterType != typeof(JsonElement));
+        }
 
         // The conversion both GetParameterValue overloads share. Not virtual: a subclass overrides both overloads, so one must
         // not reach the other's override.
@@ -373,7 +420,7 @@ namespace com.IvanMurzak.ReflectorNet
 
         protected virtual object? GetParameterValue(Reflector reflector, ParameterInfo parameter, IReadOnlyDictionary<string, object?>? namedParameters)
         {
-            if (namedParameters != null && namedParameters.TryGetValue(parameter.Name!, out var value))
+            if (namedParameters != null && namedParameters.TryGetValue(parameter.Name!, out var value) && !IsNotGiven(parameter, value))
             {
                 return ConvertParameterValue(parameter, value);
             }

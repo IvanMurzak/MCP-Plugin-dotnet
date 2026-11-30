@@ -30,12 +30,11 @@ namespace com.IvanMurzak.ReflectorNet.Json
         public override JsonNode GetSchema() => Schema;
         public override JsonNode GetSchemaRef() => SchemaRef;
 
+        // null is an element too (ValueKind Null): the default element (Undefined) can be neither read nor written.
         public override JsonElement Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
         {
-            if (reader.TokenType == JsonTokenType.Null)
-                return default;
-
-            return JsonDocument.ParseValue(ref reader).RootElement.Clone();
+            using var document = JsonDocument.ParseValue(ref reader);
+            return document.RootElement.Clone();
         }
 
         public override void Write(Utf8JsonWriter writer, JsonElement value, JsonSerializerOptions options)

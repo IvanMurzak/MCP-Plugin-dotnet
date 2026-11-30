@@ -23,7 +23,7 @@ using Microsoft.Extensions.Logging;
 namespace com.IvanMurzak.McpPlugin.Server
 {
     /// <summary>
-    /// Tells a plugin to stop a tool or system tool call whose caller went away: the HTTP request was aborted
+    /// Tells a plugin to stop a request (tool or system tool call, prompt get, resource read) whose caller went away: the HTTP request was aborted
     /// (<c>HttpContext.RequestAborted</c>) or the MCP client sent <c>notifications/cancelled</c>. Without it the
     /// server only stopped waiting while the editor kept running the call. Sent as the one-way hub message
     /// <see cref="IClientCallCancellation.CancelCall"/>, only to the connection the call was sent to, and only when

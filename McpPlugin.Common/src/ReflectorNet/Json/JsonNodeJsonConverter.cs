@@ -22,6 +22,10 @@ namespace com.IvanMurzak.ReflectorNet.Json
         where T : JsonNode
     {
         protected abstract T? CreateJsonNode(JsonElement element);
+
+        /// <summary>Whether a string, a number or a boolean can be a <typeparamref name="T"/>.</summary>
+        protected virtual bool AcceptsScalars => false;
+
         public override T? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
         {
             // Handle null values for nullable types
@@ -33,7 +37,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
                 throw new JsonException($"Cannot convert null to non-nullable type '{typeToConvert.GetTypeId()}'.");
             }
 
-            if (reader.TokenType is JsonTokenType.StartObject or JsonTokenType.StartArray)
+            if (AcceptsScalars || reader.TokenType is JsonTokenType.StartObject or JsonTokenType.StartArray)
             {
                 using JsonDocument document = JsonDocument.ParseValue(ref reader);
                 // Clone the element to break the dependency on the JsonDocument

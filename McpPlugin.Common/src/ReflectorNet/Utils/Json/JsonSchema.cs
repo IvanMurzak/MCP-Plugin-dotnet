@@ -339,6 +339,7 @@ namespace com.IvanMurzak.ReflectorNet.Utils
         /// - Proper JSON Schema Draft 2020-12 compliance
         ///
         /// Parameter Analysis:
+        /// - A CancellationToken is not an argument: it is left out
         /// - Name extraction: Uses parameter names for schema property keys
         /// - Type resolution: Generates appropriate schemas for each parameter type
         /// - Default value detection: Automatically determines required vs optional parameters
@@ -370,7 +371,7 @@ namespace com.IvanMurzak.ReflectorNet.Utils
             if (method == null)
                 throw new ArgumentNullException(nameof(method));
 
-            var parameters = method.GetParameters();
+            var parameters = method.GetParameters().Where(p => !MethodUtils.IsCancellationToken(p)).ToArray();
             if (parameters.Length == 0)
                 return new JsonObject { [Type] = Object };
 

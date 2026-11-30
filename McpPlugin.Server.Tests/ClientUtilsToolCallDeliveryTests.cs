@@ -156,6 +156,44 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
         }
 
         [Fact]
+        public async Task CatalogCall_ErrorThatThePluginAnswered_IsSentOnce_WithTheReason()
+        {
+            var client = new Mock<ISingleClientProxy>();
+            client.Setup(c => c.InvokeCoreAsync<ResponseData<ResponseResourceContent[]>>(
+                    It.IsAny<string>(), It.IsAny<object?[]>(), It.IsAny<CancellationToken>()))
+                .ThrowsAsync(new HubException("the scene is not loaded"));
+            var (hub, strategy) = Route(client.Object, NewConnectionId());
+
+            var result = await ClientUtils.InvokeAsync<RequestResourceContent, ResponseResourceContent[], McpServerHub>(
+                    NullLogger.Instance, hub, "RunResourceContent", new RequestResourceContent("a://b"),
+                    Mock.Of<IDataArguments>(d => d.PluginTimeoutMs == 10_000), strategy)
+                .WaitAsync(TimeSpan.FromSeconds(10));
+
+            result.Status.ShouldBe(ResponseStatus.Error);
+            result.ErrorKind.ShouldBe(ResponseErrorKind.Internal);
+            result.Message.ShouldNotBeNull().ShouldContain("the scene is not loaded");
+            result.Message.ShouldNotContain("retries");
+            client.Verify(c => c.InvokeCoreAsync<ResponseData<ResponseResourceContent[]>>(
+                It.IsAny<string>(), It.IsAny<object?[]>(), It.IsAny<CancellationToken>()), Times.Once());
+        }
+
+        [Fact]
+        public async Task AnErrorAnswered_WhileTheCallerCancelled_IsACancellation()
+        {
+            using var cts = new CancellationTokenSource();
+            var client = new Mock<ISingleClientProxy>();
+            client.Setup(c => c.InvokeCoreAsync<ResponseData<ResponseListTool[]>>(
+                    It.IsAny<string>(), It.IsAny<object?[]>(), It.IsAny<CancellationToken>()))
+                .Returns(() => { cts.Cancel(); return Task.FromException<ResponseData<ResponseListTool[]>>(new HubException("Invocation canceled by the server.")); });
+            var (hub, strategy) = Route(client.Object, NewConnectionId());
+
+            await Should.ThrowAsync<OperationCanceledException>(() => ClientUtils.InvokeAsync<RequestListTool, ResponseListTool[], McpServerHub>(
+                    NullLogger.Instance, hub, "RunListTool", new RequestListTool(),
+                    Mock.Of<IDataArguments>(d => d.PluginTimeoutMs == 10_000), strategy, cancellationToken: cts.Token)
+                .WaitAsync(TimeSpan.FromSeconds(10)));
+        }
+
+        [Fact]
         public async Task RemoteToolRunner_ToolSlowerThanPluginTimeout_IsSentOnce_AndAnswers()
         {
             var connectionId = NewConnectionId();

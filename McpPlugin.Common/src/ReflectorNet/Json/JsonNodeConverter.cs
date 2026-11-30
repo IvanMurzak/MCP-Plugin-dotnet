@@ -29,6 +29,8 @@ namespace com.IvanMurzak.ReflectorNet.Json
         public override JsonNode GetSchema() => Schema;
         public override JsonNode GetSchemaRef() => SchemaRef;
 
+        protected override bool AcceptsScalars => true;
+
         protected override JsonNode? CreateJsonNode(JsonElement element)
         {
             switch (element.ValueKind)

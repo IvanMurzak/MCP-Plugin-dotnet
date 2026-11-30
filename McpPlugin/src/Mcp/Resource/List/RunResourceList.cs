@@ -11,6 +11,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Threading;
 using System.Threading.Tasks;
 using com.IvanMurzak.McpPlugin.Common.Model;
 using com.IvanMurzak.ReflectorNet;
@@ -56,11 +57,14 @@ namespace com.IvanMurzak.McpPlugin
         /// </summary>
         /// <param name="parameters">The arguments to pass to the method.</param>
         /// <returns>The result of the method execution, or null if the method is void.</returns>
-        public async Task<ResponseListResource[]> Run(params object?[] parameters)
+        public Task<ResponseListResource[]> Run(params object?[] parameters) => RunWith(default, parameters);
+
+        /// <summary><see cref="Run(object?[])"/> with the token of the request.</summary>
+        internal async Task<ResponseListResource[]> RunWith(CancellationToken cancellationToken, params object?[] parameters)
         {
             // ConfigureAwait(true): keeps the previous behaviour for a host that calls this directly from its (engine) main thread,
             // where the result processing after host code may need that thread. Hub calls arrive without a context.
-            var result = await Invoke(parameters).ConfigureAwait(true);
+            var result = await Invoke(cancellationToken, parameters).ConfigureAwait(true);
             return result as ResponseListResource[] ?? throw new InvalidOperationException($"The method did not return a valid {nameof(ResponseListResource)}[]. Instead returned {result?.GetType().GetTypeShortName()}.");
         }
 

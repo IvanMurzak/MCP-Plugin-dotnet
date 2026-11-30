@@ -151,8 +151,9 @@ namespace com.IvanMurzak.McpPlugin.Server
 
         /// <summary>
         /// Invokes an IDEMPOTENT plugin method (tool / prompt / resource listing, prompt get,
-        /// resource read). A missing plugin, an error, or a reply slower than
-        /// <see cref="IDataArguments.PluginTimeoutMs"/> is retried, up to 10 attempts in total.
+        /// resource read). A missing plugin, a lost connection, or a reply slower than
+        /// <see cref="IDataArguments.PluginTimeoutMs"/> is retried, up to 10 attempts in total. An error the plugin
+        /// answered is not: it would answer the same again.
         /// Do not use it for tool calls: a retry re-sends a request the plugin may already be
         /// running, so the tool runs twice. Use <see cref="InvokeOnceAsync{TRequest, TResponse, THub}"/>.
         /// </summary>
@@ -295,8 +296,9 @@ namespace com.IvanMurzak.McpPlugin.Server
                         {
                             throw;
                         }
-                        catch (HubException ex) when (!retryAfterDelivery)
+                        catch (HubException ex)
                         {
+                            cancellationToken.ThrowIfCancellationRequested();
                             // The plugin received the call and its handler threw: it answered, the connection is fine.
                             return ResponseData<TResponse>.Error(request.RequestID,
                                     $"Invoke '{methodName}': the plugin failed while handling the request ({ex.Message}).",

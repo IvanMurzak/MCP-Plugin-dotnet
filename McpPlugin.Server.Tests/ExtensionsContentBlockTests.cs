@@ -169,7 +169,11 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             // Assert
             result.ShouldBeOfType<EmbeddedResourceBlock>();
             var resourceBlock = (EmbeddedResourceBlock)result;
-            resourceBlock.Resource.ShouldBeOfType<BlobResourceContents>();
+            var blob = resourceBlock.Resource.ShouldBeOfType<BlobResourceContents>();
+            blob.Uri.ShouldBe("file:///test.png");
+            blob.MimeType.ShouldBe(Consts.MimeType.ImagePng);
+            System.Text.Encoding.UTF8.GetString(blob.Blob.Span).ShouldBe(base64Blob); // what the client gets
+            blob.DecodedData.ToArray().ShouldBe(_testImageBytes);
         }
 
         [Fact]

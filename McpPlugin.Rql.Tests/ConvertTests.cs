@@ -121,6 +121,26 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
             value.ShouldBeNull();
         }
 
+        protected static string Optionals([System.Runtime.InteropServices.Optional] int optional, int count = 3, string text = "dflt", Mode mode = Mode.Slow, int? limit = 5, Vec3 at = default, string? note = null, FakeNode? node = null)
+            => string.Join("|", new object?[] { count, text, mode, limit, at, optional, note, node }.Select(Show));
+        protected static string Nullables(int? limit, string? note, FakeNode? node, Vec3? at) => string.Join("|", new object?[] { limit, note, node, at }.Select(Show));
+        protected static int Required(int count) => count;
+
+        // JSON null for an optional argument counts as left out; for a required value it stays refused.
+        [Theory]
+        [InlineData(nameof(Optionals), "{\"count\":null,\"text\":null,\"mode\":null,\"limit\":null,\"at\":null,\"optional\":null,\"note\":null,\"node\":null}", "Success: 3|dflt|Slow|5|(0, 0, 0)|0|null|null")]
+        [InlineData(nameof(Optionals), "{}", "Success: 3|dflt|Slow|5|(0, 0, 0)|0|null|null")]
+        [InlineData(nameof(Nullables), "{\"limit\":null,\"note\":null,\"node\":null,\"at\":null}", "Success: null|null|null|null")]
+        [InlineData(nameof(Required), "{\"count\":null}", "!'count': null is not allowed. Expected int")]
+        public async System.Threading.Tasks.Task NullForAnOptionalArgumentCountsAsLeftOut(string name, string json, string expected)
+        {
+            var manager = Calls.Manager(null, ("tool", typeof(ConvertTests).GetMethod(name, System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!));
+            manager.ToolBinding = new RqlToolBinding(new FakeHost());
+            var answer = await Calls.Call(manager, "tool", json);
+            if (expected[0] == '!') answer.ShouldContain(expected.Substring(1));
+            else answer.ShouldBe(expected);
+        }
+
         sealed class AskedHost : FakeHost
         {
             public Type? Asked;

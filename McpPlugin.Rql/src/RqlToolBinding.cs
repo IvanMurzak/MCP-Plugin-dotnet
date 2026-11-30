@@ -19,7 +19,6 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using System.Threading;
 using com.IvanMurzak.McpPlugin.Common.Model;
 using com.IvanMurzak.ReflectorNet.Utils;
 using global::Rql;
@@ -133,7 +132,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
         }
 
         private static IEnumerable<ParameterInfo> AgentParameters(MethodInfo method) =>
-            method.GetParameters().Where(p => p.GetCustomAttribute<RequestIDAttribute>() == null && p.ParameterType != typeof(CancellationToken));
+            method.GetParameters().Where(p => p.GetCustomAttribute<RequestIDAttribute>() == null && !MethodUtils.IsCancellationToken(p));
 
         // ------------------------------------------------------------ arguments
 

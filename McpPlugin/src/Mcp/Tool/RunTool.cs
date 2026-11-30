@@ -150,7 +150,7 @@ namespace com.IvanMurzak.McpPlugin
         private bool TryBindingConvert(ParameterInfo paramInfo, object? raw, out object? converted)
         {
             converted = null;
-            if (_bound?.Binding is not IToolBinding binding || !TryGetJson(paramInfo, raw, out var element))
+            if (_bound?.Binding is not IToolBinding binding || IsNotGiven(paramInfo, raw) || !TryGetJson(paramInfo, raw, out var element))
                 return false;
             if (!binding.TryConvert(Method, paramInfo, element, out var value))
                 return false;

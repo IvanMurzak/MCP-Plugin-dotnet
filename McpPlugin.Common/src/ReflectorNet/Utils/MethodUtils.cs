@@ -12,6 +12,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Reflection;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace com.IvanMurzak.ReflectorNet.Utils
@@ -238,6 +239,10 @@ namespace com.IvanMurzak.ReflectorNet.Utils
                 flag = ReadNullableFlag(member.GetCustomAttributesData(), NullableContextAttributeName);
             return flag == NullableContextNullable;
         }
+
+        /// <summary>Whether the plugin fills this parameter with the request's token: it is no argument of the agent.</summary>
+        public static bool IsCancellationToken(ParameterInfo parameter)
+            => parameter.ParameterType == typeof(CancellationToken) || parameter.ParameterType == typeof(CancellationToken?);
 
         private const string NullableAttributeName = "System.Runtime.CompilerServices.NullableAttribute";
         private const string NullableContextAttributeName = "System.Runtime.CompilerServices.NullableContextAttribute";

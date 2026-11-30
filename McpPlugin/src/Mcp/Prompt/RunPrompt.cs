@@ -184,6 +184,11 @@ namespace com.IvanMurzak.McpPlugin
                 _logger?.LogError(ex, errorMessage);
                 return ResponseGetPrompt.Error(errorMessage).SetRequestID(requestId);
             }
+            catch (Exception ex) when (ToolCallCancellation.IsCallCancelled(ex))
+            {
+                _logger?.LogInformation("Prompt '{prompt}' stopped: its caller cancelled the request.", Name);
+                return ResponseGetPrompt.Error($"Prompt '{Name}' was cancelled: the caller went away.").SetRequestID(requestId);
+            }
             catch (Exception ex)
             {
                 var errorMessage = $"Prompt execution failed for '{Name ?? Method?.Name}': {(ex.InnerException ?? ex).Message}";
@@ -239,6 +244,11 @@ namespace com.IvanMurzak.McpPlugin
                 var errorMessage = $"JSON parameter parsing failed for prompt '{Name ?? Method?.Name}': {ex.Message}";
                 _logger?.LogError(ex, errorMessage);
                 return ResponseGetPrompt.Error(errorMessage).SetRequestID(requestId);
+            }
+            catch (Exception ex) when (ToolCallCancellation.IsCallCancelled(ex))
+            {
+                _logger?.LogInformation("Prompt '{prompt}' stopped: its caller cancelled the request.", Name);
+                return ResponseGetPrompt.Error($"Prompt '{Name}' was cancelled: the caller went away.").SetRequestID(requestId);
             }
             catch (Exception ex)
             {

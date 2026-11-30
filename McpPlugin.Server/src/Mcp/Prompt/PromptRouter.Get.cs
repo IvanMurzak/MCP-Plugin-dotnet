@@ -57,7 +57,9 @@ namespace com.IvanMurzak.McpPlugin.Server
             if (logger.IsTraceEnabled)
                 logger.Trace("Get remote prompt '{0}':\n{1}", request.Params.Name, requestData.ToPrettyJson());
 
-            var response = await promptRunner.RunGetPrompt(requestData);
+            var response = await (promptRunner is RemotePromptRunner remote
+                ? remote.RunGetPrompt(requestData, cancellationToken)
+                : promptRunner.RunGetPrompt(requestData));
             if (response == null)
                 return new GetPromptResult().SetError($"[Error] '{nameof(response)}' is null");
 

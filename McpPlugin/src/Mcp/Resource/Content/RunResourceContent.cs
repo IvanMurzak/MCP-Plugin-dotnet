@@ -11,6 +11,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Threading;
 using System.Threading.Tasks;
 using com.IvanMurzak.McpPlugin.Common.Model;
 using com.IvanMurzak.ReflectorNet;
@@ -74,11 +75,14 @@ namespace com.IvanMurzak.McpPlugin
         /// </summary>
         /// <param name="namedParameters">A dictionary mapping parameter names to their values.</param>
         /// <returns>The result of the method execution, or null if the method is void.</returns>
-        public async Task<ResponseResourceContent[]> Run(IDictionary<string, object?>? namedParameters)
+        public Task<ResponseResourceContent[]> Run(IDictionary<string, object?>? namedParameters) => RunWith(default, namedParameters);
+
+        /// <summary><see cref="Run(IDictionary{string, object?}?)"/> with the token of the request.</summary>
+        internal async Task<ResponseResourceContent[]> RunWith(CancellationToken cancellationToken, IDictionary<string, object?>? namedParameters)
         {
             // ConfigureAwait(true): keeps the previous behaviour for a host that calls this directly from its (engine) main thread,
             // where the result processing after host code may need that thread. Hub calls arrive without a context.
-            var result = await InvokeDict((IReadOnlyDictionary<string, object?>?)namedParameters).ConfigureAwait(true);
+            var result = await InvokeDict((IReadOnlyDictionary<string, object?>?)namedParameters, cancellationToken).ConfigureAwait(true);
 
             if (_logger?.IsEnabled(LogLevel.Trace) ?? false)
                 _logger.LogTrace("Result: {result}", result.ToJson(_reflector));
