@@ -41,8 +41,9 @@ namespace com.IvanMurzak.ReflectorNet.Json
             // Handle direct number tokens
             if (reader.TokenType == JsonTokenType.Number)
             {
-                var doubleValue = reader.GetDouble();
-                return ConvertToUInt64(doubleValue);
+                return reader.TryGetUInt64(out var integer)
+                    ? integer
+                    : (ulong)WholeNumber.Read(ref reader, ulong.MinValue, ulong.MaxValue, typeof(ulong));
             }
 
             // Handle string tokens
@@ -78,13 +79,6 @@ namespace com.IvanMurzak.ReflectorNet.Json
             if (ulong.TryParse(stringValue, NumberStyles.Integer, CultureInfo.InvariantCulture, out var result))
                 return result;
             throw new JsonException($"Unable to convert '{stringValue}' to {typeof(ulong).GetTypeId()}.");
-        }
-
-        private static ulong ConvertToUInt64(double value)
-        {
-            if (value >= ulong.MinValue && value <= ulong.MaxValue && value == Math.Floor(value))
-                return (ulong)value;
-            throw new JsonException($"Value {value} is out of range for {typeof(ulong).GetTypeId()}.");
         }
     }
 }

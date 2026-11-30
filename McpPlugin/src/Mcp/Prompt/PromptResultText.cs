@@ -10,6 +10,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -31,7 +32,7 @@ namespace com.IvanMurzak.McpPlugin
             try
             {
                 if (ReadsWell(result, reflector))
-                    return result.ToString()!;
+                    return Text(result);
 
                 var json = reflector.JsonSerializer.Serialize(result, result.GetType());
                 return json.StartsWith("\"", StringComparison.Ordinal)
@@ -42,7 +43,22 @@ namespace com.IvanMurzak.McpPlugin
             {
                 // The prompt succeeded: a value JSON cannot hold is no reason to fail it.
                 logger?.LogWarning(ex, "Prompt result of type '{type}' cannot be serialized, using its ToString().", result.GetType());
-                return result.ToString()!;
+                return Text(result);
+            }
+        }
+
+        /// <summary>The value's ToString, also that of its members, without the machine's culture.</summary>
+        private static string Text(object value)
+        {
+            var culture = CultureInfo.CurrentCulture;
+            CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+            try
+            {
+                return value.ToString()!;
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = culture;
             }
         }
 

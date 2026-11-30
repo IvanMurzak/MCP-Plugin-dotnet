@@ -147,7 +147,8 @@ namespace com.IvanMurzak.ReflectorNet.Utils
                     if (definesNeeded && !defineContainsType)
                         defines[typeId] = new JsonObject { [Type] = Object };
 
-                    schema = schemeConverter.GetSchema();
+                    // Cloned: a converter may return a node it shares (a static one), and this one gets a parent, a description and $defs.
+                    schema = schemeConverter.GetSchema()?.DeepClone()!;
 
                     foreach (var defType in schemeConverter.GetDefinedTypes())
                     {
@@ -280,7 +281,7 @@ namespace com.IvanMurzak.ReflectorNet.Utils
                 var jsonConverter = reflector.JsonSerializerOptions.GetConverter(type);
                 if (jsonConverter is IJsonSchemaConverter schemeConverter)
                 {
-                    schema = schemeConverter.GetSchemaRef();
+                    schema = schemeConverter.GetSchemaRef()?.DeepClone()!;
                 }
                 else
                 {

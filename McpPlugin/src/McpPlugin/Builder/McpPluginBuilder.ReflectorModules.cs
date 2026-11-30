@@ -73,17 +73,9 @@ namespace com.IvanMurzak.McpPlugin
                 if (_ignoreConfig.IsIgnored(assembly))
                     continue;
 
-                foreach (var type in AssemblyUtils.GetAssemblyTypes(assembly))
+                foreach (var type in LoadTypes(assembly))
                 {
-                    // Honor the core namespace prune too, mirroring ProcessAllAssemblies' type filter:
-                    // a module in a core-ignored namespace is not discovered.
-                    if (_ignoreConfig.IsIgnored(type))
-                        continue;
-
-                    // Top-level shape gate only — no GetMethods / schema work.
-                    if (type.IsAbstract || type.IsInterface || type.IsGenericTypeDefinition)
-                        continue;
-                    if (!typeof(IReflectorModule).IsAssignableFrom(type))
+                    if (!IsModule(type))
                         continue;
 
                     IReflectorModule? module;
@@ -93,7 +85,9 @@ namespace com.IvanMurzak.McpPlugin
                     }
                     catch (Exception ex)
                     {
-                        _logger?.LogError(ex, "Failed to instantiate reflector module '{Module}'. Skipping it. A public parameterless constructor is required.", type.FullName);
+                        // MissingMethodException itself is about the module: no public parameterless constructor.
+                        if (ex is MissingMethodException || !ReportRemovedMember(type, ex))
+                            _logger?.LogError(ex, "Failed to instantiate reflector module '{Module}'. Skipping it. A public parameterless constructor is required.", type.FullName);
                         continue;
                     }
 
@@ -109,6 +103,8 @@ namespace com.IvanMurzak.McpPlugin
 
             if (modules.Count == 0)
                 return;
+
+            ReportModules(modules);
 
             // The protected set: assemblies that host a discovered module OR are registered as a
             // tool/prompt/resource/skill assembly. A contributed scan-ignore entry must never prune
@@ -144,10 +140,33 @@ namespace com.IvanMurzak.McpPlugin
                 catch (Exception ex)
                 {
                     // Failure isolation: one throwing module must not abort the build or stop the rest.
-                    _logger?.LogError(ex, "Reflector module '{Module}' threw during Configure and was skipped. Other modules and tools are unaffected.", moduleType.FullName);
+                    if (!ReportRemovedMember(moduleType, ex))
+                        _logger?.LogError(ex, "Reflector module '{Module}' threw during Configure and was skipped. Other modules and tools are unaffected.", moduleType.FullName);
                 }
             }
             // ── Phase γ runs next in Build(): ProcessAllAssemblies() under the augmented config. ──
+        }
+
+        bool IsModule(Type type)
+        {
+            try
+            {
+                // Honor the core namespace prune too, mirroring ProcessAllAssemblies' type filter:
+                // a module in a core-ignored namespace is not discovered.
+                if (_ignoreConfig.IsIgnored(type))
+                    return false;
+
+                // Top-level shape gate only — no GetMethods / schema work.
+                if (type.IsAbstract || type.IsInterface || type.IsGenericTypeDefinition)
+                    return false;
+
+                return typeof(IReflectorModule).IsAssignableFrom(type);
+            }
+            catch (Exception ex) when (AssemblyUtils.IsLoadFailure(ex))
+            {
+                RecordUnloadable(type.Assembly, ex, skipped: null);
+                return false;
+            }
         }
 
         /// <summary>

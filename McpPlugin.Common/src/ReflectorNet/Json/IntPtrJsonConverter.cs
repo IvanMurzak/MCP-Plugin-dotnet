@@ -9,6 +9,7 @@
 */
 
 using System;
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -43,7 +44,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
             else if (reader.TokenType == JsonTokenType.String)
             {
                 var stringValue = reader.GetString();
-                if (!long.TryParse(stringValue, out value))
+                if (!long.TryParse(stringValue, NumberStyles.Integer, CultureInfo.InvariantCulture, out value))
                     throw new JsonException($"Unable to parse '{stringValue}' as IntPtr.");
             }
             else
@@ -55,7 +56,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
             if (IntPtr.Size == 4)
             {
                 if (value < int.MinValue || value > int.MaxValue)
-                    throw new JsonException($"Value {value} is outside the range of IntPtr on this 32-bit platform.");
+                    throw new JsonException(FormattableString.Invariant($"Value {value} is outside the range of IntPtr on this 32-bit platform."));
 
                 return new IntPtr((int)value);
             }

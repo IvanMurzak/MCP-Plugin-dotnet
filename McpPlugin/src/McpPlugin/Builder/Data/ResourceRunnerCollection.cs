@@ -32,7 +32,7 @@ namespace com.IvanMurzak.McpPlugin
             foreach (var method in methods.Where(resource => !string.IsNullOrEmpty(resource.Attribute?.Name)))
             {
                 var attr = method.Attribute;
-                this[attr.Name!] = new RunResource
+                Unloadable.Skip(_logger, attr.Name!, () => this[attr.Name!] = new RunResource
                 (
                     route: string.IsNullOrWhiteSpace(attr!.Route) ? throw new InvalidOperationException($"Method {method.ClassType.FullName}.{method.GetContentMethod.Name} does not have a 'route'.") : attr.Route,
                     name: attr.Name ?? throw new InvalidOperationException($"Method {method.ClassType.FullName}.{method.GetContentMethod.Name} does not have a 'name'."),
@@ -45,7 +45,7 @@ namespace com.IvanMurzak.McpPlugin
                         ? RunResourceList.CreateFromStaticMethod(reflector, _logger, method.ListResourcesMethod)
                         : RunResourceList.CreateFromClassMethod(reflector, _logger, method.ClassType, method.ListResourcesMethod),
                     enabled: attr.EnabledValue
-                );
+                ));
             }
             return this;
         }

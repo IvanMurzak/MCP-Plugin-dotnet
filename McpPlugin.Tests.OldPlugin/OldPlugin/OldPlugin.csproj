@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A plugin compiled before ReflectorNet became part of McpPlugin. OldPluginTests loads it next to the facade, the old ReflectorNet or none. -->
+  <PropertyGroup>
+    <AssemblyName>OldPlugin</AssemblyName>
+    <PackageId>McpPlugin.Tests.OldPlugin</PackageId>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../OldReflectorNet/OldReflectorNet.csproj" Private="false" />
+    <ProjectReference Include="../OldMcpPlugin/OldMcpPlugin.csproj" Private="false" />
+  </ItemGroup>
+
+</Project>

@@ -21,7 +21,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
     /// </summary>
     public class JsonArrayJsonConverter : JsonNodeJsonConverter<JsonArray>, IJsonSchemaConverter
     {
-        // Schema for any JSON value type
+        // Schema for any JSON value type. Clone it: a node has one parent.
         public static readonly JsonNode JsonAnySchema = new JsonObject
         {
             [JsonSchema.AnyOf] = new JsonArray
@@ -37,7 +37,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
         public static JsonNode Schema => new JsonObject
         {
             [JsonSchema.Type] = JsonSchema.Array,
-            [JsonSchema.Items] = JsonAnySchema
+            [JsonSchema.Items] = JsonAnySchema.DeepClone()
         };
         public static JsonNode SchemaRef => new JsonObject
         {

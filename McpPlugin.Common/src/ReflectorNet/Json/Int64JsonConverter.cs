@@ -41,8 +41,9 @@ namespace com.IvanMurzak.ReflectorNet.Json
             // Handle direct number tokens
             if (reader.TokenType == JsonTokenType.Number)
             {
-                var doubleValue = reader.GetDouble();
-                return ConvertToInt64(doubleValue);
+                return reader.TryGetInt64(out var integer)
+                    ? integer
+                    : (long)WholeNumber.Read(ref reader, long.MinValue, long.MaxValue, typeof(long));
             }
 
             // Handle string tokens
@@ -73,13 +74,6 @@ namespace com.IvanMurzak.ReflectorNet.Json
             if (long.TryParse(stringValue, NumberStyles.Integer, CultureInfo.InvariantCulture, out var result))
                 return result;
             throw new JsonException($"Unable to convert '{stringValue}' to {typeof(long).GetTypeId()}.");
-        }
-
-        private static long ConvertToInt64(double value)
-        {
-            if (value >= long.MinValue && value <= long.MaxValue && value == Math.Floor(value))
-                return (long)value;
-            throw new JsonException($"Value {value} is out of range for {typeof(long).GetTypeId()}.");
         }
     }
 }

@@ -189,6 +189,23 @@ namespace com.IvanMurzak.McpPlugin
             return Regex.IsMatch(uri, regexPattern);
         }
 
+        /// <summary>
+        /// False for a URI with what no encoded one has: a space, a control character, one of &lt; &gt; " ` { }, a '%' that does not
+        /// start an escape. It was never encoded (an agent repeating a listed name as it is), so its values are used as they are.
+        /// </summary>
+        static bool IsEncoded(string uri)
+        {
+            for (var i = 0; i < uri.Length; i++)
+            {
+                if (char.IsWhiteSpace(uri[i]) || char.IsControl(uri[i]) || "<>\"`{}".IndexOf(uri[i]) >= 0)
+                    return false;
+                if (uri[i] == '%' && !Uri.IsHexEncoding(uri, i))
+                    return false;
+            }
+            return true;
+        }
+
+        /// <summary>The values of the template's parameters, decoded (%20 is a space), and the URI as it came ("uri").</summary>
         internal IDictionary<string, object?> ParseUriParameters(string pattern, string uri)
         {
             var parameters = new Dictionary<string, object?>()
@@ -201,6 +218,7 @@ namespace com.IvanMurzak.McpPlugin
 
             var regex = new Regex(regexPattern);
             var match = regex.Match(uri);
+            var isEncoded = IsEncoded(uri);
 
             if (match.Success)
             {
@@ -208,7 +226,8 @@ namespace com.IvanMurzak.McpPlugin
                 {
                     if (groupName != "0") // Skip the entire match group
                     {
-                        parameters[groupName] = match.Groups[groupName].Value;
+                        var value = match.Groups[groupName].Value;
+                        parameters[groupName] = isEncoded ? Uri.UnescapeDataString(value) : value;
                     }
                 }
             }
