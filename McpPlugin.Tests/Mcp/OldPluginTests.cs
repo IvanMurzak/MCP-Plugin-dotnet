@@ -286,8 +286,8 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
                 failures.ShouldBeEmpty();
                 if (reflectorNet == Facade)
                 {
-                    Should.Throw<ReflectionTypeLoadException>(() => assembly.GetTypes());
-                    failures.ShouldNotBeEmpty(); // the types are there, and they do fail
+                    Should.Throw<TypeLoadException>(() => assembly.GetType("Old.MoneyConverter", throwOnError: true));
+                    failures.ShouldNotBeEmpty(); // it is there, and asking for it does fail
                 }
             }
             finally
