@@ -128,12 +128,36 @@ namespace com.IvanMurzak.McpPlugin
         private bool TryBindingConvert(ParameterInfo paramInfo, object? raw, out object? converted)
         {
             converted = null;
-            if (_bound?.Binding is not IToolBinding binding || raw is not JsonElement element)
+            if (_bound?.Binding is not IToolBinding binding || !TryGetJson(paramInfo, raw, out var element))
                 return false;
             if (!binding.TryConvert(Method, paramInfo, element, out var value))
                 return false;
             converted = FixEnumConversion(paramInfo, value);
             return true;
+        }
+
+        // What the binding converts: the agent's JSON, or a raw value (a call from code) as JSON. A raw value of the parameter's
+        // own type, a raw null and a value JSON cannot hold stay with the base conversion.
+        private bool TryGetJson(ParameterInfo paramInfo, object? raw, out JsonElement element)
+        {
+            element = default;
+            if (raw is JsonElement json)
+            {
+                element = json;
+                return true;
+            }
+            if (raw == null || paramInfo.ParameterType.IsInstanceOfType(raw))
+                return false;
+            try
+            {
+                element = System.Text.Json.JsonSerializer.SerializeToElement(raw, raw.GetType(), _reflector.JsonSerializerOptions);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger?.LogDebug(ex, "Raw value of type '{type}' for parameter '{parameter}' cannot be serialized.", raw.GetType(), paramInfo.Name);
+                return false;
+            }
         }
 
         string? IRunTool.Description => BoundSignature() is { } s ? s.Description : Description;
