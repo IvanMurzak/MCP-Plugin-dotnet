@@ -18,6 +18,7 @@ using System.Reflection;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Threading.Tasks;
 using System.Text.RegularExpressions;
 using com.IvanMurzak.McpPlugin.Common.Model;
 using com.IvanMurzak.ReflectorNet.Utils;
@@ -231,15 +232,28 @@ namespace com.IvanMurzak.McpPlugin.Rql
                     return ResponseCallTool.Success(buffer.ToString()!);
                 default:
                     // A value RQL could not present is reported as an error, not as success with error text.
-                    return TryPresent(value, out var text) ? ResponseCallTool.Success(text) : ResponseCallTool.Error(text);
+                    return TryPresent(value, Returned(method), out var text) ? ResponseCallTool.Success(text) : ResponseCallTool.Error(text);
             }
+        }
+
+        // What a method gives the agent: the value a task has, not the task.
+        private static Type Returned(MethodInfo method)
+        {
+            var type = method.ReturnType;
+            return type.IsGenericType && (type.GetGenericTypeDefinition() == typeof(Task<>) || type.GetGenericTypeDefinition() == typeof(ValueTask<>)) ? type.GetGenericArguments()[0] : type;
         }
 
         /// <summary>
         /// A returned value as the agent text of its result (a string as it is), e.g. to bound it before returning it; false
         /// when RQL cannot present the value (the text is then the error).
         /// </summary>
-        public bool TryPresent(object? value, out string text)
+        public bool TryPresent(object? value, out string text) => TryPresent(value, null, out text);
+
+        /// <summary>
+        /// As <see cref="TryPresent(object, out string)"/> for a value of a method that returns <paramref name="declared"/>: one of another
+        /// type names its type where that is data, so that it can be given back.
+        /// </summary>
+        public bool TryPresent(object? value, Type? declared, out string text)
         {
             if (value == null) { text = "null"; return true; }
             if (value is string s) { text = s; return true; }
@@ -248,7 +262,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
             var shown = "";
             Host.Run(Host.IsPlainResult(value), engine =>
             {
-                var presented = engine.Present(value);
+                var presented = engine.Present(value, declared);
                 ok = presented.Ok;
                 // One object (not a list) reads as the object itself, without a "1 result" header.
                 shown = ok && !IsList(engine.Types.Info(value.GetType())) && presented.Items is { Count: 1 } one

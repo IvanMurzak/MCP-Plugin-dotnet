@@ -23,6 +23,7 @@ using Xunit;
 namespace com.IvanMurzak.McpPlugin.Rql.Tests
 {
     /// <summary>The binding keeps no collectible context alive: with everything inside it (Godot), or only the tools' types.</summary>
+    [Collection("unload")]
     public class UnloadTests
     {
         [Theory, InlineData(true), InlineData(false)]
@@ -61,10 +62,17 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
         }
     }
 
+    /// <summary>Alone: what looks at every loaded type holds their assemblies until it is done.</summary>
+    [CollectionDefinition("unload", DisableParallelization = true)]
+    public sealed class UnloadCollection { }
+
     public static class UnloadScenario
     {
         public enum Kind { One, Two }
         public class Thing { public int Count { get; set; } public Kind Kind { get; set; } public List<Thing>? Parts { get; set; } public Dictionary<string, Kind>? Map { get; set; } public DateTime At { get; set; } }
+
+        public abstract class Base { public int N { get; set; } }
+        public class Derived : Base { }
 
         public static void Run()
         {
@@ -73,6 +81,15 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
             {
                 foreach (var value in new object[] { new Thing { Count = 1, Parts = new() { new() } }, new[] { new Thing(), new Thing() }, Kind.Two, new List<Kind> { Kind.One }, new { a = 1 }, FakeHost.Lamp, new Vec3(1, 2, 3), 5 })
                     binding.TryPresent(value, out _).ShouldBeTrue();
+                // What names types and looks them up.
+                foreach (var declared in new[] { typeof(Base), typeof(object) })
+                {
+                    binding.TryPresent(new Derived { N = 1 }, declared, out var text).ShouldBeTrue();
+                    text.ShouldStartWith("{$type:");
+                    Calls.TryConvert(binding, declared, JsonSerializer.Serialize(text), out var back).ShouldBeTrue();
+                    back!.GetType().Name.ShouldBe(nameof(Derived)); // for any value, the copy that stays
+                }
+                Calls.TryConvert(binding, typeof(NodeName), "\"Enemy#2\"", out _).ShouldBeTrue();
                 foreach (var (type, json) in new[] { (typeof(Thing), "{\"Count\": 1, \"Kind\": \"Two\", \"Map\": {\"a\": \"One\"}}"), (typeof(Kind), "\"One\""), (typeof(List<Thing>), "[{\"Count\": 2}]"), (typeof(Vec3), "[1, 2, 3]"), (typeof(int), "5") })
                     Calls.TryConvert(binding, type, json, out _).ShouldBeTrue();
             }

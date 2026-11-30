@@ -26,6 +26,10 @@ reflector.JsonSerializer.AddConverter(new RqlJsonConverter(host));              
 new RqlToolBinding(host).Install(plugin.McpManager.ToolManager, ToolTextEscaping.Minimal); // on the main thread
 ```
 
+What a result shows can be given back as an argument: text that would read as something else is quoted, objects are references
+(`Node3D#12(Lamp)`, `{"$ref": …}`), a value of another type than the method (member, element) declares names its `$type`. A reference that does not resolve, or
+an object literal that does not fit, is refused: it never becomes a name or a path.
+
 Types a game or tool wrote for System.Text.Json mean the same here (RQL's "Serializer attributes"): a `[JsonConverter]` on a type,
 enum or member reads the argument and writes the result, wherever the value occurs; `[JsonIgnore]` members are neither shown nor
 taken; keys may be `[JsonPropertyName]`s. The engine's own types and RQL adapters win. Override `RqlHost.JsonOptions` with the

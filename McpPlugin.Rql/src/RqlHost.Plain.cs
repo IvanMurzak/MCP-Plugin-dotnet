@@ -57,7 +57,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
         {
             try
             {
-                if (!HasPlainEngine || IsRefObject(json, type, out _)) return false;
+                if (!HasPlainEngine || IsRefObject(json, type)) return false;
                 var value = ValueType(type);
                 if (!IsPlainValue(value) && !IsPlainScalar(EngineForPlainValuesNow, value, json)) return false;
                 if (value != (Nullable.GetUnderlyingType(type) ?? type) && HasAdapters(EngineForPlainValuesNow, type)) return false; // the list's

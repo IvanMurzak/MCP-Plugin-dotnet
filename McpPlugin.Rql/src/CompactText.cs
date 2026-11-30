@@ -16,6 +16,8 @@ using System.Linq;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using global::Rql.Execution;
+using global::Rql;
 
 namespace com.IvanMurzak.McpPlugin.Rql
 {
@@ -76,23 +78,25 @@ namespace com.IvanMurzak.McpPlugin.Rql
         {
             if (!(node is JsonArray a) || !(FlatColumns(a, v => !IsEmpty(v)) is List<string> columns))
                 return null;
-            var sb = new StringBuilder(string.Join(" | ", columns.Select(Key)));
+            var sb = new StringBuilder(string.Join(" | ", columns.Select(c => Key(c))));
             foreach (var row in a.OfType<JsonObject>())
                 sb.Append('\n').Append(string.Join(" | ", columns.Select(c => row.TryGetPropertyValue(c, out var v) && !IsEmpty(v) ? Inline(v) : "")));
             return sb.ToString();
         }
 
-        private string Inline(JsonNode? node)
+        private string Inline(JsonNode? node, bool nested = false)
         {
             switch (node)
             {
                 case null: return "null";
                 case JsonObject o:
-                    return "{" + string.Join(", ", o.Where(kv => !IsEmpty(kv.Value)).Select(kv => Key(kv.Key) + ": " + Inline(kv.Value))) + "}";
+                    return "{" + string.Join(", ", o.Where(kv => !IsEmpty(kv.Value)).Select(kv => Key(kv.Key, nested: true) + ": " + Inline(kv.Value, nested: true))) + "}";
                 case JsonArray a:
-                    return "[" + string.Join(", ", a.Select(Inline)) + "]";
+                    return "[" + string.Join(", ", a.Select(i => Inline(i, nested: true))) + "]";
                 case JsonValue v when v.GetValueKind() == JsonValueKind.String:
                     var s = v.GetValue<string>();
+                    if (nested) return AgentFormat.NestedText(s, t => ToolText.Quote(t, Escaping)); // as RQL shows a value
+
                     var quoted = ToolText.Quote(s, Escaping);
                     return NeedsQuotes(s, quoted) ? quoted : s;
                 default:
@@ -107,8 +111,9 @@ namespace com.IvanMurzak.McpPlugin.Rql
             s == "null" || s == "true" || s == "false" || double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out _) ||
             quoted.Length != s.Length + 2;
 
-        private string Key(string key) =>
-            key.Length > 0 && (char.IsLetter(key[0]) || key[0] == '_' || key[0] == '$') && key.All(c => char.IsLetterOrDigit(c) || c == '_' || c == '$')
+        private string Key(string key, bool nested = false) =>
+            nested && (key.IndexOf('-') >= 0 || !RqlParser.IsName(key)) ? ToolText.Quote(key, Escaping)
+            : key.Length > 0 && (char.IsLetter(key[0]) || key[0] == '_' || key[0] == '$') && key.All(c => char.IsLetterOrDigit(c) || c == '_' || c == '$')
                 ? key : ToolText.Quote(key, Escaping);
 
         private static bool IsEmpty(JsonNode? v) => v == null || (v is JsonArray a && a.Count == 0) || (v is JsonObject o && o.Count == 0);

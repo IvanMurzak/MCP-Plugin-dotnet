@@ -36,6 +36,9 @@ namespace com.IvanMurzak.McpPlugin.Rql
         private Regex ReferenceCall => _referenceCall ??= new Regex(
             @"^\s*(ref" + (FindFunction == null ? "" : "|" + Regex.Escape(FindFunction)) + @")\s*\(\s*[""']", RegexOptions.CultureInvariant);
 
+        // {key: … or a list of such, whatever follows: text in braces ("{0123…}", "[Managers]/Player") may be a name.
+        private static readonly Regex ObjectLiteral = new Regex(@"^\s*(\[\s*)*\{\s*(""(\\.|[^""\\])*""|'(\\.|[^'\\])*'|\$?[A-Za-z_][\w\-]*)\s*:", RegexOptions.CultureInvariant);
+
         private Func<JsonSerializerOptions?>? _jsonOptions;
         private Action<Type, string>? _typeWarning;
 
@@ -65,18 +68,15 @@ namespace com.IvanMurzak.McpPlugin.Rql
             var target = Nullable.GetUnderlyingType(type) ?? type;
             // Digits no double holds keep their value as text.
             if (value.ValueKind == JsonValueKind.Number && Scalars.IsWide(target) && engine.TryConvertValue(text, type, out result, out error)) return true;
-            // An object as a result shows it ({"$ref": "Node3D#12", "name": …}) is that object.
-            if (IsRefObject(value, type, out var reference)) text = "ref(" + RqlText.Of(reference.GetRawText()) + ")";
-            // A converter gets the JSON as it is, with every digit.
-            else if (ReadsJson(engine, target)) return engine.TryConvertValue(value, type, out result, out error);
+            // A converter gets the JSON as it is, with every digit; an object as a result shows it ({"$ref": "Node3D#12", "name": …}) is that object (RQL).
+            if (!IsRefObject(value, type) && ReadsJson(engine, target)) return engine.TryConvertValue(value, type, out result, out error);
             return engine.TryEvaluateValue(text, type, out result, out error);
         }
 
-        private bool IsRefObject(JsonElement json, Type type, out JsonElement reference)
+        private bool IsRefObject(JsonElement json, Type type)
         {
-            reference = default;
             if (json.ValueKind != JsonValueKind.Object || !AcceptsRefObject(Nullable.GetUnderlyingType(type) ?? type)) return false;
-            try { return json.TryGetProperty("$ref", out reference) && reference.ValueKind == JsonValueKind.String; }
+            try { return json.TryGetProperty("$ref", out var reference) && reference.ValueKind == JsonValueKind.String; }
             catch (InvalidOperationException) { return false; } // another key with half a surrogate pair
         }
 
@@ -92,8 +92,8 @@ namespace com.IvanMurzak.McpPlugin.Rql
                 return false;
             }
             if (engine.TryEvaluateValue(text, type, out result, out error)) return true; // the declared type: "null" is a value of a Vector3?
-            // A reference that did not resolve is an error, never a name or a path.
-            if (ReferenceCall.IsMatch(text)) return false;
+            // A reference that did not resolve is an error, never a name or a path; so is a value that does not fit.
+            if (ReferenceCall.IsMatch(text) || ObjectLiteral.IsMatch(text)) return false;
             // Not an expression (e.g. "Root/Lamp" reads as a division): the text itself is the value.
             if (engine.TryEvaluateValue(RqlText.Quote(text), type, out result, out var textError)) return true;
             if (ExplainsPlainText && !IsLiteral(text) && (error == MissingValue || !IsExpression(text))) error = textError;
@@ -143,7 +143,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
             if (json.ValueKind == JsonValueKind.Null)
                 return type.IsValueType && target == type ? throw new JsonException($"null is not allowed for a {type.Name}") : (object?)null;
 
-            if (IsPlainValue(target) && IsPlainJson(json) && !IsRefObject(json, target, out _))
+            if (IsPlainValue(target) && IsPlainJson(json) && !IsRefObject(json, target))
             {
                 // What may only be read on the main thread the first time (the names of an enum in an editor): again there.
                 try { return TryFromJson(EngineForPlainValuesNow, json, type, target, out var result, out var refusal) ? result : throw new JsonException(refusal); }
