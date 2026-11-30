@@ -9,6 +9,7 @@
 */
 
 using System;
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -43,7 +44,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
             else if (reader.TokenType == JsonTokenType.String)
             {
                 var stringValue = reader.GetString();
-                if (!long.TryParse(stringValue, out value))
+                if (!long.TryParse(stringValue, NumberStyles.Integer, CultureInfo.InvariantCulture, out value))
                     throw new JsonException($"Unable to parse '{stringValue}' as IntPtr.");
             }
             else

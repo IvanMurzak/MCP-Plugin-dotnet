@@ -10,6 +10,7 @@
 
 #if NET6_0_OR_GREATER
 using System;
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -30,12 +31,12 @@ namespace com.IvanMurzak.ReflectorNet.Json
                 throw new JsonException($"Expected string token for DateOnly, but got {reader.TokenType}");
 
             var stringValue = reader.GetString();
-            return DateOnly.ParseExact(stringValue!, Format);
+            return DateOnly.ParseExact(stringValue!, Format, CultureInfo.InvariantCulture);
         }
 
         public override void Write(Utf8JsonWriter writer, DateOnly value, JsonSerializerOptions options)
         {
-            writer.WriteStringValue(value.ToString(Format));
+            writer.WriteStringValue(value.ToString(Format, CultureInfo.InvariantCulture));
         }
     }
 }

@@ -10,12 +10,14 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 
 namespace com.IvanMurzak.ReflectorNet.Utils
 {
-    public static class AssemblyUtils
+    public static partial class AssemblyUtils
     {
         /// <summary>
         /// Gets all assemblies loaded in the current application domain with exception protection.
@@ -110,28 +112,93 @@ namespace com.IvanMurzak.ReflectorNet.Utils
         /// </remarks>
         /// <param name="assembly">The assembly to get types from.</param>
         /// <returns>Array of types from the assembly. May be empty if the assembly cannot be inspected.</returns>
-        public static Type[] GetAssemblyTypes(Assembly assembly)
+        public static Type[] GetAssemblyTypes(Assembly assembly) => GetAssemblyTypes(assembly, out _);
+
+        /// <summary><see cref="GetAssemblyTypes(Assembly)"/>, and the types or assemblies that are missing for the rest of its types.</summary>
+        internal static Type[] GetAssemblyTypes(Assembly assembly, out IReadOnlyCollection<string> missing)
         {
+            missing = Array.Empty<string>();
             try
             {
+#if NET8_0_OR_GREATER
+                if (TryGetLoadableTypes(assembly, out var types, out missing))
+                    return types;
+#endif
                 return assembly.GetTypes();
             }
             catch (ReflectionTypeLoadException ex)
             {
                 // Some types failed to load (e.g., missing dependencies).
                 // Return the types that did load successfully.
+                missing = MissingNames(ex.LoaderExceptions);
                 return ex.Types
                     ?.Where(t => t != null)
                     .Select(x => x!)
+                    .Where(IsUsable)
                     .ToArray() ?? Array.Empty<Type>();
             }
-            catch
+            catch (Exception ex)
             {
                 // Other exceptions (FileNotFoundException, BadImageFormatException, etc.)
                 // can occur with dynamic assemblies, native assemblies, or corrupted modules.
                 // Return empty array to allow enumeration to continue with other assemblies.
+                missing = MissingNames(new[] { ex });
                 return Array.Empty<Type>();
             }
         }
+
+        // A type nested in one that did not load is there, but has no namespace: asking for it throws.
+        static bool IsUsable(Type type)
+        {
+            try
+            {
+                _ = type.Namespace;
+                return true;
+            }
+            catch (Exception ex) when (IsLoadFailure(ex))
+            {
+                return false;
+            }
+        }
+
+        internal const string ReflectorNetName = "ReflectorNet";
+
+        static readonly ConditionalWeakTable<Assembly, string[]> referenceNames = new();
+
+        /// <summary>Whether the metadata of <paramref name="assembly"/> references an assembly of that name. Loads nothing.</summary>
+        internal static bool References(Assembly assembly, string name)
+        {
+            var names = referenceNames.GetValue(assembly, key =>
+            {
+                try
+                {
+                    return key.GetReferencedAssemblies().Select(reference => reference.Name ?? string.Empty).ToArray();
+                }
+                catch
+                {
+                    return Array.Empty<string>(); // a dynamic assembly
+                }
+            });
+            return Array.IndexOf(names, name) >= 0;
+        }
+
+        /// <summary>Whether a type, or an assembly it needs, is missing. A missing native library is not that.</summary>
+        internal static bool IsLoadFailure(Exception error)
+            => error is FileNotFoundException || error is FileLoadException || error is BadImageFormatException
+                || (error is TypeLoadException && !(error is DllNotFoundException) && !(error is EntryPointNotFoundException));
+
+        /// <summary>The type or assembly a load failure is about.</summary>
+        internal static string MissingName(Exception error) => error switch
+        {
+            TypeLoadException { TypeName: { Length: > 0 } } e => e.TypeName,
+            FileNotFoundException { FileName: { Length: > 0 } } e => e.FileName!.Split(',')[0],
+            FileLoadException { FileName: { Length: > 0 } } e => e.FileName!.Split(',')[0],
+            _ => OneLine(error.Message)
+        };
+
+        static string[] MissingNames(IEnumerable<Exception?> errors)
+            => errors.Where(error => error != null && IsLoadFailure(error)).Select(error => MissingName(error!)).Distinct().ToArray();
+
+        internal static string OneLine(string text) => string.Join(" ", text.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries));
     }
 }

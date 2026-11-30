@@ -19,7 +19,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
     /// </summary>
     public class JsonValueJsonConverter : JsonNodeJsonConverter<JsonValue>, IJsonSchemaConverter
     {
-        public static JsonNode Schema => JsonArrayJsonConverter.JsonAnySchema;
+        public static JsonNode Schema => JsonArrayJsonConverter.JsonAnySchema.DeepClone();
         public static JsonNode SchemaRef => new JsonObject
         {
             [JsonSchema.Ref] = JsonSchema.RefValue + StaticId

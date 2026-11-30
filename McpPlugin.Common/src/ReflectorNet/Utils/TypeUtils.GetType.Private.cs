@@ -55,7 +55,7 @@ namespace com.IvanMurzak.ReflectorNet.Utils
 
         private static Type? TryResolveArrayType(string? assemblyPrefix, string typeName)
         {
-            if (!typeName.EndsWith("]"))
+            if (!typeName.EndsWith("]", StringComparison.Ordinal))
                 return null;
 
             var lastOpenBracket = typeName.LastIndexOf('[');
@@ -131,7 +131,7 @@ namespace com.IvanMurzak.ReflectorNet.Utils
             var remaining = typeName.Substring(closeBracketIndex + 1);
             while (!string.IsNullOrEmpty(remaining))
             {
-                if (!remaining.StartsWith("+") && !remaining.StartsWith("."))
+                if (!remaining.StartsWith("+", StringComparison.Ordinal) && !remaining.StartsWith(".", StringComparison.Ordinal))
                     return null;
 
                 remaining = remaining.Substring(1);
@@ -296,7 +296,7 @@ namespace com.IvanMurzak.ReflectorNet.Utils
             if (backtickIndex < 0)
                 return null;
 
-            var argsStart = typeName.IndexOf("[[", backtickIndex);
+            var argsStart = typeName.IndexOf("[[", backtickIndex, StringComparison.Ordinal);
             if (argsStart < 0)
                 return null;
 
@@ -395,7 +395,7 @@ namespace com.IvanMurzak.ReflectorNet.Utils
 
         private static Type? TryResolveArrayType(Assembly assembly, string typeName)
         {
-            if (!typeName.EndsWith("]"))
+            if (!typeName.EndsWith("]", StringComparison.Ordinal))
                 return null;
 
             var lastOpenBracket = typeName.LastIndexOf('[');
@@ -464,7 +464,7 @@ namespace com.IvanMurzak.ReflectorNet.Utils
             var remaining = typeName.Substring(closeBracketIndex + 1);
             while (!string.IsNullOrEmpty(remaining))
             {
-                if (!remaining.StartsWith("+") && !remaining.StartsWith("."))
+                if (!remaining.StartsWith("+", StringComparison.Ordinal) && !remaining.StartsWith(".", StringComparison.Ordinal))
                     return null;
 
                 remaining = remaining.Substring(1);
@@ -569,7 +569,7 @@ namespace com.IvanMurzak.ReflectorNet.Utils
             if (backtickIndex < 0)
                 return null;
 
-            var argsStart = typeName.IndexOf("[[", backtickIndex);
+            var argsStart = typeName.IndexOf("[[", backtickIndex, StringComparison.Ordinal);
             if (argsStart < 0)
                 return null;
 

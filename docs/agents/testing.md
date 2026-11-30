@@ -10,6 +10,7 @@
   class carries it, so classes without it DO run in parallel with yours.
 - `McpPlugin.Common.Tests` (xUnit only) covers `src/ReflectorNet/` of McpPlugin.Common and McpPlugin.
 - `McpPlugin.Tests/Golden` and `McpPlugin.Server.Tests/Golden` are text goldens (`files/`). To change one on purpose: `UPDATE_GOLDEN=1 dotnet test <project> --filter "FullyQualifiedName~Golden"` on every target framework, then `python McpPlugin.Tests/Golden/unify.py <files directory>`, and review the diff.
+- `McpPlugin.Tests.OldPlugin/` builds a plugin as it was compiled before ReflectorNet became part of McpPlugin, with stand-ins of the old and the new `ReflectorNet.dll`; `OldPluginTests` loads them in load contexts of their own (they have the assembly names `ReflectorNet` and `McpPlugin`, so nothing references them).
 - `McpPlugin.Rql.Tests` has no shared state: its classes run in parallel, against a fake engine (`FakeEngine.cs`).
 
 ## Logging in tests

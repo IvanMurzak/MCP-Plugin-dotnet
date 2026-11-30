@@ -9,6 +9,7 @@
 */
 
 using System;
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -101,7 +102,11 @@ namespace com.IvanMurzak.ReflectorNet.Json
                 return;
             }
 
-            writer.WriteStringValue(value.ToString());
+            var text = value.ToString()!;
+
+            // A value without a name is its number, in which ToString writes the minus sign of the current culture.
+            var number = (IFormattable)Convert.ChangeType(value, Enum.GetUnderlyingType(value.GetType()), CultureInfo.InvariantCulture);
+            writer.WriteStringValue(text == number.ToString() ? number.ToString(null, CultureInfo.InvariantCulture) : text);
         }
     }
 }

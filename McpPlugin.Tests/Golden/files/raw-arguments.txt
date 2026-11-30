@@ -3367,13 +3367,132 @@ delegate  <=  delegate
 too many | Int32 1
 
 ## JsonElement
-no tool: The node already has a parent.
+omitted | !BadRequest/: Parameter validation failed for tool 'Take': No value provided for parameter 'value' and no default value is defined. | default json(Undefined) 
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.JsonElement', but got ''.  <=  null
+json(True) true  <=  true  "true"
+json(Number) 1  <=  Int32 1  Int64 1  "1"
+json(Number) 7  <=  Byte 7
+json(Number) 1.5  <=  Double 1.5  Single 1.5  "1.5"
+json(Number) 2.5  <=  Decimal 2.5
+json(String) "c"  <=  'c'
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.JsonElement', but got 'System.Double'.  <=  Double NaN
+json(String) ""  <=  ""
+json(String) "Green"  <=  "Green"  Color.Green
+json(String) "purple"  <=  "purple"
+json(String) "text"  <=  "text"
+json(Array) [1,2]  <=  "[1,2]"  Int32[][Int32 1, Int32 2]  JsonArray [1,2]
+json(Object) {"x":1}  <=  "{"x":1}"  JsonObject {"x":1}
+json(Object) {"Name":"n"}  <=  "{"Name":"n"}"
+json(String) "2024-02-03"  <=  "2024-02-03"
+json(Undefined)   <=  "null"  json(Null) null
+json(String) "Both"  <=  Sides.Both
+json(String) "Ordinal"  <=  StringComparison.Ordinal
+json(String) "2024-02-03T04:05:06.0000000Z"  <=  DateTime 2024-02-03T04:05:06.0000000Z Utc
+json(String) "00000000-0000-0000-0000-000000000000"  <=  Guid 00000000-0000-0000-0000-000000000000
+json(String) "00:00:01"  <=  TimeSpan 00:00:01
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.JsonElement', but got 'System.Uri'.  <=  Uri https://e.com/
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.JsonElement', but got 'System.RuntimeType'.  <=  type System.Int32
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.JsonElement', but got 'System.Version'.  <=  Version 1.2
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.JsonElement', but got 'com.IvanMurzak.McpPlugin.Tests.Golden.Vec3'.  <=  Vec3{Length=Single 1, x=Single 1, y=Single 0, z=Single 0}
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.JsonElement', but got 'com.IvanMurzak.McpPlugin.Tests.Golden.Person'.  <=  Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="p", Nick=null, Old=null, ReadOnly="p!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]}
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.JsonElement', but got 'com.IvanMurzak.McpPlugin.Tests.Golden.Circle'.  <=  Circle{Kind="shape", Radius=Double 1}
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.JsonElement', but got '<>f__AnonymousType2`2[System.String,System.Int32]'.  <=  <>f__AnonymousType2<String,Int32>{Name="anonymous", x=Int32 1}
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.JsonElement', but got 'System.ValueTuple`2[System.Int32,System.String]'.  <=  ValueTuple<Int32,String>{Item1=Int32 1, Item2="t"}
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.JsonElement', but got 'com.IvanMurzak.McpPlugin.Tests.Golden.Money'.  <=  Money{Amount=Decimal 1, Currency=""}
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.JsonElement', but got 'System.Object'.  <=  Object{}
+json(Array) [1,2,3]  <=  Single[][Single 1, Single 2, Single 3]
+json(Array) ["a"]  <=  String[]["a"]
+json(Array) [1]  <=  List<Int32>[Int32 1]  jsondoc [1]
+json(Array) [1,"2",null]  <=  List<Object>[Int32 1, "2", null]
+json(Object) {"x":1,"Name":"d"}  <=  Dictionary<String,Object>[KeyValuePair<String,Object>{Key="x", Value=Int32 1}, KeyValuePair<String,Object>{Key="Name", Value="d"}]
+json(Object) {"a":1}  <=  Dictionary<String,Int32>[KeyValuePair<String,Int32>{Key="a", Value=Int32 1}]
+json(Array) [{"Length":0,"x":0,"y":0,"z":0}]  <=  Vec3[][Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0}]
+json(Number) 3  <=  JsonValuePrimitive 3
+json(Number) 2  <=  json(Number) 2
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.JsonElement', but got 'System.Numerics.BigInteger'.  <=  BigInteger 5
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.JsonElement', but got 'System.Half'.  <=  Half 1.5
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.JsonElement', but got 'System.Action'.  <=  delegate
+too many | json(Number) 1
 
 ## Nullable<JsonElement>
-no tool: The node already has a parent.
+omitted | null | default null
+null  <=  null  "null"  json(Null) null
+json(True) true  <=  true  "true"
+json(Number) 1  <=  Int32 1  Int64 1  "1"
+json(Number) 7  <=  Byte 7
+json(Number) 1.5  <=  Double 1.5  Single 1.5  "1.5"
+json(Number) 2.5  <=  Decimal 2.5
+json(String) "c"  <=  'c'
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.JsonElement', but got 'System.Double'.  <=  Double NaN
+json(String) ""  <=  ""
+json(String) "Green"  <=  "Green"  Color.Green
+json(String) "purple"  <=  "purple"
+json(String) "text"  <=  "text"
+json(Array) [1,2]  <=  "[1,2]"  Int32[][Int32 1, Int32 2]  JsonArray [1,2]
+json(Object) {"x":1}  <=  "{"x":1}"  JsonObject {"x":1}
+json(Object) {"Name":"n"}  <=  "{"Name":"n"}"
+json(String) "2024-02-03"  <=  "2024-02-03"
+json(String) "Both"  <=  Sides.Both
+json(String) "Ordinal"  <=  StringComparison.Ordinal
+json(String) "2024-02-03T04:05:06.0000000Z"  <=  DateTime 2024-02-03T04:05:06.0000000Z Utc
+json(String) "00000000-0000-0000-0000-000000000000"  <=  Guid 00000000-0000-0000-0000-000000000000
+json(String) "00:00:01"  <=  TimeSpan 00:00:01
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.JsonElement', but got 'System.Uri'.  <=  Uri https://e.com/
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.JsonElement', but got 'System.RuntimeType'.  <=  type System.Int32
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.JsonElement', but got 'System.Version'.  <=  Version 1.2
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.JsonElement', but got 'com.IvanMurzak.McpPlugin.Tests.Golden.Vec3'.  <=  Vec3{Length=Single 1, x=Single 1, y=Single 0, z=Single 0}
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.JsonElement', but got 'com.IvanMurzak.McpPlugin.Tests.Golden.Person'.  <=  Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="p", Nick=null, Old=null, ReadOnly="p!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]}
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.JsonElement', but got 'com.IvanMurzak.McpPlugin.Tests.Golden.Circle'.  <=  Circle{Kind="shape", Radius=Double 1}
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.JsonElement', but got '<>f__AnonymousType2`2[System.String,System.Int32]'.  <=  <>f__AnonymousType2<String,Int32>{Name="anonymous", x=Int32 1}
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.JsonElement', but got 'System.ValueTuple`2[System.Int32,System.String]'.  <=  ValueTuple<Int32,String>{Item1=Int32 1, Item2="t"}
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.JsonElement', but got 'com.IvanMurzak.McpPlugin.Tests.Golden.Money'.  <=  Money{Amount=Decimal 1, Currency=""}
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.JsonElement', but got 'System.Object'.  <=  Object{}
+json(Array) [1,2,3]  <=  Single[][Single 1, Single 2, Single 3]
+json(Array) ["a"]  <=  String[]["a"]
+json(Array) [1]  <=  List<Int32>[Int32 1]  jsondoc [1]
+json(Array) [1,"2",null]  <=  List<Object>[Int32 1, "2", null]
+json(Object) {"x":1,"Name":"d"}  <=  Dictionary<String,Object>[KeyValuePair<String,Object>{Key="x", Value=Int32 1}, KeyValuePair<String,Object>{Key="Name", Value="d"}]
+json(Object) {"a":1}  <=  Dictionary<String,Int32>[KeyValuePair<String,Int32>{Key="a", Value=Int32 1}]
+json(Array) [{"Length":0,"x":0,"y":0,"z":0}]  <=  Vec3[][Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0}]
+json(Number) 3  <=  JsonValuePrimitive 3
+json(Number) 2  <=  json(Number) 2
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.JsonElement', but got 'System.Numerics.BigInteger'.  <=  BigInteger 5
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.JsonElement', but got 'System.Half'.  <=  Half 1.5
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.JsonElement', but got 'System.Action'.  <=  delegate
+too many | json(Number) 1
 
 ## JsonNode
-no tool: The node already has a parent.
+omitted | !BadRequest/: Parameter validation failed for tool 'Take': No value provided for parameter 'value' and no default value is defined. | default null
+null  <=  null  "null"  json(Null) null
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected Null, StartObject or StartArray token but got True for type 'System.Text.Json.Nodes.JsonNode'  <=  true  "true"
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected Null, StartObject or StartArray token but got Number for type 'System.Text.Json.Nodes.JsonNode'  <=  Int32 1  Int64 1  Byte 7  Double 1.5  Single 1.5  Decimal 2.5  "1"  "1.5"  json(Number) 2
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected Null, StartObject or StartArray token but got String for type 'System.Text.Json.Nodes.JsonNode'  <=  'c'  ""  "Green"  "purple"  "text"  "2024-02-03"  Color.Green  Sides.Both  StringComparison.Ordinal  DateTime 2024-02-03T04:05:06.0000000Z Utc  Guid 00000000-0000-0000-0000-000000000000  TimeSpan 00:00:01
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.Nodes.JsonNode', but got 'System.Double'.  <=  Double NaN
+JsonArray [1,2]  <=  "[1,2]"  Int32[][Int32 1, Int32 2]  JsonArray [1,2]
+JsonObject {"x":1}  <=  "{"x":1}"  JsonObject {"x":1}
+JsonObject {"Name":"n"}  <=  "{"Name":"n"}"
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.Nodes.JsonNode', but got 'System.Uri'.  <=  Uri https://e.com/
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.Nodes.JsonNode', but got 'System.RuntimeType'.  <=  type System.Int32
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.Nodes.JsonNode', but got 'System.Version'.  <=  Version 1.2
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.Nodes.JsonNode', but got 'com.IvanMurzak.McpPlugin.Tests.Golden.Vec3'.  <=  Vec3{Length=Single 1, x=Single 1, y=Single 0, z=Single 0}
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.Nodes.JsonNode', but got 'com.IvanMurzak.McpPlugin.Tests.Golden.Person'.  <=  Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="p", Nick=null, Old=null, ReadOnly="p!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]}
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.Nodes.JsonNode', but got 'com.IvanMurzak.McpPlugin.Tests.Golden.Circle'.  <=  Circle{Kind="shape", Radius=Double 1}
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.Nodes.JsonNode', but got '<>f__AnonymousType2`2[System.String,System.Int32]'.  <=  <>f__AnonymousType2<String,Int32>{Name="anonymous", x=Int32 1}
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.Nodes.JsonNode', but got 'System.ValueTuple`2[System.Int32,System.String]'.  <=  ValueTuple<Int32,String>{Item1=Int32 1, Item2="t"}
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.Nodes.JsonNode', but got 'com.IvanMurzak.McpPlugin.Tests.Golden.Money'.  <=  Money{Amount=Decimal 1, Currency=""}
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.Nodes.JsonNode', but got 'System.Object'.  <=  Object{}
+JsonArray [1,2,3]  <=  Single[][Single 1, Single 2, Single 3]
+JsonArray ["a"]  <=  String[]["a"]
+JsonArray [1]  <=  List<Int32>[Int32 1]  jsondoc [1]
+JsonArray [1,"2",null]  <=  List<Object>[Int32 1, "2", null]
+JsonObject {"x":1,"Name":"d"}  <=  Dictionary<String,Object>[KeyValuePair<String,Object>{Key="x", Value=Int32 1}, KeyValuePair<String,Object>{Key="Name", Value="d"}]
+JsonObject {"a":1}  <=  Dictionary<String,Int32>[KeyValuePair<String,Int32>{Key="a", Value=Int32 1}]
+JsonArray [{"Length":0,"x":0,"y":0,"z":0}]  <=  Vec3[][Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0}]
+JsonValuePrimitive 3  <=  JsonValuePrimitive 3
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.Nodes.JsonNode', but got 'System.Numerics.BigInteger'.  <=  BigInteger 5
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.Nodes.JsonNode', but got 'System.Half'.  <=  Half 1.5
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.Nodes.JsonNode', but got 'System.Action'.  <=  delegate
+too many | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected Null, StartObject or StartArray token but got Number for type 'System.Text.Json.Nodes.JsonNode'
 
 ## JsonObject
 omitted | !BadRequest/: Parameter validation failed for tool 'Take': No value provided for parameter 'value' and no default value is defined. | default null
@@ -3432,7 +3551,28 @@ JsonArray [{"Length":0,"x":0,"y":0,"z":0}]  <=  Vec3[][Vec3{Length=Single 0, x=S
 too many | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected Null, StartObject or StartArray token but got Number for type 'System.Text.Json.Nodes.JsonArray'
 
 ## JsonValue
-no tool: The node already has a parent.
+omitted | !BadRequest/: Parameter validation failed for tool 'Take': No value provided for parameter 'value' and no default value is defined. | default null
+null  <=  null  "null"  json(Null) null
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected Null, StartObject or StartArray token but got True for type 'System.Text.Json.Nodes.JsonValue'  <=  true  "true"
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected Null, StartObject or StartArray token but got Number for type 'System.Text.Json.Nodes.JsonValue'  <=  Int32 1  Int64 1  Byte 7  Double 1.5  Single 1.5  Decimal 2.5  "1"  "1.5"  json(Number) 2
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected Null, StartObject or StartArray token but got String for type 'System.Text.Json.Nodes.JsonValue'  <=  'c'  ""  "Green"  "purple"  "text"  "2024-02-03"  Color.Green  Sides.Both  StringComparison.Ordinal  DateTime 2024-02-03T04:05:06.0000000Z Utc  Guid 00000000-0000-0000-0000-000000000000  TimeSpan 00:00:01
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.Nodes.JsonValue', but got 'System.Double'.  <=  Double NaN
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The element cannot be an object or array.  <=  "[1,2]"  "{"x":1}"  "{"Name":"n"}"  Int32[][Int32 1, Int32 2]  Single[][Single 1, Single 2, Single 3]  String[]["a"]  List<Int32>[Int32 1]  List<Object>[Int32 1, "2", null]  Dictionary<String,Object>[KeyValuePair<String,Object>{Key="x", Value=Int32 1}, KeyValuePair<String,Object>{Key="Name", Value="d"}]  Dictionary<String,Int32>[KeyValuePair<String,Int32>{Key="a", Value=Int32 1}]  Vec3[][Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0}]  JsonObject {"x":1}  JsonArray [1,2]  jsondoc [1]
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.Nodes.JsonValue', but got 'System.Uri'.  <=  Uri https://e.com/
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.Nodes.JsonValue', but got 'System.RuntimeType'.  <=  type System.Int32
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.Nodes.JsonValue', but got 'System.Version'.  <=  Version 1.2
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.Nodes.JsonValue', but got 'com.IvanMurzak.McpPlugin.Tests.Golden.Vec3'.  <=  Vec3{Length=Single 1, x=Single 1, y=Single 0, z=Single 0}
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.Nodes.JsonValue', but got 'com.IvanMurzak.McpPlugin.Tests.Golden.Person'.  <=  Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="p", Nick=null, Old=null, ReadOnly="p!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]}
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.Nodes.JsonValue', but got 'com.IvanMurzak.McpPlugin.Tests.Golden.Circle'.  <=  Circle{Kind="shape", Radius=Double 1}
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.Nodes.JsonValue', but got '<>f__AnonymousType2`2[System.String,System.Int32]'.  <=  <>f__AnonymousType2<String,Int32>{Name="anonymous", x=Int32 1}
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.Nodes.JsonValue', but got 'System.ValueTuple`2[System.Int32,System.String]'.  <=  ValueTuple<Int32,String>{Item1=Int32 1, Item2="t"}
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.Nodes.JsonValue', but got 'com.IvanMurzak.McpPlugin.Tests.Golden.Money'.  <=  Money{Amount=Decimal 1, Currency=""}
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.Nodes.JsonValue', but got 'System.Object'.  <=  Object{}
+JsonValuePrimitive 3  <=  JsonValuePrimitive 3
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.Nodes.JsonValue', but got 'System.Numerics.BigInteger'.  <=  BigInteger 5
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.Nodes.JsonValue', but got 'System.Half'.  <=  Half 1.5
+!BadRequest/: Parameter validation failed for tool 'Take': Parameter 'value' type mismatch. Expected 'System.Text.Json.Nodes.JsonValue', but got 'System.Action'.  <=  delegate
+too many | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected Null, StartObject or StartArray token but got Number for type 'System.Text.Json.Nodes.JsonValue'
 
 ## JsonDocument
 omitted | !BadRequest/: Parameter validation failed for tool 'Take': No value provided for parameter 'value' and no default value is defined. | default null

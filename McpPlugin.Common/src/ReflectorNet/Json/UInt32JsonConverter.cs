@@ -84,7 +84,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
         {
             if (value >= uint.MinValue && value <= uint.MaxValue && value == Math.Floor(value))
                 return (uint)value;
-            throw new JsonException($"Value {value} is out of range for {typeof(uint).GetTypeId()}.");
+            throw new JsonException(FormattableString.Invariant($"Value {value} is out of range for {typeof(uint).GetTypeId()}."));
         }
     }
 }

@@ -137,8 +137,47 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
 
         [Theory]
         [MemberData(nameof(Unchanged), DisableDiscoveryEnumeration = true)]
-        public async Task ATextThatReadsWell_StaysAsItWas(object result)
-            => (await Text(result)).ShouldBe(result.ToString());
+        public async Task ATextThatReadsWell_IsItsToString(object result)
+        {
+            var expected = result.ToString();
+            if (result is IFormattable formattable && result is not Enum)
+                expected = formattable.ToString(null, CultureInfo.InvariantCulture);
+            (await Text(result)).ShouldBe(expected);
+        }
+
+        public static IEnumerable<object[]> OfCulture() => new[]
+        {
+            new object[] { -1.5, "-1.5" },
+            new object[] { -1.5f, "-1.5" },
+            new object[] { -1.10m, "-1.10" },
+            new object[] { (Half)(-1.5), "-1.5" },
+            new object[] { -42, "-42" },
+            new object[] { new System.Numerics.BigInteger(-42), "-42" },
+            new object[] { new DateOnly(2026, 1, 2), "01/02/2026" },
+            new object[] { new DateTime(2026, 1, 2, 13, 4, 5), "01/02/2026 13:04:05" },
+            new object[] { new DateTimeOffset(2026, 1, 2, 13, 4, 5, TimeSpan.FromHours(-2)), "01/02/2026 13:04:05 -02:00" },
+            new object[] { Mode.On, "On" },
+            new object[] { DayOfWeek.Friday, "Friday" },
+        };
+
+        [Theory]
+        [MemberData(nameof(OfCulture), DisableDiscoveryEnumeration = true)]
+        public async Task ANumberOrDate_IsTheSameOnEveryMachine(object result, string expected)
+        {
+            var before = CultureInfo.CurrentCulture;
+            try
+            {
+                foreach (var culture in new[] { "", "en-US", "de-DE", "tr-TR", "fa-IR" })
+                {
+                    CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);
+                    (await Text(result)).ShouldBe(expected, culture);
+                }
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = before;
+            }
+        }
 
         static Cyclic Ring()
         {

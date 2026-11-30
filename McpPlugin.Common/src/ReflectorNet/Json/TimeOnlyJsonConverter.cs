@@ -10,6 +10,7 @@
 
 #if NET6_0_OR_GREATER
 using System;
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -33,7 +34,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
             if (stringValue == null)
                 throw new JsonException("Expected non-null string value for TimeOnly.");
 
-            if (TimeOnly.TryParseExact(stringValue, Format, null, System.Globalization.DateTimeStyles.None, out var result))
+            if (TimeOnly.TryParseExact(stringValue, Format, CultureInfo.InvariantCulture, DateTimeStyles.None, out var result))
                 return result;
 
             throw new JsonException($"Invalid TimeOnly value '{stringValue}'. Expected format: '{Format}'.");
@@ -41,7 +42,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
 
         public override void Write(Utf8JsonWriter writer, TimeOnly value, JsonSerializerOptions options)
         {
-            writer.WriteStringValue(value.ToString(Format));
+            writer.WriteStringValue(value.ToString(Format, CultureInfo.InvariantCulture));
         }
     }
 }

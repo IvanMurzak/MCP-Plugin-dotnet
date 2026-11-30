@@ -10,6 +10,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -31,7 +32,7 @@ namespace com.IvanMurzak.McpPlugin
             try
             {
                 if (ReadsWell(result, reflector))
-                    return result.ToString()!;
+                    return Text(result);
 
                 var json = reflector.JsonSerializer.Serialize(result, result.GetType());
                 return json.StartsWith("\"", StringComparison.Ordinal)
@@ -45,6 +46,12 @@ namespace com.IvanMurzak.McpPlugin
                 return result.ToString()!;
             }
         }
+
+        /// <summary>The value's ToString; numbers and dates of .NET do not follow the machine's culture.</summary>
+        private static string Text(object value)
+            => value is IFormattable formattable && !(value is Enum) && value.GetType().Namespace is "System" or "System.Numerics"
+                ? formattable.ToString(null, CultureInfo.InvariantCulture)
+                : value.ToString()!;
 
         /// <summary>
         /// A string or a primitive does. A type the host registered a converter for (engine types) does not: its ToString may

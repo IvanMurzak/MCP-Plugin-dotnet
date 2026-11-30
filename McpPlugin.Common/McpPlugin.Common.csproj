@@ -1,5 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="McpPlugin" />
+    <InternalsVisibleTo Include="McpPlugin.Tests" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFrameworks>netstandard2.1;net8.0;net9.0</TargetFrameworks>
     <!-- net10.0 only when the building SDK is .NET 10+: chain consumers still build this repo from

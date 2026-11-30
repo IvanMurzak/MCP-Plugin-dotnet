@@ -41,8 +41,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
             // Handle direct number tokens
             if (reader.TokenType == JsonTokenType.Number)
             {
-                var doubleValue = reader.GetDouble();
-                return ConvertToUInt64(doubleValue);
+                return ReadNumber(ref reader);
             }
 
             // Handle string tokens
@@ -80,11 +79,20 @@ namespace com.IvanMurzak.ReflectorNet.Json
             throw new JsonException($"Unable to convert '{stringValue}' to {typeof(ulong).GetTypeId()}.");
         }
 
-        private static ulong ConvertToUInt64(double value)
+        // A whole number in any JSON form (5, 5.0, 5e0), exactly: a double has only 53 bits. The double only says whether the number
+        // is whole (a decimal drops a fraction past its 28 digits), and stands for a number beyond decimal, which is out of range.
+        private static ulong ReadNumber(ref Utf8JsonReader reader)
         {
-            if (value >= ulong.MinValue && value <= ulong.MaxValue && value == Math.Floor(value))
-                return (ulong)value;
-            throw new JsonException($"Value {value} is out of range for {typeof(ulong).GetTypeId()}.");
+            if (reader.TryGetUInt64(out var integer))
+                return integer;
+
+            var value = reader.GetDouble();
+            var isDecimal = reader.TryGetDecimal(out var exact);
+            if (isDecimal && exact >= ulong.MinValue && exact <= ulong.MaxValue && exact == Math.Floor(exact) && value == Math.Floor(value))
+                return (ulong)exact;
+
+            var number = isDecimal ? exact.ToString(CultureInfo.InvariantCulture) : value.ToString(CultureInfo.InvariantCulture);
+            throw new JsonException($"Value {number} is out of range for {typeof(ulong).GetTypeId()}.");
         }
     }
 }

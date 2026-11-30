@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The ReflectorNet that replaces the old one: no types of its own, they are forwarded to McpPlugin.Common. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>ReflectorNet</AssemblyName>
+    <PackageId>McpPlugin.Tests.ReflectorNetFacade</PackageId>
+    <LangVersion>11.0</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../McpPlugin.Common/McpPlugin.Common.csproj" />
+  </ItemGroup>
+
+</Project>

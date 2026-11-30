@@ -54,25 +54,32 @@ namespace com.IvanMurzak.McpPlugin
                 var isResourceAssembly = resourceAssemblySet.Contains(assembly);
                 var isSkillAssembly = skillAssemblySet.Contains(assembly);
 
-                foreach (var type in AssemblyUtils.GetAssemblyTypes(assembly))
+                foreach (var type in LoadTypes(assembly))
                 {
-                    if (_ignoreConfig.IsIgnored(type))
-                        continue;
+                    try
+                    {
+                        if (_ignoreConfig.IsIgnored(type))
+                            continue;
 
-                    // Use IsDefined for fast check before GetCustomAttribute
-                    var hasToolTypeAttr = isToolAssembly && Attribute.IsDefined(type, typeof(AiToolTypeAttribute));
-                    var hasPromptTypeAttr = isPromptAssembly && Attribute.IsDefined(type, typeof(AiPromptTypeAttribute));
-                    var hasResourceTypeAttr = isResourceAssembly && Attribute.IsDefined(type, typeof(AiResourceTypeAttribute));
-                    var hasSkillTypeAttr = isSkillAssembly && Attribute.IsDefined(type, typeof(AiSkillTypeAttribute));
+                        // Use IsDefined for fast check before GetCustomAttribute
+                        var hasToolTypeAttr = isToolAssembly && Attribute.IsDefined(type, typeof(AiToolTypeAttribute));
+                        var hasPromptTypeAttr = isPromptAssembly && Attribute.IsDefined(type, typeof(AiPromptTypeAttribute));
+                        var hasResourceTypeAttr = isResourceAssembly && Attribute.IsDefined(type, typeof(AiResourceTypeAttribute));
+                        var hasSkillTypeAttr = isSkillAssembly && Attribute.IsDefined(type, typeof(AiSkillTypeAttribute));
 
-                    if (!hasToolTypeAttr && !hasPromptTypeAttr && !hasResourceTypeAttr && !hasSkillTypeAttr)
-                        continue;
+                        if (!hasToolTypeAttr && !hasPromptTypeAttr && !hasResourceTypeAttr && !hasSkillTypeAttr)
+                            continue;
 
-                    // Scan methods once, extract all attributes
-                    ProcessTypeMethods(type, hasToolTypeAttr, hasPromptTypeAttr, hasResourceTypeAttr);
+                        // Scan methods once, extract all attributes
+                        ProcessTypeMethods(type, hasToolTypeAttr, hasPromptTypeAttr, hasResourceTypeAttr);
 
-                    if (hasSkillTypeAttr)
-                        ProcessTypeMembers(type);
+                        if (hasSkillTypeAttr)
+                            ProcessTypeMembers(type);
+                    }
+                    catch (Exception ex) when (AssemblyUtils.IsLoadFailure(ex))
+                    {
+                        RecordUnloadable(type.Assembly, ex, type.FullName);
+                    }
                 }
             }
         }
@@ -144,51 +151,87 @@ namespace com.IvanMurzak.McpPlugin
 
         private void ProcessTypeMethods(Type type, bool processTool, bool processPrompt, bool processResource)
         {
-            foreach (var method in type.GetMethods(MethodBindingFlags))
+            foreach (var method in GetMethods(type))
             {
-                // Per-family lookup: fetch AT MOST ONE attribute per family per method, even if
-                // the method carries multiple instances (e.g. both [AiTool] and the legacy
-                // [McpPluginTool] subclass alias during a consumer migration). The non-generic
-                // GetCustomAttributes(Type, inherit) overload does NOT throw on multiple matches,
-                // unlike the singular generic GetCustomAttribute<T>() which would raise
-                // AmbiguousMatchException in that scenario. Picking FirstOrDefault deterministically
-                // registers the method exactly once per family — preventing duplicate-registration
-                // errors when consumers gradually swap [McpPlugin*] → [Ai*].
-                if (processTool)
+                try
                 {
-                    var toolAttr = GetToolAttribute(method);
-                    if (toolAttr != null)
-                    {
-                        if (string.IsNullOrEmpty(toolAttr.Name))
-                            throw new ArgumentException($"Tool name cannot be null or empty. Type: {type.Name}, Method: {method.Name}");
-                        WithTool(toolAttr, classType: type, methodInfo: method);
-                    }
+                    ProcessMethod(type, method, processTool, processPrompt, processResource);
                 }
-
-                if (processPrompt)
+                catch (Exception ex) when (AssemblyUtils.IsLoadFailure(ex))
                 {
-                    var promptAttr = method.GetCustomAttributes(typeof(AiPromptAttribute), inherit: false)
-                        .Cast<AiPromptAttribute>()
-                        .FirstOrDefault();
-                    if (promptAttr != null)
-                    {
-                        if (string.IsNullOrEmpty(promptAttr.Name))
-                            throw new ArgumentException($"Prompt name cannot be null or empty. Type: {type.Name}, Method: {method.Name}");
-                        WithPrompt(name: promptAttr.Name, classType: type, methodInfo: method);
-                    }
-                }
-
-                if (processResource)
-                {
-                    var resourceAttr = method.GetCustomAttributes(typeof(AiResourceAttribute), inherit: false)
-                        .Cast<AiResourceAttribute>()
-                        .FirstOrDefault();
-                    if (resourceAttr != null)
-                    {
-                        WithResource(classType: type, getContentMethod: method);
-                    }
+                    // One tool whose signature uses a missing type does not take the others with it.
+                    RecordUnloadable(type.Assembly, ex, $"{type.FullName}.{method.Name}");
                 }
             }
+        }
+
+        private MethodInfo[] GetMethods(Type type)
+        {
+            try
+            {
+                return type.GetMethods(MethodBindingFlags);
+            }
+            catch (Exception ex) when (AssemblyUtils.IsLoadFailure(ex))
+            {
+                RecordUnloadable(type.Assembly, ex, type.FullName);
+                return Array.Empty<MethodInfo>();
+            }
+        }
+
+        private void ProcessMethod(Type type, MethodInfo method, bool processTool, bool processPrompt, bool processResource)
+        {
+            // Per-family lookup: fetch AT MOST ONE attribute per family per method, even if
+            // the method carries multiple instances (e.g. both [AiTool] and the legacy
+            // [McpPluginTool] subclass alias during a consumer migration). The non-generic
+            // GetCustomAttributes(Type, inherit) overload does NOT throw on multiple matches,
+            // unlike the singular generic GetCustomAttribute<T>() which would raise
+            // AmbiguousMatchException in that scenario. Picking FirstOrDefault deterministically
+            // registers the method exactly once per family — preventing duplicate-registration
+            // errors when consumers gradually swap [McpPlugin*] → [Ai*].
+            if (processTool)
+            {
+                var toolAttr = GetToolAttribute(method);
+                if (toolAttr != null)
+                {
+                    if (string.IsNullOrEmpty(toolAttr.Name))
+                        throw new ArgumentException($"Tool name cannot be null or empty. Type: {type.Name}, Method: {method.Name}");
+                    EnsureSignatureLoads(method);
+                    WithTool(toolAttr, classType: type, methodInfo: method);
+                }
+            }
+
+            if (processPrompt)
+            {
+                var promptAttr = method.GetCustomAttributes(typeof(AiPromptAttribute), inherit: false)
+                    .Cast<AiPromptAttribute>()
+                    .FirstOrDefault();
+                if (promptAttr != null)
+                {
+                    if (string.IsNullOrEmpty(promptAttr.Name))
+                        throw new ArgumentException($"Prompt name cannot be null or empty. Type: {type.Name}, Method: {method.Name}");
+                    EnsureSignatureLoads(method);
+                    WithPrompt(name: promptAttr.Name, classType: type, methodInfo: method);
+                }
+            }
+
+            if (processResource)
+            {
+                var resourceAttr = method.GetCustomAttributes(typeof(AiResourceAttribute), inherit: false)
+                    .Cast<AiResourceAttribute>()
+                    .FirstOrDefault();
+                if (resourceAttr != null)
+                {
+                    EnsureSignatureLoads(method);
+                    WithResource(classType: type, getContentMethod: method);
+                }
+            }
+        }
+
+        // Throws now what the runner's constructor would throw later. The runtime caches the parameters for it.
+        private static void EnsureSignatureLoads(MethodInfo method)
+        {
+            _ = method.ReturnType;
+            _ = method.GetParameters();
         }
 
         private void ProcessTypeMembers(Type type)

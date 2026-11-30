@@ -557,7 +557,7 @@ Int64 300  <=  300
 Int64 100  <=  1e2
 Int64 2147483648  <=  2147483648
 Int64 -9223372036854775808  <=  -9223372036854775808
-!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value 1.8446744073709552E+19 is out of range for System.Int64.  <=  18446744073709551615
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value 18446744073709551615 is out of range for System.Int64.  <=  18446744073709551615
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value Infinity is out of range for System.Int64.  <=  1e400
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert '' to System.Int64.  <=  ""
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert ' ' to System.Int64.  <=  " "
@@ -606,7 +606,7 @@ omitted | UInt64 0 | default UInt64 0 | no arguments UInt64 0
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The JSON value could not be converted to System.UInt64. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=  null
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got True for type 'System.UInt64'  <=  true
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got False for type 'System.UInt64'  <=  false
-UInt64 0  <=  0  18446744073709551615
+UInt64 0  <=  0
 UInt64 1  <=  1  1.0  "1"  " 1 "
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value -1 is out of range for System.UInt64.  <=  -1
 UInt64 5  <=  5  "5"
@@ -614,7 +614,8 @@ UInt64 300  <=  300
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value 1.5 is out of range for System.UInt64.  <=  1.5
 UInt64 100  <=  1e2
 UInt64 2147483648  <=  2147483648
-!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value -9.223372036854776E+18 is out of range for System.UInt64.  <=  -9223372036854775808
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value -9223372036854775808 is out of range for System.UInt64.  <=  -9223372036854775808
+UInt64 18446744073709551615  <=  18446744073709551615
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value Infinity is out of range for System.UInt64.  <=  1e400
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert '' to System.UInt64.  <=  ""
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert ' ' to System.UInt64.  <=  " "
@@ -1681,7 +1682,7 @@ Int64 300  <=  300
 Int64 100  <=  1e2
 Int64 2147483648  <=  2147483648
 Int64 -9223372036854775808  <=  -9223372036854775808
-!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value 1.8446744073709552E+19 is out of range for System.Int64.  <=  18446744073709551615
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value 18446744073709551615 is out of range for System.Int64.  <=  18446744073709551615
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value Infinity is out of range for System.Int64.  <=  1e400
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert '' to System.Int64.  <=  ""
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert ' ' to System.Int64.  <=  " "
@@ -3230,13 +3231,247 @@ other case | json(Number) 1
 unknown | null
 
 ## JsonElement
-no tool: The node already has a parent.
+omitted | json(Undefined)  | default json(Undefined)  | no arguments json(Undefined) 
+json(Undefined)   <=  null  "null"
+json(True) true  <=  true  "true"
+json(False) false  <=  false
+json(Number) 0  <=  0
+json(Number) 1  <=  1  "1"  " 1 "
+json(Number) -1  <=  -1  "-1"
+json(Number) 5  <=  5  "5"
+json(Number) 300  <=  300
+json(Number) 1.0  <=  1.0
+json(Number) 1.5  <=  1.5  "1.5"
+json(Number) 1e2  <=  1e2  "1e2"
+json(Number) 2147483648  <=  2147483648
+json(Number) -9223372036854775808  <=  -9223372036854775808
+json(Number) 18446744073709551615  <=  18446744073709551615
+json(Number) 1e400  <=  1e400
+json(String) ""  <=  ""
+json(String) " "  <=  " "
+json(String) "False"  <=  "False"
+json(String) "1,5"  <=  "1,5"
+json(String) "NaN"  <=  "NaN"
+json(String) "Infinity"  <=  "Infinity"
+json(String) "0x10"  <=  "0x10"
+json(String) "x"  <=  "x"
+json(String) "text"  <=  "text"
+json(String) "Green"  <=  "Green"
+json(String) "green"  <=  "green"
+json(String) "Purple"  <=  "Purple"
+json(String) "Left, Right"  <=  "Left, Right"
+json(String) "2024-02-03T04:05:06Z"  <=  "2024-02-03T04:05:06Z"
+json(String) "2024-02-03T04:05:06.789\u002B02:00"  <=  "2024-02-03T04:05:06.789+02:00"
+json(String) "2024-02-03"  <=  "2024-02-03"
+json(String) "04:05:06"  <=  "04:05:06"
+json(String) "1.02:03:04"  <=  "1.02:03:04"
+json(String) "3f2504e0-4f89-11d3-9a0c-0305e82c3301"  <=  "3f2504e0-4f89-11d3-9a0c-0305e82c3301"
+json(String) "https://example.com/a?b=c"  <=  "https://example.com/a?b=c"
+json(String) "1.2.3.4"  <=  "1.2.3.4"
+json(String) "127.0.0.1:80"  <=  "127.0.0.1:80"
+json(String) "System.String"  <=  "System.String"
+json(String) "System.Collections.Generic.List\u003CSystem.Int32\u003E"  <=  "System.Collections.Generic.List<System.Int32>"
+json(String) "12.5C"  <=  "12.5C"
+json(String) "9.99 EUR"  <=  "9.99 EUR"
+json(String) "\u003C1; 2\u003E"  <=  "<1; 2>"
+json(Array) []  <=  []
+json(Array) [1]  <=  [1]
+json(Array) [1,2,3]  <=  [1,2,3]
+json(Array) ["1","2"]  <=  ["1","2"]
+json(Array) [1,null]  <=  [1,null]
+json(Array) [1,"x"]  <=  [1,"x"]
+json(Array) [[1],[2,3]]  <=  [[1],[2,3]]
+json(Array) [{}]  <=  [{}]
+json(Array) [{"Name":"a"},null]  <=  [{"Name":"a"},null]
+json(Array) ["Red","Green"]  <=  ["Red","Green"]
+json(Array) [1.5]  <=  [1.5]
+json(Array) [1,2]  <=  "[1,2]"
+json(Array) ["a"]  <=  "[\"a\"]"
+json(String) "AQID"  <=  "AQID"
+json(Object) {}  <=  {}
+json(Object) {"x":1,"y":2}  <=  {"x":1,"y":2}
+json(Object) {"X":"1","Y":2,"z":3.5}  <=  {"X":"1","Y":2,"z":3.5}
+json(Object) {"unknown":1}  <=  {"unknown":1}
+json(Object) {"Name":"Ann","age":"7","Nick":null,"Favorite":"Blue","Home":{"Street":"s","City":"c","Number":"4"},"Tags":["t"],"renamed_member":1}  <=  {"Name":"Ann","age":"7","Nick":null,"Favorite":"Blue","Home":{"Street":"s","City":"c","Number":"4"},"Tags":["t"],"renamed_member":1}
+json(Object) {"Name":null,"Age":null}  <=  {"Name":null,"Age":null}
+json(Object) {"Street":"s"}  <=  {"Street":"s"}
+json(Object) {"Street":"s","City":"c"}  <=  {"Street":"s","City":"c"}
+json(Object) {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  <=  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}
+json(Object) {"Must":"m"}  <=  {"Must":"m"}
+json(Object) {"Must":"m","MustNullable":3}  <=  {"Must":"m","MustNullable":3}
+json(Object) {"a":1,"b":2}  <=  {"a":1,"b":2}
+json(Object) {"1":"one"}  <=  {"1":"one"}
+json(Object) {"k":[{"x":1}]}  <=  {"k":[{"x":1}]}
+json(Object) {"k":{"Name":"n"}}  <=  {"k":{"Name":"n"}}
+json(Object) {"Value":1}  <=  {"Value":1}
+json(Object) {"Value":"1","Items":[1,"2"]}  <=  {"Value":"1","Items":[1,"2"]}
+json(Object) {"Value":-1}  <=  {"Value":-1}
+json(Object) {"Radius":2,"Kind":"k"}  <=  {"Radius":2,"Kind":"k"}
+json(Object) {"Key":"k","Value":2}  <=  {"Key":"k","Value":2}
+json(Object) {"Count":1,"Label":"l"}  <=  {"Count":1,"Label":"l"}
+json(Object) {"Item1":1,"Item2":"two","Item3":true}  <=  {"Item1":1,"Item2":"two","Item3":true}
+json(Object) {"Known":1,"More":[1]}  <=  {"Known":1,"More":[1]}
+json(Object) {"In":{"Deep":3}}  <=  {"In":{"Deep":3}}
+json(Object) {"Any":{"a":1},"Json":[1],"Node":{"n":1},"Type":"System.Int32"}  <=  {"Any":{"a":1},"Json":[1],"Node":{"n":1},"Type":"System.Int32"}
+json(Object) {"U8":1,"I8":"2","F32":"NaN","F64":1e2,"Flag":"true","Letter":"c","Text":"t","Span":"00:00:01","Id":"3f2504e0-4f89-11d3-9a0c-0305e82c3301","Link":"https://e.com","Ver":"1.2"}  <=  {"U8":1,"I8":"2","F32":"NaN","F64":1e2,"Flag":"true","Letter":"c","Text":"t","Span":"00:00:01","Id":"3f2504e0-4f89-11d3-9a0c-0305e82c3301","Link":"https://e.com","Ver":"1.2"}
+json(Object) {"x":1}  <=  "{\"x\":1}"
+json(Object) {"Name":"s"}  <=  "{\"Name\":\"s\"}"
+json(String) "{}"  <=  "\"{}\""
+json(Object) {"x":"bad"}  <=  {"x":"bad"}
+json(Object) {"Age":"many"}  <=  {"Age":"many"}
+json(Object) {"typeName":"System.Int32","methodName":"Parse","inputParameters":[{"typeName":"System.String","name":"s"}]}  <=  {"typeName":"System.Int32","methodName":"Parse","inputParameters":[{"typeName":"System.String","name":"s"}]}
+json(Object) {"Message":"m","Depth":2,"Type":"Error"}  <=  {"Message":"m","Depth":2,"Type":"Error"}
+other case | json(Number) 1
+unknown | json(Undefined) 
 
 ## Nullable<JsonElement>
-no tool: The node already has a parent.
+omitted | null | default null | no arguments null
+null  <=  null  "null"
+json(True) true  <=  true  "true"
+json(False) false  <=  false
+json(Number) 0  <=  0
+json(Number) 1  <=  1  "1"  " 1 "
+json(Number) -1  <=  -1  "-1"
+json(Number) 5  <=  5  "5"
+json(Number) 300  <=  300
+json(Number) 1.0  <=  1.0
+json(Number) 1.5  <=  1.5  "1.5"
+json(Number) 1e2  <=  1e2  "1e2"
+json(Number) 2147483648  <=  2147483648
+json(Number) -9223372036854775808  <=  -9223372036854775808
+json(Number) 18446744073709551615  <=  18446744073709551615
+json(Number) 1e400  <=  1e400
+json(String) ""  <=  ""
+json(String) " "  <=  " "
+json(String) "False"  <=  "False"
+json(String) "1,5"  <=  "1,5"
+json(String) "NaN"  <=  "NaN"
+json(String) "Infinity"  <=  "Infinity"
+json(String) "0x10"  <=  "0x10"
+json(String) "x"  <=  "x"
+json(String) "text"  <=  "text"
+json(String) "Green"  <=  "Green"
+json(String) "green"  <=  "green"
+json(String) "Purple"  <=  "Purple"
+json(String) "Left, Right"  <=  "Left, Right"
+json(String) "2024-02-03T04:05:06Z"  <=  "2024-02-03T04:05:06Z"
+json(String) "2024-02-03T04:05:06.789\u002B02:00"  <=  "2024-02-03T04:05:06.789+02:00"
+json(String) "2024-02-03"  <=  "2024-02-03"
+json(String) "04:05:06"  <=  "04:05:06"
+json(String) "1.02:03:04"  <=  "1.02:03:04"
+json(String) "3f2504e0-4f89-11d3-9a0c-0305e82c3301"  <=  "3f2504e0-4f89-11d3-9a0c-0305e82c3301"
+json(String) "https://example.com/a?b=c"  <=  "https://example.com/a?b=c"
+json(String) "1.2.3.4"  <=  "1.2.3.4"
+json(String) "127.0.0.1:80"  <=  "127.0.0.1:80"
+json(String) "System.String"  <=  "System.String"
+json(String) "System.Collections.Generic.List\u003CSystem.Int32\u003E"  <=  "System.Collections.Generic.List<System.Int32>"
+json(String) "12.5C"  <=  "12.5C"
+json(String) "9.99 EUR"  <=  "9.99 EUR"
+json(String) "\u003C1; 2\u003E"  <=  "<1; 2>"
+json(Array) []  <=  []
+json(Array) [1]  <=  [1]
+json(Array) [1,2,3]  <=  [1,2,3]
+json(Array) ["1","2"]  <=  ["1","2"]
+json(Array) [1,null]  <=  [1,null]
+json(Array) [1,"x"]  <=  [1,"x"]
+json(Array) [[1],[2,3]]  <=  [[1],[2,3]]
+json(Array) [{}]  <=  [{}]
+json(Array) [{"Name":"a"},null]  <=  [{"Name":"a"},null]
+json(Array) ["Red","Green"]  <=  ["Red","Green"]
+json(Array) [1.5]  <=  [1.5]
+json(Array) [1,2]  <=  "[1,2]"
+json(Array) ["a"]  <=  "[\"a\"]"
+json(String) "AQID"  <=  "AQID"
+json(Object) {}  <=  {}
+json(Object) {"x":1,"y":2}  <=  {"x":1,"y":2}
+json(Object) {"X":"1","Y":2,"z":3.5}  <=  {"X":"1","Y":2,"z":3.5}
+json(Object) {"unknown":1}  <=  {"unknown":1}
+json(Object) {"Name":"Ann","age":"7","Nick":null,"Favorite":"Blue","Home":{"Street":"s","City":"c","Number":"4"},"Tags":["t"],"renamed_member":1}  <=  {"Name":"Ann","age":"7","Nick":null,"Favorite":"Blue","Home":{"Street":"s","City":"c","Number":"4"},"Tags":["t"],"renamed_member":1}
+json(Object) {"Name":null,"Age":null}  <=  {"Name":null,"Age":null}
+json(Object) {"Street":"s"}  <=  {"Street":"s"}
+json(Object) {"Street":"s","City":"c"}  <=  {"Street":"s","City":"c"}
+json(Object) {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  <=  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}
+json(Object) {"Must":"m"}  <=  {"Must":"m"}
+json(Object) {"Must":"m","MustNullable":3}  <=  {"Must":"m","MustNullable":3}
+json(Object) {"a":1,"b":2}  <=  {"a":1,"b":2}
+json(Object) {"1":"one"}  <=  {"1":"one"}
+json(Object) {"k":[{"x":1}]}  <=  {"k":[{"x":1}]}
+json(Object) {"k":{"Name":"n"}}  <=  {"k":{"Name":"n"}}
+json(Object) {"Value":1}  <=  {"Value":1}
+json(Object) {"Value":"1","Items":[1,"2"]}  <=  {"Value":"1","Items":[1,"2"]}
+json(Object) {"Value":-1}  <=  {"Value":-1}
+json(Object) {"Radius":2,"Kind":"k"}  <=  {"Radius":2,"Kind":"k"}
+json(Object) {"Key":"k","Value":2}  <=  {"Key":"k","Value":2}
+json(Object) {"Count":1,"Label":"l"}  <=  {"Count":1,"Label":"l"}
+json(Object) {"Item1":1,"Item2":"two","Item3":true}  <=  {"Item1":1,"Item2":"two","Item3":true}
+json(Object) {"Known":1,"More":[1]}  <=  {"Known":1,"More":[1]}
+json(Object) {"In":{"Deep":3}}  <=  {"In":{"Deep":3}}
+json(Object) {"Any":{"a":1},"Json":[1],"Node":{"n":1},"Type":"System.Int32"}  <=  {"Any":{"a":1},"Json":[1],"Node":{"n":1},"Type":"System.Int32"}
+json(Object) {"U8":1,"I8":"2","F32":"NaN","F64":1e2,"Flag":"true","Letter":"c","Text":"t","Span":"00:00:01","Id":"3f2504e0-4f89-11d3-9a0c-0305e82c3301","Link":"https://e.com","Ver":"1.2"}  <=  {"U8":1,"I8":"2","F32":"NaN","F64":1e2,"Flag":"true","Letter":"c","Text":"t","Span":"00:00:01","Id":"3f2504e0-4f89-11d3-9a0c-0305e82c3301","Link":"https://e.com","Ver":"1.2"}
+json(Object) {"x":1}  <=  "{\"x\":1}"
+json(Object) {"Name":"s"}  <=  "{\"Name\":\"s\"}"
+json(String) "{}"  <=  "\"{}\""
+json(Object) {"x":"bad"}  <=  {"x":"bad"}
+json(Object) {"Age":"many"}  <=  {"Age":"many"}
+json(Object) {"typeName":"System.Int32","methodName":"Parse","inputParameters":[{"typeName":"System.String","name":"s"}]}  <=  {"typeName":"System.Int32","methodName":"Parse","inputParameters":[{"typeName":"System.String","name":"s"}]}
+json(Object) {"Message":"m","Depth":2,"Type":"Error"}  <=  {"Message":"m","Depth":2,"Type":"Error"}
+other case | json(Number) 1
+unknown | null
 
 ## JsonNode
-no tool: The node already has a parent.
+omitted | null | default null | no arguments null
+null  <=  null  "null"
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected Null, StartObject or StartArray token but got True for type 'System.Text.Json.Nodes.JsonNode'  <=  true  "true"
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected Null, StartObject or StartArray token but got False for type 'System.Text.Json.Nodes.JsonNode'  <=  false
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected Null, StartObject or StartArray token but got Number for type 'System.Text.Json.Nodes.JsonNode'  <=  0  1  -1  5  300  1.0  1.5  1e2  2147483648  -9223372036854775808  18446744073709551615  1e400  "1"  " 1 "  "1.5"  "-1"  "1e2"  "5"
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected Null, StartObject or StartArray token but got String for type 'System.Text.Json.Nodes.JsonNode'  <=  ""  " "  "False"  "1,5"  "NaN"  "Infinity"  "0x10"  "x"  "text"  "Green"  "green"  "Purple"  "Left, Right"  "2024-02-03T04:05:06Z"  "2024-02-03T04:05:06.789+02:00"  "2024-02-03"  "04:05:06"  "1.02:03:04"  "3f2504e0-4f89-11d3-9a0c-0305e82c3301"  "https://example.com/a?b=c"  "1.2.3.4"  "127.0.0.1:80"  "System.String"  "System.Collections.Generic.List<System.Int32>"  "12.5C"  "9.99 EUR"  "<1; 2>"  "AQID"  "\"{}\""
+JsonArray []  <=  []
+JsonArray [1]  <=  [1]
+JsonArray [1,2,3]  <=  [1,2,3]
+JsonArray ["1","2"]  <=  ["1","2"]
+JsonArray [1,null]  <=  [1,null]
+JsonArray [1,"x"]  <=  [1,"x"]
+JsonArray [[1],[2,3]]  <=  [[1],[2,3]]
+JsonArray [{}]  <=  [{}]
+JsonArray [{"Name":"a"},null]  <=  [{"Name":"a"},null]
+JsonArray ["Red","Green"]  <=  ["Red","Green"]
+JsonArray [1.5]  <=  [1.5]
+JsonArray [1,2]  <=  "[1,2]"
+JsonArray ["a"]  <=  "[\"a\"]"
+JsonObject {}  <=  {}
+JsonObject {"x":1,"y":2}  <=  {"x":1,"y":2}
+JsonObject {"X":"1","Y":2,"z":3.5}  <=  {"X":"1","Y":2,"z":3.5}
+JsonObject {"unknown":1}  <=  {"unknown":1}
+JsonObject {"Name":"Ann","age":"7","Nick":null,"Favorite":"Blue","Home":{"Street":"s","City":"c","Number":"4"},"Tags":["t"],"renamed_member":1}  <=  {"Name":"Ann","age":"7","Nick":null,"Favorite":"Blue","Home":{"Street":"s","City":"c","Number":"4"},"Tags":["t"],"renamed_member":1}
+JsonObject {"Name":null,"Age":null}  <=  {"Name":null,"Age":null}
+JsonObject {"Street":"s"}  <=  {"Street":"s"}
+JsonObject {"Street":"s","City":"c"}  <=  {"Street":"s","City":"c"}
+JsonObject {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  <=  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}
+JsonObject {"Must":"m"}  <=  {"Must":"m"}
+JsonObject {"Must":"m","MustNullable":3}  <=  {"Must":"m","MustNullable":3}
+JsonObject {"a":1,"b":2}  <=  {"a":1,"b":2}
+JsonObject {"1":"one"}  <=  {"1":"one"}
+JsonObject {"k":[{"x":1}]}  <=  {"k":[{"x":1}]}
+JsonObject {"k":{"Name":"n"}}  <=  {"k":{"Name":"n"}}
+JsonObject {"Value":1}  <=  {"Value":1}
+JsonObject {"Value":"1","Items":[1,"2"]}  <=  {"Value":"1","Items":[1,"2"]}
+JsonObject {"Value":-1}  <=  {"Value":-1}
+JsonObject {"Radius":2,"Kind":"k"}  <=  {"Radius":2,"Kind":"k"}
+JsonObject {"Key":"k","Value":2}  <=  {"Key":"k","Value":2}
+JsonObject {"Count":1,"Label":"l"}  <=  {"Count":1,"Label":"l"}
+JsonObject {"Item1":1,"Item2":"two","Item3":true}  <=  {"Item1":1,"Item2":"two","Item3":true}
+JsonObject {"Known":1,"More":[1]}  <=  {"Known":1,"More":[1]}
+JsonObject {"In":{"Deep":3}}  <=  {"In":{"Deep":3}}
+JsonObject {"Any":{"a":1},"Json":[1],"Node":{"n":1},"Type":"System.Int32"}  <=  {"Any":{"a":1},"Json":[1],"Node":{"n":1},"Type":"System.Int32"}
+JsonObject {"U8":1,"I8":"2","F32":"NaN","F64":1e2,"Flag":"true","Letter":"c","Text":"t","Span":"00:00:01","Id":"3f2504e0-4f89-11d3-9a0c-0305e82c3301","Link":"https://e.com","Ver":"1.2"}  <=  {"U8":1,"I8":"2","F32":"NaN","F64":1e2,"Flag":"true","Letter":"c","Text":"t","Span":"00:00:01","Id":"3f2504e0-4f89-11d3-9a0c-0305e82c3301","Link":"https://e.com","Ver":"1.2"}
+JsonObject {"x":1}  <=  "{\"x\":1}"
+JsonObject {"Name":"s"}  <=  "{\"Name\":\"s\"}"
+JsonObject {"x":"bad"}  <=  {"x":"bad"}
+JsonObject {"Age":"many"}  <=  {"Age":"many"}
+JsonObject {"typeName":"System.Int32","methodName":"Parse","inputParameters":[{"typeName":"System.String","name":"s"}]}  <=  {"typeName":"System.Int32","methodName":"Parse","inputParameters":[{"typeName":"System.String","name":"s"}]}
+JsonObject {"Message":"m","Depth":2,"Type":"Error"}  <=  {"Message":"m","Depth":2,"Type":"Error"}
+other case | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected Null, StartObject or StartArray token but got Number for type 'System.Text.Json.Nodes.JsonNode'
+unknown | null
 
 ## JsonObject
 omitted | null | default null | no arguments null
@@ -3306,7 +3541,15 @@ other case | !BadRequest/: Parameter validation failed for tool 'Take': Invalid 
 unknown | null
 
 ## JsonValue
-no tool: The node already has a parent.
+omitted | null | default null | no arguments null
+null  <=  null  "null"
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected Null, StartObject or StartArray token but got True for type 'System.Text.Json.Nodes.JsonValue'  <=  true  "true"
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected Null, StartObject or StartArray token but got False for type 'System.Text.Json.Nodes.JsonValue'  <=  false
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected Null, StartObject or StartArray token but got Number for type 'System.Text.Json.Nodes.JsonValue'  <=  0  1  -1  5  300  1.0  1.5  1e2  2147483648  -9223372036854775808  18446744073709551615  1e400  "1"  " 1 "  "1.5"  "-1"  "1e2"  "5"
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected Null, StartObject or StartArray token but got String for type 'System.Text.Json.Nodes.JsonValue'  <=  ""  " "  "False"  "1,5"  "NaN"  "Infinity"  "0x10"  "x"  "text"  "Green"  "green"  "Purple"  "Left, Right"  "2024-02-03T04:05:06Z"  "2024-02-03T04:05:06.789+02:00"  "2024-02-03"  "04:05:06"  "1.02:03:04"  "3f2504e0-4f89-11d3-9a0c-0305e82c3301"  "https://example.com/a?b=c"  "1.2.3.4"  "127.0.0.1:80"  "System.String"  "System.Collections.Generic.List<System.Int32>"  "12.5C"  "9.99 EUR"  "<1; 2>"  "AQID"  "\"{}\""
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The element cannot be an object or array.  <=  []  [1]  [1,2,3]  ["1","2"]  [1,null]  [1,"x"]  [[1],[2,3]]  [{}]  [{"Name":"a"},null]  ["Red","Green"]  [1.5]  "[1,2]"  "[\"a\"]"  {}  {"x":1,"y":2}  {"X":"1","Y":2,"z":3.5}  {"unknown":1}  {"Name":"Ann","age":"7","Nick":null,"Favorite":"Blue","Home":{"Street":"s","City":"c","Number":"4"},"Tags":["t"],"renamed_member":1}  {"Name":null,"Age":null}  {"Street":"s"}  {"Street":"s","City":"c"}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"Must":"m"}  {"Must":"m","MustNullable":3}  {"a":1,"b":2}  {"1":"one"}  {"k":[{"x":1}]}  {"k":{"Name":"n"}}  {"Value":1}  {"Value":"1","Items":[1,"2"]}  {"Value":-1}  {"Radius":2,"Kind":"k"}  {"Key":"k","Value":2}  {"Count":1,"Label":"l"}  {"Item1":1,"Item2":"two","Item3":true}  {"Known":1,"More":[1]}  {"In":{"Deep":3}}  {"Any":{"a":1},"Json":[1],"Node":{"n":1},"Type":"System.Int32"}  {"U8":1,"I8":"2","F32":"NaN","F64":1e2,"Flag":"true","Letter":"c","Text":"t","Span":"00:00:01","Id":"3f2504e0-4f89-11d3-9a0c-0305e82c3301","Link":"https://e.com","Ver":"1.2"}  "{\"x\":1}"  "{\"Name\":\"s\"}"  {"x":"bad"}  {"Age":"many"}  {"typeName":"System.Int32","methodName":"Parse","inputParameters":[{"typeName":"System.String","name":"s"}]}  {"Message":"m","Depth":2,"Type":"Error"}
+other case | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected Null, StartObject or StartArray token but got Number for type 'System.Text.Json.Nodes.JsonValue'
+unknown | null
 
 ## JsonDocument
 omitted | null | default null | no arguments null

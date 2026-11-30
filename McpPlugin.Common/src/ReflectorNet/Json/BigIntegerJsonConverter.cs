@@ -9,6 +9,7 @@
 */
 
 using System;
+using System.Globalization;
 using System.Numerics;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -41,7 +42,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
             if (reader.TokenType == JsonTokenType.String)
             {
                 var stringValue = reader.GetString();
-                if (BigInteger.TryParse(stringValue, out var result))
+                if (BigInteger.TryParse(stringValue, NumberStyles.Integer, CultureInfo.InvariantCulture, out var result))
                 {
                     return result;
                 }
@@ -49,7 +50,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
             else if (reader.TokenType == JsonTokenType.Number)
             {
                 using var doc = JsonDocument.ParseValue(ref reader);
-                if (BigInteger.TryParse(doc.RootElement.GetRawText(), out var result))
+                if (BigInteger.TryParse(doc.RootElement.GetRawText(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var result))
                 {
                     return result;
                 }
@@ -64,7 +65,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
 
         public override void Write(Utf8JsonWriter writer, BigInteger value, JsonSerializerOptions options)
         {
-            writer.WriteStringValue(value.ToString());
+            writer.WriteStringValue(value.ToString(CultureInfo.InvariantCulture));
         }
     }
 }

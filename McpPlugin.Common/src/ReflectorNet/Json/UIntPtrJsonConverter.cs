@@ -9,6 +9,7 @@
 */
 
 using System;
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using com.IvanMurzak.ReflectorNet.Utils;
@@ -44,7 +45,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
             else if (reader.TokenType == JsonTokenType.String)
             {
                 var stringValue = reader.GetString();
-                if (!ulong.TryParse(stringValue, out value))
+                if (!ulong.TryParse(stringValue, NumberStyles.Integer, CultureInfo.InvariantCulture, out value))
                     throw new JsonException($"Unable to parse '{stringValue}' as UIntPtr.");
             }
             else

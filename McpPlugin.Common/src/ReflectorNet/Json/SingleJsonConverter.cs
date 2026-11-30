@@ -79,7 +79,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
         {
             if (value >= float.MinValue && value <= float.MaxValue)
                 return (float)value;
-            throw new JsonException($"Value {value} is out of range for {typeof(float).GetTypeId()}.");
+            throw new JsonException(FormattableString.Invariant($"Value {value} is out of range for {typeof(float).GetTypeId()}."));
         }
     }
 }
