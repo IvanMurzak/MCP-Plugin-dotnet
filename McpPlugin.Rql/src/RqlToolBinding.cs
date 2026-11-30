@@ -24,6 +24,7 @@ using com.IvanMurzak.McpPlugin.Common.Model;
 using com.IvanMurzak.ReflectorNet.Utils;
 using global::Rql;
 using global::Rql.Execution;
+using JsonSerializer = System.Text.Json.JsonSerializer;
 
 namespace com.IvanMurzak.McpPlugin.Rql
 {
@@ -103,14 +104,15 @@ namespace com.IvanMurzak.McpPlugin.Rql
 
         private ToolSignature Build(MethodInfo method, string? description)
         {
-            var writer = new TypeWriter(Host, Host.Engine);
+            var engine = Host.EngineNow;
+            var writer = new TypeWriter(Host, engine);
             var properties = new JsonObject();
             var described = new List<(JsonObject schema, string text)>();
             var required = new JsonArray();
             foreach (var p in AgentParameters(method))
             {
                 var text = (p.GetCustomAttribute<RqlArgumentAttribute>()?.Description ?? p.GetCustomAttribute<DescriptionAttribute>()?.Description)?.Trim();
-                var schema = Scalars.Schema(p.ParameterType);
+                var schema = Scalars.Schema(p.ParameterType, engine);
                 if (schema == null)
                 {
                     schema = new JsonObject { ["type"] = "string" };
@@ -153,6 +155,13 @@ namespace com.IvanMurzak.McpPlugin.Rql
                 converted = value.ValueKind == JsonValueKind.String ? value.GetString() : value.GetRawText();
                 return true;
             }
+            if (target == typeof(JsonDocument))
+            {
+                converted = JsonDocument.Parse(value.GetRawText());
+                return true;
+            }
+            if (Scalars.IsText(target)) // a buffer of characters holds the text as it is
+                value = JsonSerializer.SerializeToElement(JsonSerializer.Serialize(value.ValueKind == JsonValueKind.String ? value.GetString() : value.GetRawText()));
             converted = Convert(parameter, value);
             return true;
         }
@@ -164,7 +173,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
             string? error = null, expected = null;
             Host.RunOnMainThread(() =>
             {
-                var engine = Host.Engine;
+                var engine = Host.EngineNow;
                 if (!Host.TryEvaluate(engine, value, type, out result, out error)) expected = Host.TypeText(engine, type);
             });
             if (expected == null) return result;
@@ -175,7 +184,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
         private ArgumentException RefusedNull(ParameterInfo parameter)
         {
             string? expected = null;
-            Host.RunOnMainThread(() => expected = Host.TypeText(Host.Engine, parameter.ParameterType));
+            Host.RunOnMainThread(() => expected = Host.TypeText(Host.EngineNow, parameter.ParameterType));
             return Refused(parameter, "null is not allowed", expected!);
         }
 
@@ -229,17 +238,21 @@ namespace com.IvanMurzak.McpPlugin.Rql
             var shown = "";
             Host.RunOnMainThread(() =>
             {
-                var engine = Host.Engine;
+                var engine = Host.EngineNow;
                 var presented = engine.Present(value);
                 ok = presented.Ok;
                 // One object (not a list) reads as the object itself, without a "1 result" header.
-                shown = ok && engine.Types.Info(value.GetType()).Kind != TypeKind.List && presented.Items is { Count: 1 } one
+                shown = ok && !IsList(engine.Types.Info(value.GetType())) && presented.Items is { Count: 1 } one
                     ? AgentFormat.Cell(one[0])
                     : Show(presented);
+                foreach (var note in presented.CellErrors) shown += "\nnote: error cell " + note;
             });
             text = shown;
             return ok;
         }
+
+        // Also a memory and a JSON array, which are shown by their elements.
+        private static bool IsList(global::Rql.Execution.TypeInfo info) => info.Kind == TypeKind.List || info.IsJsonValue || info.MemoryElementType != null;
 
         /// <summary>
         /// A presented value as text: a list of flat objects as rows ("2 results / name|count / a|1 …", like rql-query

@@ -44,7 +44,7 @@
   <ItemGroup>
     <ProjectReference Include="./../McpPlugin/McpPlugin.csproj" />
     <!-- RqlEngine.LiteralShapes needs the release after 0.5.0: until then the -dev package of prerelease-packages/ (Directory.Build.props). -->
-    <PackageReference Include="com.IvanMurzak.Rql" Version="0.5.1-dev.17f1fcd" />
+    <PackageReference Include="com.IvanMurzak.Rql" Version="0.5.1-dev.31c7bc3" />
   </ItemGroup>
 
 </Project>
