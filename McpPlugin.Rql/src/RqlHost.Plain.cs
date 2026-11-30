@@ -78,7 +78,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
         private static bool HasAdapters(RqlEngine engine, Type type) => engine.Types.Info(type).Adapters.Count > 0;
 
         /// <summary>Numbers, bools, texts, enums, dates, ids …, unless code of the author or the host converts them (it may read the scene).</summary>
-        /// <param name="argument">What is given for it; null: it is shown, which asks the host nothing.</param>
+        /// <param name="argument">What is given for it; null: it is shown, which asks for no names and no text forms (type display names are asked wherever a type is described).</param>
         private static bool IsPlainScalar(RqlEngine engine, Type type, JsonElement? argument = null)
         {
             if (!TypeModel.IsScalarType(type) && !Scalars.IsText(type)) return false;
