@@ -19,7 +19,8 @@ What it checks (everything the release publishes: the four NuGet packages packed
     `RestoreFallbackFolders` / `RestoreAdditionalProjectFallbackFolders` in those files, or a `nuget.config` package source / fallback folder above
     the projects;
   * a `ProjectReference` of a packed project to a project the release does not publish;
-  * a packable project the guard does not know about (the guard is then out of date).
+  * a packable project the guard does not know about (the guard is then out of date);
+  * a packed project that release.yml or deploy.yml does not pack (it would silently not be published).
 nuget.org being unreachable fails the run too (fail closed). Test, demo and harness projects ship
 nothing and are not scanned.
 
@@ -53,6 +54,8 @@ PACKED_PROJECTS = (
     "McpPlugin.Server/McpPlugin.Server.csproj",
     "McpPlugin.Rql/McpPlugin.Rql.csproj",
 )
+# The workflows that pack them.
+RELEASE_WORKFLOWS = (".github/workflows/release.yml", ".github/workflows/deploy.yml")
 # MSBuild item types that pin a NuGet package version.
 PACKAGE_ITEMS = {"PackageReference", "PackageVersion", "GlobalPackageReference", "PackageDownload"}
 # MSBuild properties that add NuGet restore sources.
@@ -395,6 +398,19 @@ def unknown_packable_projects(root: Path) -> list[Problem]:
     return problems
 
 
+def unpacked_projects(root: Path) -> list[Problem]:
+    """A packed project without its `dotnet pack` step in a release workflow: the release would pass without publishing it."""
+    problems: list[Problem] = []
+    for workflow in RELEASE_WORKFLOWS:
+        path = root / workflow
+        text = path.read_text(encoding="utf-8-sig") if path.is_file() else ""
+        for project in PACKED_PROJECTS:
+            name = project.rsplit("/", 1)[-1]
+            if not re.search(r"dotnet pack \S*" + re.escape(name), text):
+                problems.append(Problem(path, 1, f"does not pack {name} (add its pack / check / push steps)"))
+    return problems
+
+
 def collect(root: Path) -> tuple[list[Pin], list[Problem]]:
     """Every dependency pin and restore source the four published NuGet packages use."""
     problems: list[Problem] = []
@@ -410,6 +426,7 @@ def collect(root: Path) -> tuple[list[Pin], list[Problem]]:
         if not project_pins:
             problems.append(Problem(project, 1, "no NuGet pins found (update scripts/release_dependency_guard.py)"))
     problems += unknown_packable_projects(root)
+    problems += unpacked_projects(root)
     return pins, problems
 
 

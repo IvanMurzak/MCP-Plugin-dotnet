@@ -50,6 +50,7 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
             (typeof(NodeName), "\"Root/Lamp\"", "name:Root/Lamp"), (typeof(NodeName), "\"Lamp\"", "name:Lamp"), (typeof(NodeName), "\"'Lamp'\"", "name:Lamp"), (typeof(NodeName), "\"res://a.tres\"", "name:res://a.tres"),
             (typeof(object), "\"a b c\"", "a b c"), (typeof(object), "\"Root/Lamp\"", "Root/Lamp"), (typeof(object), "[1, \"a\"]", "[1, a]"), (typeof(object), "\"refs(\\\"x\\\")\"", "refs(\"x\")"), (typeof(object), "\"fakeXfind(\\\"x\\\")\"", "fakeXfind(\"x\")"),
             // null
+            (typeof(JsonElement), "{\"a\": 1}", "declined"), (typeof(System.Text.Json.Nodes.JsonObject), "{\"a\": 1}", "declined"), (typeof(System.Text.Json.Nodes.JsonNode), "\"a\"", "declined"),
             (typeof(string), "null", "null"), (typeof(Vec3?), "null", "null"), (typeof(Item), "null", "null"), (typeof(object), "null", "null"), (typeof(JsonElement), "null", "declined"),
             (typeof(Vec3), "null", $"!'value': null is not allowed. {VecExpected}"), (typeof(int), "null", "!'value': null is not allowed. Expected int"),
             // refused: the reason, then the type as the tool's description shows it
@@ -111,6 +112,28 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
         [InlineData("", null)]
         [InlineData(null, null)]
         public void ANameInRefIsFound(string? text, string? expected) => RqlToolBinding.NameInRef(text).ShouldBe(expected);
+
+        [Fact]
+        public void AnUndefinedArgumentIsNull()
+        {
+            var method = Calls.Taking(typeof(Item));
+            new RqlToolBinding(new FakeHost()).TryConvert(method, method.GetParameters()[0], default, out var value).ShouldBeTrue();
+            value.ShouldBeNull();
+        }
+
+        sealed class AskedHost : FakeHost
+        {
+            public Type? Asked;
+            protected internal override bool AcceptsRefObject(Type type) { Asked = type; return false; }
+        }
+
+        [Fact]
+        public void TheHostIsAskedForTheTypeItselfNotItsNullable()
+        {
+            var host = new AskedHost();
+            Convert(host, typeof(Vec3?), "{\"$ref\": \"FakeNode#1\"}").ShouldStartWith("!");
+            host.Asked.ShouldBe(typeof(Vec3));
+        }
 
         [Fact]
         public void TheEngineOfEachCallIsUsed()

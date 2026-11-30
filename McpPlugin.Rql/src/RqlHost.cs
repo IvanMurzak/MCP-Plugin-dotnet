@@ -85,7 +85,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
 
         /// <summary>
         /// What the agent reads of a type besides its adapter's description (<see cref="TypeInfo.Description"/>), joined with
-        /// "; ": how to give an engine object. A type with neither text is shown by the keys of its literals.
+        /// "; ": how to give an engine object (by a <c>Type#id</c> reference unless overridden). A type with neither text is shown by the keys of its literals.
         /// </summary>
         protected internal virtual string? HowToGive(Type type, TypeInfo info) =>
             IsEngineObject(type) && string.IsNullOrEmpty(info.Description) ? $"ref(\"{info.ShortName}#12\") from a query" : null;

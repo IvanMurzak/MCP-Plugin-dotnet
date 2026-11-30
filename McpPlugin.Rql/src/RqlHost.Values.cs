@@ -42,10 +42,15 @@ namespace com.IvanMurzak.McpPlugin.Rql
             if (value.ValueKind == JsonValueKind.String) return TryEvaluateText(engine, value.GetString()!, type, out result, out error);
             var text = value.GetRawText();
             // An object as a result shows it ({"$ref": "Node3D#12", "name": …}) is that object.
-            if (value.ValueKind == JsonValueKind.Object && value.TryGetProperty("$ref", out var reference) && reference.ValueKind == JsonValueKind.String
-                && AcceptsRefObject(Nullable.GetUnderlyingType(type) ?? type))
-                text = "ref(" + reference.GetRawText() + ")";
+            if (IsRefObject(value, type, out var reference)) text = "ref(" + reference.GetRawText() + ")";
             return engine.TryEvaluateValue(text, type, out result, out error);
+        }
+
+        private bool IsRefObject(JsonElement json, Type type, out JsonElement reference)
+        {
+            reference = default;
+            return json.ValueKind == JsonValueKind.Object && json.TryGetProperty("$ref", out reference) && reference.ValueKind == JsonValueKind.String
+                && AcceptsRefObject(Nullable.GetUnderlyingType(type) ?? type);
         }
 
         private bool TryEvaluateText(RqlEngine engine, string text, Type type, out object? result, out string? error)
@@ -90,7 +95,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
             if (json.ValueKind == JsonValueKind.Null)
                 return type.IsValueType && target == type ? throw new JsonException($"null is not allowed for a {type.Name}") : (object?)null;
 
-            if (IsPlainValue(target) && IsPlainJson(json))
+            if (IsPlainValue(target) && IsPlainJson(json) && !IsRefObject(json, target, out _))
             {
                 // What may only be read on the main thread the first time (the names of an enum in an editor): again there.
                 try { return TryFromJson(EngineForPlainValues, json, type, target, out var result, out var refusal) ? result : throw new JsonException(refusal); }
@@ -116,9 +121,8 @@ namespace com.IvanMurzak.McpPlugin.Rql
         private bool TryFromJson(RqlEngine engine, JsonElement json, Type type, Type target, out object? result, out string? refusal)
         {
             string? error;
-            var ok = TryFiniteForm(engine, json, target, out var finite)
-                ? engine.TryEvaluateValue(finite, type, out result, out error)
-                : TryEvaluate(engine, json, type, out result, out error) || TryNumberAsText(engine, json, type, target, out result);
+            var ok = TryEvaluate(engine, json, type, out result, out error) || TryNumberAsText(engine, json, type, target, out result)
+                || (TryFiniteForm(engine, json, target, out var finite) && engine.TryEvaluateValue(finite, type, out result, out _));
             refusal = ok ? null : RefusalOf(engine, error, target);
             return ok;
         }
@@ -146,6 +150,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
             Refusal(reason, ExpectedJson(engine.Types.Info(target)) ?? TypeText(engine, target));
 
         // NaN and the infinities as JsonMembers are written ("NaN"), as RQL numbers (it has no literal for them); false = none.
+        // Tried after the text as it is: a text member may be "NaN" as well.
         private bool TryFiniteForm(RqlEngine engine, JsonElement json, Type target, out string text)
         {
             text = "";

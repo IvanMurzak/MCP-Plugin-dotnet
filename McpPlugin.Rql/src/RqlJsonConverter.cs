@@ -12,6 +12,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -26,7 +27,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
 {
     /// <summary>
     /// Values of an engine's own types (<see cref="RqlHost.IsEngineType"/>) in System.Text.Json, through RQL: for what converts
-    /// with a Reflector's JsonSerializerOptions instead of a tool binding (prompt and resource arguments, a tool without a
+    /// with a Reflector's JsonSerializerOptions instead of a tool binding (prompt arguments, resource arguments with a ReflectorNet newer than 5.7.0, a tool without a
     /// binding, a class of structured content). Reading takes every form RQL takes; writing gives the value as a query result
     /// shows it, or an object of its members (<see cref="RqlHost.JsonMembers"/>); an engine object is its <c>$ref</c> and name,
     /// never its graph. Add it before the Reflector's first use: <c>reflector.JsonSerializer.AddConverter(…)</c>. Another
@@ -38,6 +39,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
     {
         private readonly RqlHost _host;
 
+        /// <param name="host">The engine's rules, the same as its tool binding's.</param>
         public RqlJsonConverter(RqlHost host) { _host = host ?? throw new ArgumentNullException(nameof(host)); }
 
         // Nullable<T> too: the built-in converter for it would be a generic instantiation per type.
@@ -55,6 +57,9 @@ namespace com.IvanMurzak.McpPlugin.Rql
                     if ((other is JsonConverterFactory factory ? factory.CreateConverter(typeToConvert, options) : other) is JsonConverter converter)
                         return converter;
             var type = Nullable.GetUnderlyingType(typeToConvert) ?? typeToConvert;
+            if (type != typeToConvert) // the other converter's value, or null
+                foreach (var other in options.Converters)
+                    if (!(other is RqlJsonConverter) && other.CanConvert(type)) return new NullableValue(typeToConvert, type);
             return _host.JsonSchemaDescription(type) is string description
                 ? new DescribedValue(this, typeToConvert, description)
                 : new Value(this, typeToConvert);
@@ -68,20 +73,41 @@ namespace com.IvanMurzak.McpPlugin.Rql
             return json?.ToString() ?? "";
         }
 
-        // Its own method: the closure is not allocated per plain value.
-        private void WriteOnMainThread(Utf8JsonWriter writer, object value, JsonSerializerOptions options) =>
-            _host.RunOnMainThread(() => Write(writer, _host.Engine, value, options));
-
-        private void Write(Utf8JsonWriter writer, RqlEngine engine, object value, JsonSerializerOptions options)
+        // Never with the caller's writer: System.Text.Json reuses it, and a host that gave up waiting leaves the action running.
+        private void WriteOnMainThread(Utf8JsonWriter writer, object value, JsonSerializerOptions options)
         {
-            var members = _host.MembersOf(engine.Types.Info(value.GetType()));
-            if (members == null)
+            JsonNode? json = null;
+            _host.RunOnMainThread(() =>
             {
-                var json = RqlHost.PresentJson(engine, value);
-                if (json == null) writer.WriteNullValue(); // a freed object
-                else json.WriteTo(writer, options);
-                return;
-            }
+                var engine = _host.Engine;
+                if (!(_host.MembersOf(engine.Types.Info(value.GetType())) is { } members))
+                {
+                    json = RqlHost.PresentJson(engine, value);
+                    return;
+                }
+                using var buffer = new MemoryStream();
+                using (var own = new Utf8JsonWriter(buffer, new JsonWriterOptions { Encoder = options.Encoder })) WriteMembers(own, members, value, options);
+                buffer.Position = 0;
+                json = JsonNode.Parse(buffer, documentOptions: new JsonDocumentOptions { MaxDepth = 1000 }); // a writer's own limit
+            });
+            WriteNode(writer, json, options);
+        }
+
+        private static void WriteNode(Utf8JsonWriter writer, JsonNode? json, JsonSerializerOptions options)
+        {
+            if (json == null) writer.WriteNullValue(); // a freed object
+            else json.WriteTo(writer, options);
+        }
+
+        private void WritePlain(Utf8JsonWriter writer, object value, JsonSerializerOptions options)
+        {
+            var engine = _host.EngineForPlainValues;
+            if (_host.MembersOf(engine.Types.Info(value.GetType())) is { } members) WriteMembers(writer, members, value, options);
+            else WriteNode(writer, RqlHost.PresentJson(engine, value), options);
+        }
+
+        private static void WriteMembers(Utf8JsonWriter writer, IReadOnlyList<KeyValuePair<string, MemberAccessor>> members, object value, JsonSerializerOptions options)
+        {
             writer.WriteStartObject();
             for (var i = 0; i < members.Count; i++)
             {
@@ -128,7 +154,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
             public override void Write(Utf8JsonWriter writer, object? value, JsonSerializerOptions options)
             {
                 if (value == null) writer.WriteNullValue();
-                else if (Host.IsPlainValue(value.GetType())) _rql.Write(writer, Host.EngineForPlainValues, value, options);
+                else if (Host.IsPlainValue(value.GetType())) _rql.WritePlain(writer, value, options);
                 else _rql.WriteOnMainThread(writer, value, options);
             }
 
@@ -148,6 +174,31 @@ namespace com.IvanMurzak.McpPlugin.Rql
             private void RequireKey(Type type)
             {
                 if (!Host.IsJsonKey(Nullable.GetUnderlyingType(type) ?? type)) throw new NotSupportedException($"A {type.Name} cannot be the key of a JSON object");
+            }
+        }
+
+        /// <summary>A Nullable of a type another converter of the options claims.</summary>
+        private sealed class NullableValue : JsonConverter<object?>
+        {
+            private readonly Type _nullable, _type;
+
+            public NullableValue(Type nullable, Type type)
+            {
+                _nullable = nullable;
+                _type = type;
+            }
+
+            public override bool HandleNull => true;
+
+            public override bool CanConvert(Type typeToConvert) => typeToConvert == _nullable;
+
+            public override object? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
+                reader.TokenType == JsonTokenType.Null ? null : JsonSerializer.Deserialize(ref reader, _type, options);
+
+            public override void Write(Utf8JsonWriter writer, object? value, JsonSerializerOptions options)
+            {
+                if (value == null) writer.WriteNullValue();
+                else JsonSerializer.Serialize(writer, value, _type, options);
             }
         }
 

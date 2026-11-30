@@ -94,10 +94,18 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
         [Fact]
         public void AnotherConverterOfTheOptionsWins()
         {
-            var at = new Holder { At = new Vec3(7, 8, 9) };
-            Write(at, Options(new FakeHost(), new XConverter())).ShouldBe("{\"At\":7}");
-            Write(at, Options(new FakeHost(), new XFactory(new XConverter()))).ShouldBe("{\"At\":7}");
-            Write(at, Options(new FakeHost(), new XFactory(null))).ShouldBe("{\"At\":\"(7, 8, 9)\"}");
+            var at = new Holder { At = new Vec3(7, 8, 9), Maybe = new Vec3(6, 5, 4) };
+            foreach (var other in new JsonConverter[] { new XConverter(), new XFactory(new XConverter()) })
+            {
+                var options = Options(new FakeHost(), other);
+                Write(at, options).ShouldBe("{\"At\":7,\"Maybe\":6}");
+                Write(new List<Vec3?> { new Vec3(1, 2, 3), null }, options).ShouldBe("[1,null]");
+                Read("[7, null]", typeof(List<Vec3?>), options).ShouldBe("[(7, 0, 0), null]");
+                Read("{\"Maybe\": 5}", typeof(Holder), options).ShouldContain("Holder");
+                JsonSerializer.Deserialize<Holder>("{\"Maybe\": 5}", options)!.Maybe.ShouldBe(new Vec3(5, 0, 0));
+                JsonSerializer.Deserialize<Vec3?>("null", options).ShouldBeNull();
+            }
+            Write(at, Options(new FakeHost(), new XFactory(null))).ShouldBe("{\"At\":\"(7, 8, 9)\",\"Maybe\":\"(6, 5, 4)\"}");
             Write(new OwnNode { Name = "a" }, Options(new FakeHost())).ShouldBe("\"own a\"");
             Write(new DerivedOwnNode { Id = 5, Name = "a" }, Options(new FakeHost())).ShouldBe("{\"$ref\":\"DerivedOwnNode#5\",\"name\":\"a\"}");
         }
@@ -136,8 +144,42 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
         [MemberData(nameof(Written))]
         public void AValueIsWrittenAsAResultOrAsItsMembers(string name, object value, string presented, string members)
         {
-            if (presented != "") Write(value, Options(new FakeHost())).ShouldBe(presented, name);
-            Write(value, Options(new TextsHost())).ShouldBe(members, name);
+            foreach (var mode in new[] { AccessorMode.Compiled, AccessorMode.Reflection })
+            {
+                if (presented != "") Write(value, Options(new FakeHost(mode))).ShouldBe(presented, name);
+                Write(value, Options(new TextsHost(mode))).ShouldBe(members, name);
+            }
+        }
+
+        // The host gave up waiting, the action runs later: what the thread serializes next must not get its output.
+        [Fact]
+        public void AWriteTheHostAbandonedChangesNothingElse()
+        {
+            Action? late = null;
+            var options = Options(new TextsHost { Main = action => { late = action; throw new TimeoutException("blocked"); } });
+            var other = Options(new FakeHost(), new XFactory(new RunsConverter(() => late!())));
+            Should.Throw<TimeoutException>(() => JsonSerializer.Serialize(new Hit { Point = new Vec3(1, 2, 3) }, options));
+            Write(new List<Vec3> { new(1, 2, 3) }, other).ShouldBe("[\"other\"]");
+            Should.Throw<TimeoutException>(() => JsonSerializer.Deserialize<FakeNode>("{\"$ref\": \"FakeNode#1\"}", options));
+            GC.Collect();
+            late!(); // reads JSON of its own
+        }
+
+        sealed class RunsConverter : JsonConverter<Vec3>
+        {
+            private readonly Action _run;
+            public RunsConverter(Action run) { _run = run; }
+            public override Vec3 Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options) => throw new NotSupportedException();
+            public override void Write(Utf8JsonWriter writer, Vec3 value, JsonSerializerOptions options) { _run(); writer.WriteStringValue("other"); }
+        }
+
+        [Fact]
+        public void AMainThreadValueIsIndentedAsTheOptionsSay()
+        {
+            var reflector = NewReflector(new TextsHost());
+            reflector.JsonSerializerOptions.WriteIndented.ShouldBeTrue();
+            JsonSerializer.Serialize(new Hit { Point = new Vec3(1, 2, 3) }, reflector.JsonSerializerOptions).Replace("\r", "")
+                .ShouldBe("{\n  \"Point\": {\n    \"x\": 1,\n    \"y\": 2,\n    \"z\": 3\n  },\n  \"Node\": null,\n  \"Near\": null\n}");
         }
 
         sealed class ClaimsHost : FakeHost { protected internal override bool IsEngineType(Type type) => type == typeof(List<string>) || type == typeof(Mode); }
@@ -190,7 +232,10 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
         [InlineData(typeof(FakeNode), "\"Lamp\"", "!no object named 'Lamp'. Expected FakeNode — ref(\"FakeNode#12\") from a query")]
         [InlineData(typeof(FakeNode), "{\"$ref\": \"FakeNode#9\"}", "!reference 'FakeNode#9' does not resolve to a live object. Expected FakeNode — ref(\"FakeNode#12\") from a query")]
         [InlineData(typeof(FakeNode), "5", "!expected FakeNode. Expected FakeNode — ref(\"FakeNode#12\") from a query")]
-        public void AValueIsReadAsAnArgumentIs(Type type, string json, string expected) => Read(json, type, Options(new FakeHost())).ShouldBe(expected);
+        public void AValueIsReadAsAnArgumentIs(Type type, string json, string expected)
+        {
+            foreach (var mode in new[] { AccessorMode.Compiled, AccessorMode.Reflection }) Read(json, type, Options(new FakeHost(mode))).ShouldBe(expected);
+        }
 
         [Theory]
         [InlineData(typeof(Vec3), "{\"x\": \"NaN\", \"y\": \"Infinity\", \"z\": \"-Infinity\"}", "(NaN, Infinity, -Infinity)")]
@@ -199,7 +244,33 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
         [InlineData(typeof(Vec3), "[1, 2]", "!expected (x, y, z) or [x, y, z] >> Vec3")] // the host's refusal text
         [InlineData(typeof(FakeNode), "5", "!expected FakeNode >> FakeNode")]
         [InlineData(typeof(Vec3?), "null", "null")]
-        public void TheHostDecidesTheJsonOfItsTypes(Type type, string json, string expected) => Read(json, type, Options(new TextsHost())).ShouldBe(expected);
+        public void TheHostDecidesTheJsonOfItsTypes(Type type, string json, string expected)
+        {
+            foreach (var mode in new[] { AccessorMode.Compiled, AccessorMode.Reflection }) Read(json, type, Options(new TextsHost(mode))).ShouldBe(expected);
+        }
+
+        public struct Tag { public string? Name { get; set; } public double Weight { get; set; } }
+
+        sealed class TagHost : FakeHost
+        {
+            public bool Plain;
+            protected internal override bool IsEngineType(Type type) => type == typeof(Tag);
+            protected internal override bool IsPlainValue(Type type) => Plain;
+            protected internal override IReadOnlyList<KeyValuePair<string, MemberAccessor>>? JsonMembers(TypeInfo info) => LiteralMembers(info);
+        }
+
+        [Theory]
+        [InlineData(true, "Infinity", 1, true)]
+        [InlineData(true, "a", double.NaN, true)]
+        [InlineData(false, "NaN", 1, true)]
+        [InlineData(false, "a", double.NaN, false)] // only plain values have the form
+        public void ATextThatReadsLikeNaNStaysText(bool plain, string name, double weight, bool readBack)
+        {
+            var options = Options(new TagHost { Plain = plain });
+            var json = JsonSerializer.Serialize(new Tag { Name = name, Weight = weight }, options);
+            if (readBack) JsonSerializer.Deserialize<Tag>(json, options).ShouldBe(new Tag { Name = name, Weight = weight });
+            else Should.Throw<JsonException>(() => JsonSerializer.Deserialize<Tag>(json, options));
+        }
 
         [Fact]
         public void MembersAreReadBack()
@@ -241,11 +312,17 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
             JsonSerializer.Deserialize<Dictionary<Vec3, int>>("{\"(1, 2, 3)\":4}", allowed).ShouldBe(keyed);
             host.MainCalls.ShouldBe(0);
 
+            var nodes = new NodeKeyHost();
+            Write(new Dictionary<FakeNode, int> { [FakeHost.Lamp] = 1 }, Options(nodes)).ShouldContain("FakeNode#1");
+            nodes.MainCalls.ShouldBe(1);
+
             var refused = Options(new FakeHost());
             Should.Throw<NotSupportedException>(() => Write(keyed, refused)).Message.ShouldContain("A Vec3 cannot be the key of a JSON object");
             Should.Throw<NotSupportedException>(() => JsonSerializer.Deserialize<Dictionary<Vec3, int>>("{\"(1, 2, 3)\":4}", refused)).Message.ShouldContain("A Vec3 cannot be the key of a JSON object");
             Should.Throw<NotSupportedException>(() => Write(new Dictionary<FakeNode, int> { [FakeHost.Lamp] = 1 }, allowed)).Message.ShouldContain("A FakeNode cannot be the key of a JSON object");
         }
+
+        sealed class NodeKeyHost : FakeHost { protected internal override bool IsJsonKey(Type type) => true; }
 
         // ------------------------------------------------------------ the main thread
 
@@ -268,6 +345,8 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
             host.MainCalls.ShouldBe(3);
             Read("\"(1, 2, 3)\"", typeof(Vec3), Options(host = new TextsHost()));
             host.MainCalls.ShouldBe(0);
+            Read("{\"$ref\": \"FakeNode#1\"}", typeof(Vec3), Options(host)).ShouldStartWith("!"); // a reference, to a live object
+            host.MainCalls.ShouldBe(1);
         }
 
         sealed class MainThreadEngineHost : FakeHost
@@ -303,7 +382,7 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
             public bool Always;
             public OnceOnMainAdapter() : base(priority: 5) { }
             public override AdapterOutcome TryCoerce(object? value, Type target, RqlKernel kernel, out object? result, out string? reason) =>
-                OnMain() && !Always ? base.TryCoerce(value, target, kernel, out result, out reason) : throw new InvalidOperationException("only on the main thread");
+                OnMain() && !Always ? base.TryCoerce(value, target, kernel, out result, out reason) : throw new System.Reflection.TargetInvocationException(new InvalidOperationException("only on the main thread"));
         }
 
         [Theory]

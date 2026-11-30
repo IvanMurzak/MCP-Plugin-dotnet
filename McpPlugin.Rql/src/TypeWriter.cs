@@ -31,6 +31,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
         private readonly RqlHost _host;
         private readonly RqlEngine _engine;
         private readonly List<Type> _named = new List<Type>();
+        private readonly Dictionary<Type, int> _visited = new Dictionary<Type, int>(); // the depth of the last finished visit
         private readonly List<string> _names = new List<string>(); // of the types named before the block is written
 
         public TypeWriter(RqlHost host, RqlEngine engine)
@@ -64,8 +65,12 @@ namespace com.IvanMurzak.McpPlugin.Rql
                 index = _named.Count;
                 _named.Add(t);
             }
-            if (info.Description == null && !_host.IsEngineObject(t))
-                foreach (var type in Shapes(t, info).SelectMany(keys => keys).Select(k => k.type).Distinct()) Ref(type, depth + 1); // name the key types too
+            // Name the key types too; not again what a visit at most this deep has named.
+            if (info.Description == null && !_host.IsEngineObject(t) && !(_visited.TryGetValue(t, out var visited) && visited <= depth))
+            {
+                foreach (var type in Shapes(t, info).SelectMany(keys => keys).Select(k => k.type).Distinct()) Ref(type, depth + 1);
+                _visited[t] = depth;
+            }
             // Names are final only when every type is known (clashes rename all types involved): a placeholder.
             return "\u0001" + index + "\u0002";
         }

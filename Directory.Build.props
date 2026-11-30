@@ -15,9 +15,8 @@
   <!-- TEMPORARY pre-release feed: RQL is integrated unreleased as a -dev package committed under prerelease-packages/
        (com.IvanMurzak.Rql 0.5.1-dev.17f1fcd, built from RQL 17f1fcd by its scripts/pack.sh: RqlEngine.LiteralShapes), used
        by McpPlugin.Rql only. Before a release: pin a published RQL in McpPlugin.Rql/McpPlugin.Rql.csproj, delete
-       prerelease-packages/, this property and the .gitignore exception. The condition keeps restores that do not have the
-       folder (Dockerfile.local) working. -->
-  <PropertyGroup Condition="Exists('$(MSBuildThisFileDirectory)prerelease-packages')">
+       prerelease-packages/, this property and the .gitignore exception. -->
+  <PropertyGroup>
     <RestoreAdditionalProjectSources>$(RestoreAdditionalProjectSources);$(MSBuildThisFileDirectory)prerelease-packages</RestoreAdditionalProjectSources>
   </PropertyGroup>
 

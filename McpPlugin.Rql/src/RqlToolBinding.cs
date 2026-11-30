@@ -46,8 +46,10 @@ namespace com.IvanMurzak.McpPlugin.Rql
 
         private volatile CompactText _compact = new CompactText(ToolTextEscaping.Minimal);
 
+        /// <param name="host">The engine's rules.</param>
         public RqlToolBinding(RqlHost host) { Host = host ?? throw new ArgumentNullException(nameof(host)); }
 
+        /// <summary>The engine's rules, e.g. for the <see cref="RqlJsonConverter"/> of the same plugin.</summary>
         public RqlHost Host { get; }
 
         /// <summary>How quoted text in results is escaped (Minimal keeps non-ASCII and most characters as they are).</summary>
@@ -63,6 +65,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
             Escaping = escaping;
             if (tools == null) return;
             Prebuild(tools);
+            if (ReferenceEquals(tools.ToolBinding, this)) tools.ToolBinding = null; // installed again: the tools read their signatures anew
             tools.ToolBinding = this;
         }
 
@@ -82,7 +85,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
                 }
         }
 
-        /// <summary>Forget cached signatures (after modules / adapters change).</summary>
+        /// <summary>Forget cached signatures (after modules / adapters change); tools that were already listed show the new ones after the next <see cref="Install"/>.</summary>
         public void Reset() => _signatures.Clear();
 
         // ------------------------------------------------------------ schema
@@ -144,6 +147,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
                 if (type.IsValueType && target == type) throw RefusedNull(parameter);
                 return true;
             }
+            if (target == typeof(JsonElement) || typeof(JsonNode).IsAssignableFrom(target)) return false; // the JSON itself
             if (target == typeof(string))
             {
                 converted = value.ValueKind == JsonValueKind.String ? value.GetString() : value.GetRawText();
@@ -182,7 +186,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
         private static readonly Regex RefByName = new Regex(@"\bref\(\s*([""'])([^""'#@]+)\1\s*\)");
 
         /// <summary>The name in the first <c>ref("Name")</c> of <paramref name="text"/> that holds no <c>#</c> / <c>@</c>; null when there is none.</summary>
-        public static string? NameInRef(string? text) =>
+        internal static string? NameInRef(string? text) =>
             text != null && RefByName.Match(text) is var m && m.Success ? m.Groups[2].Value : null;
 
         // ------------------------------------------------------------ results

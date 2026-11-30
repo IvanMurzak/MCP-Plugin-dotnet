@@ -82,6 +82,8 @@ class Fixture:
         self.write(RQL, '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><IsPackable>true</IsPackable></PropertyGroup><ItemGroup>'
                         '<ProjectReference Include="./../McpPlugin/McpPlugin.csproj" />'
                         f'<PackageReference Include="com.IvanMurzak.Rql" Version="{rql}" /></ItemGroup></Project>')
+        for workflow in guard.RELEASE_WORKFLOWS:
+            self.write(workflow, "".join(f"run: dotnet pack {p.split('/')[-1]} --no-build\n" for p in guard.PACKED_PROJECTS))
         # Test and demo projects ship nothing: their pins and local feeds must not trip the guard.
         self.write("McpPlugin.Tests/McpPlugin.Tests.csproj",
                    '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><IsPackable>false</IsPackable></PropertyGroup>'
@@ -265,6 +267,16 @@ class GuardTests(unittest.TestCase):
         fixture = Fixture(self.root)
         fixture.write(COMMON, '<Project Sdk="Microsoft.NET.Sdk"></Project>')
         self.assertEqual([(COMMON, "no NuGet pins found (update scripts/release_dependency_guard.py)")], self.problems())
+
+    def test_a_project_the_workflows_do_not_pack_fails(self):
+        fixture = Fixture(self.root)
+        for workflow in guard.RELEASE_WORKFLOWS:
+            path = self.root / workflow
+            path.write_text(path.read_text(encoding="utf-8").replace("dotnet pack McpPlugin.Rql.csproj", "true"), encoding="utf-8")
+        self.assertEqual([(w, "does not pack McpPlugin.Rql.csproj (add its pack / check / push steps)") for w in sorted(guard.RELEASE_WORKFLOWS)],
+                         self.problems())
+        (self.root / guard.RELEASE_WORKFLOWS[0]).unlink()
+        self.assertIn((guard.RELEASE_WORKFLOWS[0], "does not pack McpPlugin.csproj (add its pack / check / push steps)"), self.problems())
 
     def test_unknown_packable_project_fails(self):
         fixture = Fixture(self.root)

@@ -208,6 +208,34 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
             host.Modal.ShouldBe(2);
         }
 
+        [Fact]
+        public async System.Threading.Tasks.Task ToolsShowTheNewSignatureAfterResetAndInstall()
+        {
+            var host = new FakeHost();
+            var binding = new RqlToolBinding(host);
+            var manager = Calls.Manager(null, ("vector", Calls.Taking(typeof(Vec3))));
+            async System.Threading.Tasks.Task<string> Listed() => (await manager.RunListTool(new Common.Model.RequestListTool())).Value!.Single().Description!;
+            binding.Install(manager, ToolTextEscaping.Minimal);
+            (await Listed()).ShouldEndWith("Vec3 — Vec3: [x, y, z]");
+            host.Rql!.AddAdapter(new OtherVec3Adapter());
+            binding.Reset();
+            binding.Install(manager, ToolTextEscaping.Minimal);
+            (await Listed()).ShouldEndWith("Vec3 — another Vec3");
+            manager.ToolBinding.ShouldBeSameAs(binding);
+        }
+
+        public class N1 { public N1? a; public N2? b; public N3? c; public N4? d; public N5? e; public N6? f; public N7? g; public N8? h; }
+        public class N2 : N1 { } public class N3 : N1 { } public class N4 : N1 { } public class N5 : N1 { } public class N6 : N1 { } public class N7 : N1 { } public class N8 : N1 { }
+
+        // Every type names every other one: 8^8 paths.
+        [Fact]
+        public void TypesThatAllReferToEachOtherAreDescribedInNoTime()
+        {
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            Describe(new FakeHost(), Calls.Taking(typeof(N1))).Description!.Split('\n').Length.ShouldBe(9);
+            clock.Elapsed.ShouldBeLessThan(TimeSpan.FromSeconds(5));
+        }
+
         sealed class OtherVec3Adapter : RqlTypeAdapter<Vec3>
         {
             public OtherVec3Adapter() : base(priority: 5) { }

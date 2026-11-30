@@ -5,8 +5,8 @@
 
 - `RqlToolBinding` (`IToolBinding`): describes a tool's argument types in RQL, converts what the agent sends (literals,
   `ref("Node3D#12")`, the engine's find function) and shows results as RQL query results;
-- `RqlJsonConverter` (System.Text.Json): the engine's own types where no tool binding converts: prompt and resource arguments,
-  tools without a binding, structured content;
+- `RqlJsonConverter` (System.Text.Json): the engine's own types where no tool binding converts: prompt arguments, tools
+  without a binding, structured content, and resource arguments with a ReflectorNet newer than 5.7.0;
 - `RqlHost`: what differs between engines, in one class to derive from;
 - `[RqlArgument]`: a parameter's description under RQL.
 
