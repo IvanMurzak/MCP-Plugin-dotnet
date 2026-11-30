@@ -26,6 +26,12 @@ reflector.JsonSerializer.AddConverter(new RqlJsonConverter(host));              
 new RqlToolBinding(host).Install(plugin.McpManager.ToolManager, ToolTextEscaping.Minimal); // on the main thread
 ```
 
+Types a game or tool wrote for System.Text.Json mean the same here (RQL's "Serializer attributes"): a `[JsonConverter]` on a type,
+enum or member reads the argument and writes the result, wherever the value occurs; `[JsonIgnore]` members are neither shown nor
+taken; keys may be `[JsonPropertyName]`s. The engine's own types and RQL adapters win. Override `RqlHost.JsonOptions` with the
+Reflector's options, which converters then get, and `RqlHost.Logger` to hear of Newtonsoft.Json converters (not run: add an
+RQL adapter). `engine.SerializerAttributes = false` switches this off.
+
 Works without code generation (IL2CPP): use `AccessorMode.Reflection` for the engine
 there. No static state: several plugins in one process each have their own host.
 
