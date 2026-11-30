@@ -76,6 +76,27 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
             }
         }
 
+        // Showing asks the host for no names and no text forms; an enum's number neither.
+        [Fact]
+        public void HooksOfArgumentsAreNotAskedForResults()
+        {
+            FakeHost Hooked()
+            {
+                var host = new FakeHost();
+                host.Rql!.EnumAliases = _ => throw new InvalidOperationException("off the main thread");
+                host.Rql.Mutations.CoerceText = (_, _) => throw new InvalidOperationException("off the main thread");
+                return host;
+            }
+            foreach (var (value, text) in new (object, string)[] { (Mode.Slow, "Slow"), (new DateTime(2020, 1, 2), "2020-01-02T00:00:00.0000000"), (new { at = new DateTime(2020, 1, 2), mode = Mode.Slow }, "{at:\"2020-01-02T00:00:00.0000000\",mode:Slow}") })
+            {
+                Hanging(Hooked()).TryPresent(value, out var shown).ShouldBeTrue();
+                shown.ShouldBe(text);
+            }
+            Calls.TryConvert(Hanging(Hooked()), typeof(Mode), "1", out var mode).ShouldBeTrue();
+            mode.ShouldBe(Mode.Slow);
+            Should.Throw<TimeoutException>(() => Calls.TryConvert(Hanging(Hooked()), typeof(Mode), "\"Slow\"", out _));
+        }
+
         // What only the main thread can do is done there: something that fails elsewhere, and is refused there.
         [Fact]
         public void WhatFailsElsewhereIsDoneOnTheMainThread()

@@ -252,7 +252,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
                 ok = presented.Ok;
                 // One object (not a list) reads as the object itself, without a "1 result" header.
                 shown = ok && !IsList(engine.Types.Info(value.GetType())) && presented.Items is { Count: 1 } one
-                    ? AgentFormat.Cell(one[0])
+                    ? AgentFormat.Cell(one[0]) + Shortened(presented)
                     : Show(presented);
                 foreach (var note in presented.CellErrors) shown += "\nnote: error cell " + note;
                 return ok && presented.CellErrors.Count == 0 && presented.Diagnostics.All(d => d.Code != "getter-threw"); // else once more on the main thread
@@ -280,7 +280,11 @@ namespace com.IvanMurzak.McpPlugin.Rql
             sb.Append('\n').Append(string.Join("|", columns));
             foreach (var row in items.Cast<JsonObject>())
                 sb.Append('\n').Append(string.Join("|", columns.Select(c => row.TryGetPropertyValue(c, out var v) ? compact.RowCell(v) : "")));
-            return sb.ToString();
+            return sb.Append(Shortened(r)).ToString();
         }
+
+        // Values that were shortened: where, and how to read the rest. (Items left out are counted in the first line.)
+        private static string Shortened(QueryResult r) => string.Concat(r.Diagnostics.Where(d => d.Code == "output-truncated" && d.Message.StartsWith("a value is limited", StringComparison.Ordinal))
+            .Select(d => "\nwarning " + d.Code + ": " + d.Message + (d.Hint == null ? "" : " — hint: " + d.Hint)));
     }
 }

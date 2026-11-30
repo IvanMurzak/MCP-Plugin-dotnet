@@ -78,6 +78,22 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
             lines[^1].ShouldBe($"item number {lines.Length - 3}|{lines.Length - 3}");
         }
 
+        // A value that is shortened says where and how to read the rest, in every form of a result.
+        [Fact]
+        public void AShortenedValueSaysSo()
+        {
+            var binding = new RqlToolBinding(new FakeHost());
+            var text = new string('x', 40_000);
+            foreach (var value in new object[] { new { text, count = 1 }, new[] { new { text, count = 1 } }, new[] { new { text, count = 1 }, new { text = "a", count = 2 } } })
+            {
+                var shown = Result(binding, value);
+                shown.ShouldContain("…+");
+                shown.Split("warning output-truncated: a value is limited to 32768 bytes").Length.ShouldBe(2);
+                shown.ShouldContain("at text — hint: ");
+            }
+            Result(binding, new[] { new { a = 1, b = 2 }, new { a = 3, b = 4 } }).ShouldNotContain("warning");
+        }
+
         [Fact]
         public void DeepAndCyclicValuesEnd()
         {

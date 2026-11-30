@@ -33,7 +33,7 @@ Reflector's options, which converters then get, and `RqlHost.Logger` to hear of 
 RQL adapter). `engine.SerializerAttributes = false` switches this off.
 
 Arguments that are numbers, bools, texts, enums, dates or ids (and lists of them) and results of plain data need no main
-thread, so such tools work while it hangs; code of the engine or the game (expressions, adapters, converters, computed
+thread (names of enums where the engine has no `EnumAliases`, dates and ids where it has no `CoerceText`: those are asked there), so such tools work while it hangs; code of the engine or the game (expressions, adapters, converters, computed
 getters, lazy sequences, liveness) runs on the main thread. See `RqlHost.EngineForPlainValues`.
 
 Works without code generation (IL2CPP): use `AccessorMode.Reflection` for the engine

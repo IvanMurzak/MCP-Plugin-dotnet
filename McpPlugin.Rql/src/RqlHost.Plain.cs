@@ -59,7 +59,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
             {
                 if (!HasPlainEngine || IsRefObject(json, type, out _)) return false;
                 var value = ValueType(type);
-                if (!IsPlainValue(value) && !IsPlainScalar(EngineForPlainValuesNow, value)) return false;
+                if (!IsPlainValue(value) && !IsPlainScalar(EngineForPlainValuesNow, value, json)) return false;
                 if (value != (Nullable.GetUnderlyingType(type) ?? type) && HasAdapters(EngineForPlainValuesNow, type)) return false; // the list's
                 return json.ValueKind != JsonValueKind.String || IsPlainText(RqlText.Text(json)) || (IsPlainValue(value) && IsPlainJson(json));
             }
@@ -78,13 +78,15 @@ namespace com.IvanMurzak.McpPlugin.Rql
         private static bool HasAdapters(RqlEngine engine, Type type) => engine.Types.Info(type).Adapters.Count > 0;
 
         /// <summary>Numbers, bools, texts, enums, dates, ids …, unless code of the author or the host converts them (it may read the scene).</summary>
-        private static bool IsPlainScalar(RqlEngine engine, Type type)
+        /// <param name="argument">What is given for it; null: it is shown, which asks the host nothing.</param>
+        private static bool IsPlainScalar(RqlEngine engine, Type type, JsonElement? argument = null)
         {
             if (!TypeModel.IsScalarType(type) && !Scalars.IsText(type)) return false;
             if (HasAdapters(engine, type)) return false;
             if (type.IsPrimitive || type == typeof(string) || type == typeof(decimal)) return true;
-            // The host's names of entries and its text forms (of dates and ids) are asked on the main thread.
-            return !HasConverter(type) && (type.IsEnum ? engine.EnumAliases == null : engine.Mutations.CoerceText == null);
+            if (HasConverter(type)) return false;
+            // The host's names of entries (for a text, not for a number) and its text forms (of dates and ids) are asked on the main thread.
+            return argument == null || (type.IsEnum ? engine.EnumAliases == null || argument.Value.ValueKind == JsonValueKind.Number : engine.Mutations.CoerceText == null);
         }
 
         // Of any copy of System.Text.Json or Newtonsoft.Json, on the type or one it is written as.
@@ -139,9 +141,10 @@ namespace com.IvanMurzak.McpPlugin.Rql
         private enum Shape { Other, Scalar, List, Map, Data }
 
         // Per type of an engine's model, so it goes with that.
+        // The value is a number, not a Shape: a value of such a table keeps its type's assembly as long as the key lives.
         private readonly ConditionalWeakTable<TypeInfo, object> _shapes = new ConditionalWeakTable<TypeInfo, object>();
 
-        private Shape ShapeOf(RqlEngine engine, Type type) => (Shape)_shapes.GetValue(engine.Types.Info(type), info => FindShape(engine, info));
+        private Shape ShapeOf(RqlEngine engine, Type type) => (Shape)(int)_shapes.GetValue(engine.Types.Info(type), info => (int)FindShape(engine, info));
 
         private Shape FindShape(RqlEngine engine, TypeInfo info)
         {

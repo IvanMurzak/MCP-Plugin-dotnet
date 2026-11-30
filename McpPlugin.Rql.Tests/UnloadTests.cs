@@ -1,0 +1,81 @@
+/*
+┌────────────────────────────────────────────────────────────────────────┐
+│  Author: Ivan Murzak (https://github.com/IvanMurzak)                   │
+│  Repository: GitHub (https://github.com/IvanMurzak/MCP-Plugin-dotnet)  │
+│  Copyright (c) 2026 Ivan Murzak                                        │
+│  Licensed under the Apache License, Version 2.0.                       │
+│  See the LICENSE file in the project root for more information.        │
+└────────────────────────────────────────────────────────────────────────┘
+*/
+
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Runtime.Loader;
+using System.Text.Json;
+using Shouldly;
+using Xunit;
+
+namespace com.IvanMurzak.McpPlugin.Rql.Tests
+{
+    /// <summary>The binding keeps no collectible context alive: with everything inside it (Godot), or only the tools' types.</summary>
+    public class UnloadTests
+    {
+        [Theory, InlineData(true), InlineData(false)]
+        public void ItUnloads(bool inside)
+        {
+            var context = Run(inside);
+            for (var i = 0; context.IsAlive && i < 30; i++)
+            {
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+            }
+            context.IsAlive.ShouldBeFalse();
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static WeakReference Run(bool inside)
+        {
+            var context = new Context(inside);
+            var assembly = context.LoadFromAssemblyPath(typeof(UnloadTests).Assembly.Location);
+            try { assembly.GetType(typeof(UnloadScenario).FullName!)!.GetMethod(nameof(UnloadScenario.Run))!.Invoke(null, null); }
+            catch (TargetInvocationException e) { throw new InvalidOperationException(e.InnerException!.ToString()); }
+            context.Unload();
+            return new WeakReference(context);
+        }
+
+        private sealed class Context : AssemblyLoadContext
+        {
+            private readonly bool _inside;
+            public Context(bool inside) : base(isCollectible: true) { _inside = inside; }
+            protected override Assembly? Load(AssemblyName name)
+            {
+                var path = Path.Combine(AppContext.BaseDirectory, name.Name + ".dll");
+                var ours = name.Name!.StartsWith("McpPlugin", StringComparison.Ordinal) || name.Name.StartsWith("Rql", StringComparison.Ordinal) || name.Name.StartsWith("com.IvanMurzak", StringComparison.Ordinal);
+                return _inside && ours && File.Exists(path) ? LoadFromAssemblyPath(path) : null;
+            }
+        }
+    }
+
+    public static class UnloadScenario
+    {
+        public enum Kind { One, Two }
+        public class Thing { public int Count { get; set; } public Kind Kind { get; set; } public List<Thing>? Parts { get; set; } public Dictionary<string, Kind>? Map { get; set; } public DateTime At { get; set; } }
+
+        public static void Run()
+        {
+            var binding = new RqlToolBinding(new FakeHost());
+            for (var i = 0; i < 2; i++)
+            {
+                foreach (var value in new object[] { new Thing { Count = 1, Parts = new() { new() } }, new[] { new Thing(), new Thing() }, Kind.Two, new List<Kind> { Kind.One }, new { a = 1 }, FakeHost.Lamp, new Vec3(1, 2, 3), 5 })
+                    binding.TryPresent(value, out _).ShouldBeTrue();
+                foreach (var (type, json) in new[] { (typeof(Thing), "{\"Count\": 1, \"Kind\": \"Two\", \"Map\": {\"a\": \"One\"}}"), (typeof(Kind), "\"One\""), (typeof(List<Thing>), "[{\"Count\": 2}]"), (typeof(Vec3), "[1, 2, 3]"), (typeof(int), "5") })
+                    Calls.TryConvert(binding, type, json, out _).ShouldBeTrue();
+            }
+        }
+    }
+}
