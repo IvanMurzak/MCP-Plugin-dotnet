@@ -373,7 +373,7 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
             Calls.TryConvert(binding, typeof(Vec3), "[1,2,3]", out _).ShouldBeTrue();
             binding.Result(Calls.Taking(typeof(Vec3)), new Vec3(1, 2, 3));
             Should.Throw<ArgumentException>(() => Calls.TryConvert(binding, typeof(Vec3), "null", out _));
-            host.Read.ShouldBe("main main main main main ");
+            host.Read.ShouldBe("main main plain plain plain ");
         }
 
         sealed class OnceOnMainAdapter : RqlTypeAdapter<Vec3>

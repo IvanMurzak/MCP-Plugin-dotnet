@@ -152,7 +152,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
             if (target == typeof(JsonElement) || typeof(JsonNode).IsAssignableFrom(target)) return false; // the JSON itself
             if (target == typeof(string))
             {
-                converted = value.ValueKind == JsonValueKind.String ? value.GetString() : value.GetRawText();
+                converted = value.ValueKind == JsonValueKind.String ? RqlText.Text(value) : value.GetRawText();
                 return true;
             }
             if (target == typeof(JsonDocument))
@@ -161,7 +161,13 @@ namespace com.IvanMurzak.McpPlugin.Rql
                 return true;
             }
             if (Scalars.IsText(target)) // a buffer of characters holds the text as it is
-                value = JsonSerializer.SerializeToElement(JsonSerializer.Serialize(value.ValueKind == JsonValueKind.String ? value.GetString() : value.GetRawText()));
+            {
+                var text = value.ValueKind == JsonValueKind.String ? RqlText.Text(value) : value.GetRawText();
+                object? buffer = null;
+                Host.Run(plain: true, engine => engine.TryConvertValue(text, target, out buffer, out _));
+                converted = buffer;
+                return true;
+            }
             converted = Convert(parameter, value);
             return true;
         }
@@ -171,13 +177,9 @@ namespace com.IvanMurzak.McpPlugin.Rql
             var type = parameter.ParameterType;
             object? result = null;
             string? error = null, expected = null;
-            Host.RunOnMainThread(() =>
-            {
-                var engine = Host.EngineNow;
-                if (!Host.TryEvaluate(engine, value, type, out result, out error)) expected = Host.TypeText(engine, type);
-            });
+            Host.Run(Host.IsPlainArgument(type, value), engine => expected = Host.TryEvaluate(engine, value, type, out result, out error) ? null : Host.TypeText(engine, type));
             if (expected == null) return result;
-            var name = NameInRef(value.ValueKind == JsonValueKind.String ? value.GetString() : value.GetRawText());
+            var name = NameInRef(value.ValueKind == JsonValueKind.String ? RqlText.Text(value) : value.GetRawText());
             throw Refused(parameter, name == null ? error : error + Host.RefByNameHint(name), expected);
         }
 
@@ -186,12 +188,9 @@ namespace com.IvanMurzak.McpPlugin.Rql
         {
             object? result = null;
             string? expected = null;
-            Host.RunOnMainThread(() =>
-            {
-                var engine = Host.EngineNow;
-                if (engine.Types.Info(parameter.ParameterType).JsonConverterName == null || !engine.TryConvertValue(null, parameter.ParameterType, out result, out _))
-                    expected = Host.TypeText(engine, parameter.ParameterType);
-            });
+            Host.Run(Host.IsPlainType(parameter.ParameterType), engine =>
+                expected = engine.Types.Info(parameter.ParameterType).JsonConverterName != null && engine.TryConvertValue(null, parameter.ParameterType, out result, out _)
+                    ? null : Host.TypeText(engine, parameter.ParameterType));
             return expected == null ? result : throw Refused(parameter, "null is not allowed", expected);
         }
 
@@ -246,9 +245,8 @@ namespace com.IvanMurzak.McpPlugin.Rql
             if (Scalars.IsText(value.GetType())) { text = value.ToString()!; return true; } // whole, as a string
             var ok = false;
             var shown = "";
-            Host.RunOnMainThread(() =>
+            Host.Run(Host.IsPlainResult(value), engine =>
             {
-                var engine = Host.EngineNow;
                 var presented = engine.Present(value);
                 ok = presented.Ok;
                 // One object (not a list) reads as the object itself, without a "1 result" header.

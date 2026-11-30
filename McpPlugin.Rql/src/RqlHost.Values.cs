@@ -60,13 +60,13 @@ namespace com.IvanMurzak.McpPlugin.Rql
         internal bool TryEvaluate(RqlEngine engine, JsonElement value, Type type, out object? result, out string? error)
         {
             // A JSON string carries RQL text ("3", "Front", "{a: 1}", "ref(\"Node3D#12\")"); other JSON is RQL already.
-            if (value.ValueKind == JsonValueKind.String) return TryEvaluateText(engine, value.GetString()!, type, out result, out error);
-            var text = value.GetRawText();
+            if (value.ValueKind == JsonValueKind.String) return TryEvaluateText(engine, RqlText.Text(value), type, out result, out error);
+            var text = RqlText.Of(value.GetRawText());
             var target = Nullable.GetUnderlyingType(type) ?? type;
             // Digits no double holds keep their value as text.
             if (value.ValueKind == JsonValueKind.Number && Scalars.IsWide(target) && engine.TryConvertValue(text, type, out result, out error)) return true;
             // An object as a result shows it ({"$ref": "Node3D#12", "name": …}) is that object.
-            if (IsRefObject(value, type, out var reference)) text = "ref(" + reference.GetRawText() + ")";
+            if (IsRefObject(value, type, out var reference)) text = "ref(" + RqlText.Of(reference.GetRawText()) + ")";
             // A converter gets the JSON as it is, with every digit.
             else if (ReadsJson(engine, target)) return engine.TryConvertValue(value, type, out result, out error);
             return engine.TryEvaluateValue(text, type, out result, out error);
@@ -75,8 +75,8 @@ namespace com.IvanMurzak.McpPlugin.Rql
         private bool IsRefObject(JsonElement json, Type type, out JsonElement reference)
         {
             reference = default;
-            return json.ValueKind == JsonValueKind.Object && json.TryGetProperty("$ref", out reference) && reference.ValueKind == JsonValueKind.String
-                && AcceptsRefObject(Nullable.GetUnderlyingType(type) ?? type);
+            return json.ValueKind == JsonValueKind.Object && AcceptsRefObject(Nullable.GetUnderlyingType(type) ?? type)
+                && json.TryGetProperty("$ref", out reference) && reference.ValueKind == JsonValueKind.String;
         }
 
         private bool TryEvaluateText(RqlEngine engine, string text, Type type, out object? result, out string? error)
@@ -94,7 +94,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
             // A reference that did not resolve is an error, never a name or a path.
             if (ReferenceCall.IsMatch(text)) return false;
             // Not an expression (e.g. "Root/Lamp" reads as a division): the text itself is the value.
-            if (engine.TryEvaluateValue(JsonSerializer.Serialize(text), type, out result, out var textError)) return true;
+            if (engine.TryEvaluateValue(RqlText.Quote(text), type, out result, out var textError)) return true;
             if (ExplainsPlainText && !IsLiteral(text) && (error == MissingValue || !IsExpression(text))) error = textError;
             return false;
         }
@@ -203,7 +203,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
             text = "";
             if ((json.ValueKind != JsonValueKind.Object && json.ValueKind != JsonValueKind.Array) || !IsPlainValue(target)
                 || MembersOf(engine.Types.Info(target)) == null || !HasNonFinite(json)) return false;
-            text = json.GetRawText().Replace("\"NaN\"", "(1e300 * 1e300 - 1e300 * 1e300)").Replace("\"-Infinity\"", "(-1e300 * 1e300)").Replace("\"Infinity\"", "(1e300 * 1e300)");
+            text = RqlText.Of(json.GetRawText()).Replace("\"NaN\"", "(1e300 * 1e300 - 1e300 * 1e300)").Replace("\"-Infinity\"", "(-1e300 * 1e300)").Replace("\"Infinity\"", "(1e300 * 1e300)");
             return true;
         }
 

@@ -34,8 +34,9 @@ namespace com.IvanMurzak.McpPlugin.Rql
         protected internal abstract RqlEngine Engine { get; }
 
         /// <summary>
-        /// <see cref="Engine"/> for values converted on the calling thread (<see cref="IsPlainValue"/>). Override when the
-        /// engine may only be read on the main thread, e.g. with the engine last read there.
+        /// <see cref="Engine"/> for values that need no main thread: arguments that are numbers, bools, texts, enums, dates, ids (and lists
+        /// of them) or <see cref="IsPlainValue">plain values</see>, and results of plain data. Override when the engine may only be
+        /// read on the main thread, e.g. with the engine last read there (where <see cref="Engine"/> throws, the main thread is used).
         /// </summary>
         protected internal virtual RqlEngine EngineForPlainValues => Engine;
 
@@ -169,8 +170,8 @@ namespace com.IvanMurzak.McpPlugin.Rql
         {
             if (info.WritesThrough) return null;
             var members = info.ImplicitMembers.Where(m => m.Member?.IsDefined(typeof(ObsoleteAttribute), true) != true)
-                .Where(m => m.CanWrite || IsEngineObject(m.Type)).ToList();
-            return members.Any(m => m.CanWrite) ? members.Select(m => new KeyValuePair<string, MemberAccessor>(m.Name, m)).ToList() : null;
+                .Where(m => m.InLiterals || IsEngineObject(m.Type)).ToList();
+            return members.Any(m => m.InLiterals) ? members.Select(m => new KeyValuePair<string, MemberAccessor>(m.Name, m)).ToList() : null;
         }
 
         /// <summary>For <see cref="JsonMembers"/>: these members, "as=member" where the JSON name is another one.</summary>

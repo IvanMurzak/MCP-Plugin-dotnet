@@ -153,12 +153,13 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
         public void AnErrorOfTheMainThreadReachesTheCaller()
         {
             var binding = new RqlToolBinding(new FakeHost { Main = _ => throw new TimeoutException("the main thread is blocked") });
-            var method = Calls.Taking(typeof(Vec3));
+            var method = Calls.Taking(typeof(Item));
             foreach (var call in new Action[]
             {
                 () => binding.Describe("t", method, null),
-                () => Calls.TryConvert(binding, typeof(Vec3), "[1,2,3]", out _),
-                () => binding.Result(method, new Vec3()),
+                () => Calls.TryConvert(binding, typeof(Item), "{\"count\":1}", out _),
+                () => Calls.TryConvert(binding, typeof(int), "\"fake.find('Lamp')\"", out _),
+                () => binding.Result(method, FakeHost.Lamp),
             })
                 Should.Throw<TimeoutException>(call).Message.ShouldBe("the main thread is blocked");
         }
