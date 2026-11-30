@@ -19,7 +19,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
     /// JsonConverter that handles conversion from JSON string and number values to byte types.
     /// Supports nullable byte types and provides comprehensive range validation.
     /// </summary>
-    public class ByteJsonConverter : JsonConverter<object>
+    public class ByteJsonConverter : ScalarJsonConverter
     {
         public override bool CanConvert(Type typeToConvert)
         {

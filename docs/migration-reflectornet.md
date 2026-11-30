@@ -83,7 +83,7 @@ run it. To switch it off:
 
 | Removed | Instead |
 | --- | --- |
-| `IReflectionConverter`, `GenericReflectionConverter<T>` and the other classes of `ReflectorNet.Converter`; `Reflector.Converters` (`Registry`) | For values of tools in an engine plugin: an RQL adapter (`RqlTypeAdapter<T>`, registered by an `IRqlModule`). For JSON (prompts, resources, tools of a plugin without a tool binding): a `System.Text.Json` converter, `Reflector.JsonSerializer.AddConverter`, or `[JsonConverter]` on the type |
+| `IReflectionConverter`, `GenericReflectionConverter<T>` and the other classes of `ReflectorNet.Converter`; `Reflector.Converters` (`Registry`) | For values of tools in an engine plugin: an RQL adapter (`RqlTypeAdapter<T>`, registered by an `IRqlModule`). For JSON (prompts, resources, tools of a plugin without a tool binding): a `System.Text.Json` converter, `Reflector.JsonSerializer.AddConverter` (before the Reflector is first used), or `[JsonConverter]` on the type. Neither replaces the converter of a type that has one: numbers, enums, dates, `Guid`, `Version` … |
 | `Reflector.Converters.BlacklistType(s)` | `MemberTable.Hide` / `ExplicitOnly` in an RQL adapter, `[JsonIgnore]` on a member; a whole type: `RqlEngine.ExcludeTypes` |
 | `SerializedMember`, `SerializedMemberList` as a parameter of a tool | The type itself: the agent gives it as a JSON object (an RQL value in an engine plugin). Any value: `object`, `JsonElement` or `JsonNode` |
 | `SerializedMember` as a result, `Reflector.Serialize` | Return the object. To write JSON yourself: `Reflector.JsonSerializer.Serialize` / `SerializeToNode` |
@@ -124,7 +124,7 @@ Every line names the assembly, module or tool it is about. `{…}` stands for wh
 
 ### `Assembly '{Assembly}' cannot be loaded completely. Missing: {Missing}. Skipped: {Skipped}.`
 
-Warning (debug for an assembly that uses neither McpPlugin nor ReflectorNet). Types of the assembly need types that do not exist: those tools are not registered, all others are. When it was compiled
+Warning (debug for an assembly that uses neither McpPlugin nor ReflectorNet). Types of the assembly need types that do not exist: those tools are not registered, all others are. A skill whose property uses removed API is skipped too. `and the types that need what is missing`: the runtime left out more types, which it does not name. When it was compiled
 against ReflectorNet and what is missing is ReflectorNet's, the line adds `Types of ReflectorNet's object layer (SerializedMember, reflection converters) no longer exist`:
 replace what `Missing` names ([Removed API](#removed-api)) and rebuild. `Missing: ReflectorNet`: the assembly itself is not there;
 [change the references](#change-the-references) and rebuild, or [add the facade](#the-600-facade).

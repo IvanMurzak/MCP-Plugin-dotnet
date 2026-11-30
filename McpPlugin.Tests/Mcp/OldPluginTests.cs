@@ -154,7 +154,7 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
             var line = ShouldBeOne(logger, LogLevel.Warning, "cannot be loaded completely");
             line.ShouldContain("'OldPlugin'");
             line.ShouldContain($"Missing: Registry, {RemovedConverter}, {RemovedInterface}, {RemovedMember}." /* CoreCLR names a nested type so */);
-            line.ShouldContain("Skipped: Old.Tools.RemovedArgument, Old.Tools.RemovedParameter, Old.Tools.RemovedResult.");
+            line.ShouldContain("Skipped: Old.Tools.RemovedArgument, Old.Tools.RemovedParameter, Old.Tools.RemovedResult");
         }
 
         [Fact]
@@ -230,6 +230,27 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
 
             Tools(plugin).ShouldBe(LoadableTools.Where(x => x != "old-beside-attribute"));
             ShouldBeOne(logger, LogLevel.Warning, "cannot be loaded completely").ShouldContain("Old.Tools.RemovedParameter");
+        }
+
+        [Fact]
+        public void ASkillThatUsesARemovedMember_DoesNotTakeThePluginWithIt()
+        {
+            var assembly = LoadPlugin(Facade);
+            using var plugin = Build(out var logger, builder => builder.WithToolsFromAssembly(assembly).WithSkillsFromAssembly(assembly));
+
+            Tools(plugin).ShouldBe(LoadableTools);
+            ShouldBeOne(logger, LogLevel.Warning, "cannot be loaded completely").ShouldContain("Old.Skills.Removed");
+        }
+
+        // Types that the runtime drops are named nowhere, so nothing is said to be registered but them.
+        [Fact]
+        public void TheReportDoesNotSayThatTheRestIsRegistered()
+        {
+            using var plugin = Build(LoadPlugin(Facade), out var logger);
+
+            var line = ShouldBeOne(logger, LogLevel.Warning, "cannot be loaded completely");
+            line.ShouldContain("Skipped: Old.Tools.RemovedArgument, Old.Tools.RemovedParameter, Old.Tools.RemovedResult, and the types that need what is missing.");
+            line.ShouldNotContain("Everything else");
         }
 
         [Fact]

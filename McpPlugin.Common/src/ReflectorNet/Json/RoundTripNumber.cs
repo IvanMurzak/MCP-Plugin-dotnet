@@ -22,26 +22,26 @@ namespace com.IvanMurzak.ReflectorNet.Json
     {
         public static void Write(Utf8JsonWriter writer, float value)
         {
-#if !NET
-            if (!float.IsNaN(value) && !float.IsInfinity(value))
-            {
+            if (float.IsNaN(value) || float.IsInfinity(value))
+                writer.WriteStringValue(value.ToString(CultureInfo.InvariantCulture)); // JSON has no number for it; read back from that text
+            else
+#if NET
+                writer.WriteNumberValue(value);
+#else
                 WriteText(writer, Text(value));
-                return;
-            }
 #endif
-            writer.WriteNumberValue(value); // refuses what is no number
         }
 
         public static void Write(Utf8JsonWriter writer, double value)
         {
-#if !NET
-            if (!double.IsNaN(value) && !double.IsInfinity(value))
-            {
+            if (double.IsNaN(value) || double.IsInfinity(value))
+                writer.WriteStringValue(value.ToString(CultureInfo.InvariantCulture));
+            else
+#if NET
+                writer.WriteNumberValue(value);
+#else
                 WriteText(writer, Text(value));
-                return;
-            }
 #endif
-            writer.WriteNumberValue(value);
         }
 
         internal static void WriteText(Utf8JsonWriter writer, string number)

@@ -25,9 +25,9 @@ Decimal 2.5 | Success None  {"result":2.5} {"result":2.5}
 'c' | Success None  {"result":"c"} {"result":"c"}
   json "c"
   to   "c"
-Double NaN | Error Internal  null Tool execution failed for 'Give': .NET number values such as positive and negative infinity cannot be written as valid JSON. To make it work when using 'JsonSerializer', consider specifying 'JsonNumberHandling.AllowNamedFloatingPointLiterals' (see https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonnumberhandling).
-  json !ArgumentException: .NET number values such as positive and negative infinity cannot be written as valid JSON. To make it work when using 'JsonSerializer', consider specifying 'JsonNumberHandling.AllowNamedFloatingPointLiterals' (see https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonnumberhandling).
-  to   !ArgumentException: .NET number values such as positive and negative infinity cannot be written as valid JSON. To make it work when using 'JsonSerializer', consider specifying 'JsonNumberHandling.AllowNamedFloatingPointLiterals' (see https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonnumberhandling).
+Double NaN | Success None  {"result":"NaN"} {"result":"NaN"}
+  json "NaN"
+  to   "NaN"
 "" | Success None  {"result":""} {"result":""}
   json ""
   to   ""
@@ -196,9 +196,9 @@ Extra{Known=Int32 1, Rest=Dictionary<String,JsonElement>[KeyValuePair<String,Jso
 Temperature{Celsius=Double 12.5} | Success None  {"result":"12.5C"} {"result":"12.5C"}
   json "12.5C"
   to   "12.5C"
-AllScalars{Dec=Decimal 1.10, F32=Single Infinity, F64=Double 0.1, Flag=false, I16=Int16 0, I32=Int32 0, I64=Int64 0, I8=SByte 0, Id=Guid 00000000-0000-0000-0000-000000000000, Letter='q', Link=Uri https://e.com/, Offset=DateTimeOffset 0001-01-01T00:00:00.0000000+00:00, Span=TimeSpan 00:00:00, Text=null, U16=UInt16 0, U32=UInt32 0, U64=UInt64 18446744073709551615, U8=Byte 0, Ver=null, When=DateTime 2024-01-02T03:04:05.0000000 Unspecified} | Error Internal  null Tool execution failed for 'Give': .NET number values such as positive and negative infinity cannot be written as valid JSON. To make it work when using 'JsonSerializer', consider specifying 'JsonNumberHandling.AllowNamedFloatingPointLiterals' (see https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonnumberhandling).
-  json !ArgumentException: .NET number values such as positive and negative infinity cannot be written as valid JSON. To make it work when using 'JsonSerializer', consider specifying 'JsonNumberHandling.AllowNamedFloatingPointLiterals' (see https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonnumberhandling).
-  to   !ArgumentException: .NET number values such as positive and negative infinity cannot be written as valid JSON. To make it work when using 'JsonSerializer', consider specifying 'JsonNumberHandling.AllowNamedFloatingPointLiterals' (see https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonnumberhandling).
+AllScalars{Dec=Decimal 1.10, F32=Single Infinity, F64=Double 0.1, Flag=false, I16=Int16 0, I32=Int32 0, I64=Int64 0, I8=SByte 0, Id=Guid 00000000-0000-0000-0000-000000000000, Letter='q', Link=Uri https://e.com/, Offset=DateTimeOffset 0001-01-01T00:00:00.0000000+00:00, Span=TimeSpan 00:00:00, Text=null, U16=UInt16 0, U32=UInt32 0, U64=UInt64 18446744073709551615, U8=Byte 0, Ver=null, When=DateTime 2024-01-02T03:04:05.0000000 Unspecified} | Success None  {"result":{"U8":0,"I8":0,"I16":0,"U16":0,"I32":0,"U32":0,"I64":0,"U64":18446744073709551615,"F32":"Infinity","F64":0.1,"Dec":1.10,"Flag":false,"Letter":"q","When":"2024-01-02T03:04:05.0000000","Offset":"0001-01-01T00:00:00.0000000+00:00","Span":"00:00:00","Id":"00000000-0000-0000-0000-000000000000","Link":"https://e.com"}} {"result":{"U8":0,"I8":0,"I16":0,"U16":0,"I32":0,"U32":0,"I64":0,"U64":18446744073709551615,"F32":"Infinity","F64":0.1,"Dec":1.10,"Flag":false,"Letter":"q","When":"2024-01-02T03:04:05.0000000","Offset":"0001-01-01T00:00:00.0000000\u002B00:00","Span":"00:00:00","Id":"00000000-0000-0000-0000-000000000000","Link":"https://e.com"}}
+  json {⏎  "U8": 0,⏎  "I8": 0,⏎  "I16": 0,⏎  "U16": 0,⏎  "I32": 0,⏎  "U32": 0,⏎  "I64": 0,⏎  "U64": 18446744073709551615,⏎  "F32": "Infinity",⏎  "F64": 0.1,⏎  "Dec": 1.10,⏎  "Flag": false,⏎  "Letter": "q",⏎  "When": "2024-01-02T03:04:05.0000000",⏎  "Offset": "0001-01-01T00:00:00.0000000\u002B00:00",⏎  "Span": "00:00:00",⏎  "Id": "00000000-0000-0000-0000-000000000000",⏎  "Link": "https://e.com"⏎}
+  to   {⏎  "U8": 0,⏎  "I8": 0,⏎  "I16": 0,⏎  "U16": 0,⏎  "I32": 0,⏎  "U32": 0,⏎  "I64": 0,⏎  "U64": 18446744073709551615,⏎  "F32": "Infinity",⏎  "F64": 0.1,⏎  "Dec": 1.10,⏎  "Flag": false,⏎  "Letter": "q",⏎  "When": "2024-01-02T03:04:05.0000000",⏎  "Offset": "0001-01-01T00:00:00.0000000\u002B00:00",⏎  "Span": "00:00:00",⏎  "Id": "00000000-0000-0000-0000-000000000000",⏎  "Link": "https://e.com"⏎}
 StringList["a"] | Success None  {"result":["a"]} {"result":["a"]}
   json [⏎  "a"⏎]
   to   [⏎  "a"⏎]

@@ -20,7 +20,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
     /// Supports nullable TimeSpan types and uses constant (invariant) format for writing.
     /// Number values are treated as ticks.
     /// </summary>
-    public class TimeSpanJsonConverter : JsonConverter<object>
+    public class TimeSpanJsonConverter : ScalarJsonConverter
     {
         public override bool CanConvert(Type typeToConvert)
         {

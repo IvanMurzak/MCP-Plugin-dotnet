@@ -19,7 +19,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
     /// JsonConverter that handles conversion from JSON string values to enum types.
     /// Supports case-insensitive string matching and nullable enum types.
     /// </summary>
-    public class EnumJsonConverter : JsonConverter<object>
+    public class EnumJsonConverter : ScalarJsonConverter
     {
         public override bool CanConvert(Type typeToConvert)
         {
@@ -43,13 +43,13 @@ namespace com.IvanMurzak.ReflectorNet.Json
             // Handle number tokens (enum values as numbers)
             if (reader.TokenType == JsonTokenType.Number)
             {
-                var numericValue = reader.GetInt64();
-                var underlyingEnumType = Enum.GetUnderlyingType(underlyingType);
-                var convertedValue = Convert.ChangeType(numericValue, underlyingEnumType);
-                if (Enum.IsDefined(underlyingType, convertedValue) || IsFlagsCombination(underlyingType, numericValue))
-                    return Enum.ToObject(underlyingType, convertedValue);
+                var number = reader.GetDouble();
+                var isDecimal = reader.TryGetDecimal(out var exact);
+                if (isDecimal && number == Math.Floor(number) && exact == Math.Floor(exact) && ToEnum(underlyingType, exact) is object value && IsValid(underlyingType, value))
+                    return value;
 
-                throw new JsonException(FormattableString.Invariant($"Value '{numericValue}' is not defined for enum {underlyingType.Name}. Valid values are: {string.Join(", ", Enum.GetNames(underlyingType))}"));
+                var shown = isDecimal ? (IFormattable)exact : number;
+                throw new JsonException(FormattableString.Invariant($"Value '{shown}' is not defined for enum {underlyingType.Name}. Valid values are: {string.Join(", ", Enum.GetNames(underlyingType))}"));
             }
 
             // Handle string tokens
@@ -67,7 +67,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
                 if (!Enum.TryParse(underlyingType, stringValue, ignoreCase: true, out var enumValue))
                     throw new JsonException($"Unable to convert '{stringValue}' to enum {underlyingType.Name}. Valid values are: {string.Join(", ", Enum.GetNames(underlyingType))}");
 
-                if (Enum.IsDefined(underlyingType, enumValue!))
+                if (IsValid(underlyingType, enumValue!))
                     return enumValue!;
 
                 throw new JsonException($"Unable to convert '{stringValue}' to enum {underlyingType.Name}. Valid values are: {string.Join(", ", Enum.GetNames(underlyingType))}");
@@ -76,22 +76,32 @@ namespace com.IvanMurzak.ReflectorNet.Json
             throw new JsonException($"Expected string or number token but got {reader.TokenType} for enum type '{typeToConvert.GetTypeId()}'");
         }
 
+        // Null: out of the range of the enum's numbers.
+        static object? ToEnum(Type enumType, decimal number)
+        {
+            try { return Enum.ToObject(enumType, Convert.ChangeType(number, Enum.GetUnderlyingType(enumType), CultureInfo.InvariantCulture)); }
+            catch (OverflowException) { return null; }
+        }
+
         /// <summary>
-        /// A [Flags] enum value such as 3 (A | B) is not itself defined but is valid when every set bit
+        /// A value with a name. A [Flags] enum value such as 3 (A | B) is not itself defined but is valid when every set bit
         /// belongs to a defined member.
         /// </summary>
-        static bool IsFlagsCombination(Type enumType, long value)
+        internal static bool IsValid(Type enumType, object value)
         {
+            if (Enum.IsDefined(enumType, value))
+                return true;
             if (!enumType.IsDefined(typeof(FlagsAttribute), inherit: false))
                 return false;
 
             var isUnsigned = Enum.GetUnderlyingType(enumType) == typeof(ulong);
             ulong definedBits = 0;
             foreach (var member in Enum.GetValues(enumType))
-                definedBits |= isUnsigned ? Convert.ToUInt64(member) : unchecked((ulong)Convert.ToInt64(member));
+                definedBits |= Bits(member);
 
-            var bits = unchecked((ulong)value);
-            return (bits & ~definedBits) == 0;
+            return (Bits(value) & ~definedBits) == 0;
+
+            ulong Bits(object member) => isUnsigned ? Convert.ToUInt64(member) : unchecked((ulong)Convert.ToInt64(member));
         }
 
         public override void Write(Utf8JsonWriter writer, object? value, JsonSerializerOptions options)

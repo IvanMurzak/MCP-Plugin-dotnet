@@ -19,7 +19,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
     /// JsonConverter that handles conversion from JSON string and number values to short (Int16) types.
     /// Supports nullable short types and provides comprehensive range validation.
     /// </summary>
-    public class Int16JsonConverter : JsonConverter<object>
+    public class Int16JsonConverter : ScalarJsonConverter
     {
         public override bool CanConvert(Type typeToConvert)
         {

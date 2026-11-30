@@ -45,11 +45,14 @@ namespace com.IvanMurzak.McpPlugin.Rql
             return columns;
         }
 
-        /// <summary>One cell of an "a|b" row: text bare unless it is empty or holds a row separator.</summary>
+        // A value that a tool put there itself (a DateTime, a Guid) is a text only once it is written.
+        private static string Text(JsonValue v) => v.TryGetValue<string>(out var s) ? s : JsonNode.Parse(v.ToJsonString())!.GetValue<string>();
+
+        /// <summary>One cell of an "a|b" row, quoted as RQL's: text bare unless it is empty, "null", in spaces or holds a row separator.</summary>
         public string RowCell(JsonNode? v) => v switch
         {
             null => "null",
-            JsonValue jv when jv.GetValueKind() == JsonValueKind.String => jv.GetValue<string>() is var s && (s.Length == 0 || s.IndexOfAny(RowBreakers) >= 0)
+            JsonValue jv when jv.GetValueKind() == JsonValueKind.String => Text(jv) is var s && (s.Length == 0 || s.IndexOfAny(RowBreakers) >= 0 || s == "null" || s.Trim() != s)
                 ? ToolText.Quote(s, Escaping) : s,
             _ => v.ToJsonString(),
         };
@@ -93,7 +96,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
                 case JsonArray a:
                     return "[" + string.Join(", ", a.Select(i => Inline(i, nested: true))) + "]";
                 case JsonValue v when v.GetValueKind() == JsonValueKind.String:
-                    var s = v.GetValue<string>();
+                    var s = Text(v);
                     if (nested) return AgentFormat.NestedText(s, t => RqlText.Of(ToolText.Quote(t, Escaping))); // as RQL shows a value
 
                     var quoted = ToolText.Quote(s, Escaping);

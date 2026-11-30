@@ -19,7 +19,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
     /// JsonConverter that handles conversion from JSON string and number values to long (Int64) types.
     /// Supports nullable long types and provides comprehensive range validation.
     /// </summary>
-    public class Int64JsonConverter : JsonConverter<object>
+    public class Int64JsonConverter : ScalarJsonConverter
     {
         public override bool CanConvert(Type typeToConvert)
         {

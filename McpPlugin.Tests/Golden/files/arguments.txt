@@ -139,12 +139,12 @@ unknown | false
 
 ## Char
 omitted | '\0' | default '\0' | no arguments '\0'
-!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The JSON value could not be converted to System.Char. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=  null  1.0  1.5  1e2  2147483648  -9223372036854775808  18446744073709551615  1e400
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The JSON value could not be converted to System.Char. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=  null
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got True for type 'System.Char'.  <=  true
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got False for type 'System.Char'.  <=  false
 '\0'  <=  0  ""
 ''  <=  1
-'￿'  <=  -1
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': A number is out of range for System.Char.  <=  -1  1.0  1.5  1e2  2147483648  -9223372036854775808  18446744073709551615  1e400
 ''  <=  5
 'Ĭ'  <=  300
 ' '  <=  " "
@@ -731,7 +731,7 @@ Double 100  <=  1e2  "1e2"
 Double 2147483648  <=  2147483648
 Double -9.223372036854776E+18  <=  -9223372036854775808
 Double 1.8446744073709552E+19  <=  18446744073709551615
-Double Infinity  <=  1e400  "Infinity"
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value is out of range for System.Double.  <=  1e400
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert '' to System.Double.  <=  ""
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert ' ' to System.Double.  <=  " "
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'null' to System.Double.  <=  "null"
@@ -739,6 +739,7 @@ Double Infinity  <=  1e400  "Infinity"
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'False' to System.Double.  <=  "False"
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert '1,5' to System.Double.  <=  "1,5"
 Double NaN  <=  "NaN"
+Double Infinity  <=  "Infinity"
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert '0x10' to System.Double.  <=  "0x10"
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'x' to System.Double.  <=  "x"
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'text' to System.Double.  <=  "text"
@@ -840,11 +841,11 @@ Half 5  <=  5  "5"
 Half 300  <=  300
 Half 1.5  <=  1.5  "1.5"
 Half 100  <=  1e2  "1e2"
-Half Infinity  <=  2147483648  18446744073709551615  1e400  "Infinity"
-Half -Infinity  <=  -9223372036854775808
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value is out of range for System.Half.  <=  2147483648  -9223372036854775808  18446744073709551615  1e400
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected number or string token for Half, but got String  <=  ""  " "  "False"  "0x10"  "x"  "text"  "Green"  "green"  "Purple"  "Left, Right"  "2024-02-03T04:05:06Z"  "2024-02-03T04:05:06.789+02:00"  "2024-02-03"  "04:05:06"  "1.02:03:04"  "3f2504e0-4f89-11d3-9a0c-0305e82c3301"  "https://example.com/a?b=c"  "1.2.3.4"  "127.0.0.1:80"  "System.String"  "System.Collections.Generic.List<System.Int32>"  "12.5C"  "9.99 EUR"  "<1; 2>"  "AQID"  "\"{}\""
 Half 15  <=  "1,5"
 Half NaN  <=  "NaN"
+Half Infinity  <=  "Infinity"
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected number or string token for Half, but got StartArray  <=  []  [1]  [1,2,3]  ["1","2"]  [1,null]  [1,"x"]  [[1],[2,3]]  [{}]  [{"Name":"a"},null]  ["Red","Green"]  [1.5]  "[1,2]"  "[\"a\"]"
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected number or string token for Half, but got StartObject  <=  {}  {"x":1,"y":2}  {"X":"1","Y":2,"z":3.5}  {"unknown":1}  {"Name":"Ann","age":"7","Nick":null,"Favorite":"Blue","Home":{"Street":"s","City":"c","Number":"4"},"Tags":["t"],"renamed_member":1}  {"Name":null,"Age":null}  {"Street":"s"}  {"Street":"s","City":"c"}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"Must":"m"}  {"Must":"m","MustNullable":3}  {"a":1,"b":2}  {"1":"one"}  {"k":[{"x":1}]}  {"k":{"Name":"n"}}  {"Value":1}  {"Value":"1","Items":[1,"2"]}  {"Value":-1}  {"Radius":2,"Kind":"k"}  {"Key":"k","Value":2}  {"Count":1,"Label":"l"}  {"Item1":1,"Item2":"two","Item3":true}  {"Known":1,"More":[1]}  {"In":{"Deep":3}}  {"Any":{"a":1},"Json":[1],"Node":{"n":1},"Type":"System.Int32"}  {"U8":1,"I8":"2","F32":"NaN","F64":1e2,"Flag":"true","Letter":"c","Text":"t","Span":"00:00:01","Id":"3f2504e0-4f89-11d3-9a0c-0305e82c3301","Link":"https://e.com","Ver":"1.2"}  "{\"x\":1}"  "{\"Name\":\"s\"}"  {"x":"bad"}  {"Age":"many"}  {"typeName":"System.Int32","methodName":"Parse","inputParameters":[{"typeName":"System.String","name":"s"}]}  {"Message":"m","Depth":2,"Type":"Error"}
 other case | Half 1
@@ -1399,7 +1400,7 @@ unknown | null
 
 ## Color
 omitted | Color.Red | default Color.Red | no arguments Color.Red
-!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.Color. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=  null  1.0  1.5  1e2  18446744073709551615  1e400
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.Color. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=  null
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got True for enum type 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'  <=  true
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got False for enum type 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'  <=  false
 Color.Red  <=  0
@@ -1407,7 +1408,13 @@ Color.Red  <=  0
 Color.Blue  <=  -1  "-1"
 Color.Green  <=  5  "Green"  "green"  "5"
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value '300' is not defined for enum Color. Valid values are: Red, Green, Blue  <=  300
-!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value was either too large or too small for an Int32.  <=  2147483648  -9223372036854775808
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value '1.0' is not defined for enum Color. Valid values are: Red, Green, Blue  <=  1.0
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value '1.5' is not defined for enum Color. Valid values are: Red, Green, Blue  <=  1.5
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value '100' is not defined for enum Color. Valid values are: Red, Green, Blue  <=  1e2
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value '2147483648' is not defined for enum Color. Valid values are: Red, Green, Blue  <=  2147483648
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value '-9223372036854775808' is not defined for enum Color. Valid values are: Red, Green, Blue  <=  -9223372036854775808
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value '18446744073709551615' is not defined for enum Color. Valid values are: Red, Green, Blue  <=  18446744073709551615
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value 'Infinity' is not defined for enum Color. Valid values are: Red, Green, Blue  <=  1e400
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert '' to enum Color. Valid values are: Red, Green, Blue  <=  ""
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert ' ' to enum Color. Valid values are: Red, Green, Blue  <=  " "
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'null' to enum Color. Valid values are: Red, Green, Blue  <=  "null"
@@ -1452,13 +1459,20 @@ unknown | Color.Red
 
 ## Sides
 omitted | Sides.None | default Sides.None | no arguments Sides.None
-!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.Sides. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=  null  1.0  1.5  1e2  18446744073709551615  1e400
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.Sides. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=  null
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got True for enum type 'com.IvanMurzak.McpPlugin.Tests.Golden.Sides'  <=  true
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got False for enum type 'com.IvanMurzak.McpPlugin.Tests.Golden.Sides'  <=  false
 Sides.None  <=  0
-Sides.Left  <=  1  "1"  " 1 "
-!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value was either too large or too small for an unsigned byte.  <=  -1  300  2147483648  -9223372036854775808
+Sides.Left  <=  1  1.0  "1"  " 1 "
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value '-1' is not defined for enum Sides. Valid values are: None, Left, Right, Both  <=  -1
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value '5' is not defined for enum Sides. Valid values are: None, Left, Right, Both  <=  5
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value '300' is not defined for enum Sides. Valid values are: None, Left, Right, Both  <=  300
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value '1.5' is not defined for enum Sides. Valid values are: None, Left, Right, Both  <=  1.5
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value '100' is not defined for enum Sides. Valid values are: None, Left, Right, Both  <=  1e2
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value '2147483648' is not defined for enum Sides. Valid values are: None, Left, Right, Both  <=  2147483648
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value '-9223372036854775808' is not defined for enum Sides. Valid values are: None, Left, Right, Both  <=  -9223372036854775808
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value '18446744073709551615' is not defined for enum Sides. Valid values are: None, Left, Right, Both  <=  18446744073709551615
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value 'Infinity' is not defined for enum Sides. Valid values are: None, Left, Right, Both  <=  1e400
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert '' to enum Sides. Valid values are: None, Left, Right, Both  <=  ""
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert ' ' to enum Sides. Valid values are: None, Left, Right, Both  <=  " "
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'null' to enum Sides. Valid values are: None, Left, Right, Both  <=  "null"
@@ -1505,15 +1519,21 @@ unknown | Sides.None
 
 ## Big
 omitted | Big.Zero | default Big.Zero | no arguments Big.Zero
-!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.Big. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=  null  1.0  1.5  1e2  18446744073709551615  1e400
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.Big. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=  null
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got True for enum type 'com.IvanMurzak.McpPlugin.Tests.Golden.Big'  <=  true
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got False for enum type 'com.IvanMurzak.McpPlugin.Tests.Golden.Big'  <=  false
 Big.Zero  <=  0
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value '1' is not defined for enum Big. Valid values are: Zero, Max  <=  1
-!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value was either too large or too small for a UInt64.  <=  -1  -9223372036854775808
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value '-1' is not defined for enum Big. Valid values are: Zero, Max  <=  -1
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value '5' is not defined for enum Big. Valid values are: Zero, Max  <=  5
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value '300' is not defined for enum Big. Valid values are: Zero, Max  <=  300
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value '1.0' is not defined for enum Big. Valid values are: Zero, Max  <=  1.0
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value '1.5' is not defined for enum Big. Valid values are: Zero, Max  <=  1.5
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value '100' is not defined for enum Big. Valid values are: Zero, Max  <=  1e2
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value '2147483648' is not defined for enum Big. Valid values are: Zero, Max  <=  2147483648
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value '-9223372036854775808' is not defined for enum Big. Valid values are: Zero, Max  <=  -9223372036854775808
+Big.Max  <=  18446744073709551615
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value 'Infinity' is not defined for enum Big. Valid values are: Zero, Max  <=  1e400
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert '' to enum Big. Valid values are: Zero, Max  <=  ""
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert ' ' to enum Big. Valid values are: Zero, Max  <=  " "
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'null' to enum Big. Valid values are: Zero, Max  <=  "null"
@@ -2015,8 +2035,13 @@ Color.Red  <=  0
 Color.Blue  <=  -1  "-1"
 Color.Green  <=  5  "Green"  "green"  "5"
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value '300' is not defined for enum Color. Valid values are: Red, Green, Blue  <=  300
-!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The JSON value could not be converted to System.Nullable`1[com.IvanMurzak.McpPlugin.Tests.Golden.Color]. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=  1.0  1.5  1e2  18446744073709551615  1e400
-!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value was either too large or too small for an Int32.  <=  2147483648  -9223372036854775808
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value '1.0' is not defined for enum Color. Valid values are: Red, Green, Blue  <=  1.0
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value '1.5' is not defined for enum Color. Valid values are: Red, Green, Blue  <=  1.5
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value '100' is not defined for enum Color. Valid values are: Red, Green, Blue  <=  1e2
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value '2147483648' is not defined for enum Color. Valid values are: Red, Green, Blue  <=  2147483648
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value '-9223372036854775808' is not defined for enum Color. Valid values are: Red, Green, Blue  <=  -9223372036854775808
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value '18446744073709551615' is not defined for enum Color. Valid values are: Red, Green, Blue  <=  18446744073709551615
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value 'Infinity' is not defined for enum Color. Valid values are: Red, Green, Blue  <=  1e400
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert '' to enum Color. Valid values are: Red, Green, Blue  <=  ""
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert ' ' to enum Color. Valid values are: Red, Green, Blue  <=  " "
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'null' to enum Color. Valid values are: Red, Green, Blue  <=  "null"
@@ -2078,10 +2103,9 @@ null  <=  null  ""
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got False for type 'System.Char'.  <=  false
 '\0'  <=  0
 ''  <=  1
-'￿'  <=  -1
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': A number is out of range for System.Char.  <=  -1  1.0  1.5  1e2  2147483648  -9223372036854775808  18446744073709551615  1e400
 ''  <=  5
 'Ĭ'  <=  300
-!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The JSON value could not be converted to System.Nullable`1[System.Char]. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=  1.0  1.5  1e2  2147483648  -9223372036854775808  18446744073709551615  1e400
 ' '  <=  " "
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': String must be exactly one character long to convert to char. Got: 'null'  <=  "null"
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': String must be exactly one character long to convert to char. Got: 'true'  <=  "true"
@@ -2576,7 +2600,7 @@ Color[][]  <=  []
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got StartArray for enum type 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'  <=  [[1],[2,3]]
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got StartObject for enum type 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'  <=  [{}]  [{"Name":"a"},null]
 Color[][Color.Red, Color.Green]  <=  ["Red","Green"]
-!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.Color. Path: $[0] | LineNumber: 0 | BytePositionInLine: ….  <=  [1.5]
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value '1.5' is not defined for enum Color. Valid values are: Red, Green, Blue  <=  [1.5]
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'a' to enum Color. Valid values are: Red, Green, Blue  <=  "[\"a\"]"
 other case | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The JSON value could not be converted to com.IvanMurzak.McpPlugin.Tests.Golden.Color[]. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
 unknown | null
@@ -2859,28 +2883,28 @@ omitted | null | default null | no arguments null
 null  <=  null  "null"
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The JSON value could not be converted to System.Collections.Generic.Dictionary`2[System.Int32,System.String]. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=  true  false  0  1  -1  5  300  1.0  1.5  1e2  2147483648  -9223372036854775808  18446744073709551615  1e400  ""  " "  "true"  "False"  "1"  " 1 "  "1.5"  "1,5"  "-1"  "NaN"  "Infinity"  "1e2"  "0x10"  "x"  "text"  "Green"  "green"  "Purple"  "Left, Right"  "5"  "2024-02-03T04:05:06Z"  "2024-02-03T04:05:06.789+02:00"  "2024-02-03"  "04:05:06"  "1.02:03:04"  "3f2504e0-4f89-11d3-9a0c-0305e82c3301"  "https://example.com/a?b=c"  "1.2.3.4"  "127.0.0.1:80"  "System.String"  "System.Collections.Generic.List<System.Int32>"  "12.5C"  "9.99 EUR"  "<1; 2>"  []  [1]  [1,2,3]  ["1","2"]  [1,null]  [1,"x"]  [[1],[2,3]]  [{}]  [{"Name":"a"},null]  ["Red","Green"]  [1.5]  "[1,2]"  "[\"a\"]"  "AQID"  "\"{}\""
 Dictionary<Int32,String>[]  <=  {}
-!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The type 'System.Object' is not a supported dictionary key using converter of type 'System.Text.Json.Serialization.Converters.DefaultObjectConverter'. Custom converters can add support for dictionary key serialization by overriding the 'ReadAsPropertyName' and 'WriteAsPropertyName' methods. The unsupported member type is located on type 'System.Int32'. Path: $.x | LineNumber: 0 | BytePositionInLine: ….  <=  {"x":1,"y":2}  "{\"x\":1}"  {"x":"bad"}
-!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The type 'System.Object' is not a supported dictionary key using converter of type 'System.Text.Json.Serialization.Converters.DefaultObjectConverter'. Custom converters can add support for dictionary key serialization by overriding the 'ReadAsPropertyName' and 'WriteAsPropertyName' methods. The unsupported member type is located on type 'System.Int32'. Path: $.X | LineNumber: 0 | BytePositionInLine: ….  <=  {"X":"1","Y":2,"z":3.5}
-!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The type 'System.Object' is not a supported dictionary key using converter of type 'System.Text.Json.Serialization.Converters.DefaultObjectConverter'. Custom converters can add support for dictionary key serialization by overriding the 'ReadAsPropertyName' and 'WriteAsPropertyName' methods. The unsupported member type is located on type 'System.Int32'. Path: $.unknown | LineNumber: 0 | BytePositionInLine: ….  <=  {"unknown":1}
-!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The type 'System.Object' is not a supported dictionary key using converter of type 'System.Text.Json.Serialization.Converters.DefaultObjectConverter'. Custom converters can add support for dictionary key serialization by overriding the 'ReadAsPropertyName' and 'WriteAsPropertyName' methods. The unsupported member type is located on type 'System.Int32'. Path: $.Name | LineNumber: 0 | BytePositionInLine: ….  <=  {"Name":"Ann","age":"7","Nick":null,"Favorite":"Blue","Home":{"Street":"s","City":"c","Number":"4"},"Tags":["t"],"renamed_member":1}  {"Name":null,"Age":null}  "{\"Name\":\"s\"}"
-!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The type 'System.Object' is not a supported dictionary key using converter of type 'System.Text.Json.Serialization.Converters.DefaultObjectConverter'. Custom converters can add support for dictionary key serialization by overriding the 'ReadAsPropertyName' and 'WriteAsPropertyName' methods. The unsupported member type is located on type 'System.Int32'. Path: $.Street | LineNumber: 0 | BytePositionInLine: ….  <=  {"Street":"s"}  {"Street":"s","City":"c"}
-!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The type 'System.Object' is not a supported dictionary key using converter of type 'System.Text.Json.Serialization.Converters.DefaultObjectConverter'. Custom converters can add support for dictionary key serialization by overriding the 'ReadAsPropertyName' and 'WriteAsPropertyName' methods. The unsupported member type is located on type 'System.Int32'. Path: $.Id | LineNumber: 0 | BytePositionInLine: ….  <=  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}
-!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The type 'System.Object' is not a supported dictionary key using converter of type 'System.Text.Json.Serialization.Converters.DefaultObjectConverter'. Custom converters can add support for dictionary key serialization by overriding the 'ReadAsPropertyName' and 'WriteAsPropertyName' methods. The unsupported member type is located on type 'System.Int32'. Path: $.Must | LineNumber: 0 | BytePositionInLine: ….  <=  {"Must":"m"}  {"Must":"m","MustNullable":3}
-!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The type 'System.Object' is not a supported dictionary key using converter of type 'System.Text.Json.Serialization.Converters.DefaultObjectConverter'. Custom converters can add support for dictionary key serialization by overriding the 'ReadAsPropertyName' and 'WriteAsPropertyName' methods. The unsupported member type is located on type 'System.Int32'. Path: $.a | LineNumber: 0 | BytePositionInLine: ….  <=  {"a":1,"b":2}
-!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The type 'System.Object' is not a supported dictionary key using converter of type 'System.Text.Json.Serialization.Converters.DefaultObjectConverter'. Custom converters can add support for dictionary key serialization by overriding the 'ReadAsPropertyName' and 'WriteAsPropertyName' methods. The unsupported member type is located on type 'System.Int32'. Path: $.1 | LineNumber: 0 | BytePositionInLine: ….  <=  {"1":"one"}
-!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The type 'System.Object' is not a supported dictionary key using converter of type 'System.Text.Json.Serialization.Converters.DefaultObjectConverter'. Custom converters can add support for dictionary key serialization by overriding the 'ReadAsPropertyName' and 'WriteAsPropertyName' methods. The unsupported member type is located on type 'System.Int32'. Path: $.k | LineNumber: 0 | BytePositionInLine: ….  <=  {"k":[{"x":1}]}  {"k":{"Name":"n"}}
-!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The type 'System.Object' is not a supported dictionary key using converter of type 'System.Text.Json.Serialization.Converters.DefaultObjectConverter'. Custom converters can add support for dictionary key serialization by overriding the 'ReadAsPropertyName' and 'WriteAsPropertyName' methods. The unsupported member type is located on type 'System.Int32'. Path: $.Value | LineNumber: 0 | BytePositionInLine: ….  <=  {"Value":1}  {"Value":"1","Items":[1,"2"]}  {"Value":-1}
-!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The type 'System.Object' is not a supported dictionary key using converter of type 'System.Text.Json.Serialization.Converters.DefaultObjectConverter'. Custom converters can add support for dictionary key serialization by overriding the 'ReadAsPropertyName' and 'WriteAsPropertyName' methods. The unsupported member type is located on type 'System.Int32'. Path: $.Radius | LineNumber: 0 | BytePositionInLine: ….  <=  {"Radius":2,"Kind":"k"}
-!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The type 'System.Object' is not a supported dictionary key using converter of type 'System.Text.Json.Serialization.Converters.DefaultObjectConverter'. Custom converters can add support for dictionary key serialization by overriding the 'ReadAsPropertyName' and 'WriteAsPropertyName' methods. The unsupported member type is located on type 'System.Int32'. Path: $.Key | LineNumber: 0 | BytePositionInLine: ….  <=  {"Key":"k","Value":2}
-!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The type 'System.Object' is not a supported dictionary key using converter of type 'System.Text.Json.Serialization.Converters.DefaultObjectConverter'. Custom converters can add support for dictionary key serialization by overriding the 'ReadAsPropertyName' and 'WriteAsPropertyName' methods. The unsupported member type is located on type 'System.Int32'. Path: $.Count | LineNumber: 0 | BytePositionInLine: ….  <=  {"Count":1,"Label":"l"}
-!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The type 'System.Object' is not a supported dictionary key using converter of type 'System.Text.Json.Serialization.Converters.DefaultObjectConverter'. Custom converters can add support for dictionary key serialization by overriding the 'ReadAsPropertyName' and 'WriteAsPropertyName' methods. The unsupported member type is located on type 'System.Int32'. Path: $.Item1 | LineNumber: 0 | BytePositionInLine: ….  <=  {"Item1":1,"Item2":"two","Item3":true}
-!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The type 'System.Object' is not a supported dictionary key using converter of type 'System.Text.Json.Serialization.Converters.DefaultObjectConverter'. Custom converters can add support for dictionary key serialization by overriding the 'ReadAsPropertyName' and 'WriteAsPropertyName' methods. The unsupported member type is located on type 'System.Int32'. Path: $.Known | LineNumber: 0 | BytePositionInLine: ….  <=  {"Known":1,"More":[1]}
-!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The type 'System.Object' is not a supported dictionary key using converter of type 'System.Text.Json.Serialization.Converters.DefaultObjectConverter'. Custom converters can add support for dictionary key serialization by overriding the 'ReadAsPropertyName' and 'WriteAsPropertyName' methods. The unsupported member type is located on type 'System.Int32'. Path: $.In | LineNumber: 0 | BytePositionInLine: ….  <=  {"In":{"Deep":3}}
-!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The type 'System.Object' is not a supported dictionary key using converter of type 'System.Text.Json.Serialization.Converters.DefaultObjectConverter'. Custom converters can add support for dictionary key serialization by overriding the 'ReadAsPropertyName' and 'WriteAsPropertyName' methods. The unsupported member type is located on type 'System.Int32'. Path: $.Any | LineNumber: 0 | BytePositionInLine: ….  <=  {"Any":{"a":1},"Json":[1],"Node":{"n":1},"Type":"System.Int32"}
-!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The type 'System.Object' is not a supported dictionary key using converter of type 'System.Text.Json.Serialization.Converters.DefaultObjectConverter'. Custom converters can add support for dictionary key serialization by overriding the 'ReadAsPropertyName' and 'WriteAsPropertyName' methods. The unsupported member type is located on type 'System.Int32'. Path: $.U8 | LineNumber: 0 | BytePositionInLine: ….  <=  {"U8":1,"I8":"2","F32":"NaN","F64":1e2,"Flag":"true","Letter":"c","Text":"t","Span":"00:00:01","Id":"3f2504e0-4f89-11d3-9a0c-0305e82c3301","Link":"https://e.com","Ver":"1.2"}
-!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The type 'System.Object' is not a supported dictionary key using converter of type 'System.Text.Json.Serialization.Converters.DefaultObjectConverter'. Custom converters can add support for dictionary key serialization by overriding the 'ReadAsPropertyName' and 'WriteAsPropertyName' methods. The unsupported member type is located on type 'System.Int32'. Path: $.Age | LineNumber: 0 | BytePositionInLine: ….  <=  {"Age":"many"}
-!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The type 'System.Object' is not a supported dictionary key using converter of type 'System.Text.Json.Serialization.Converters.DefaultObjectConverter'. Custom converters can add support for dictionary key serialization by overriding the 'ReadAsPropertyName' and 'WriteAsPropertyName' methods. The unsupported member type is located on type 'System.Int32'. Path: $.typeName | LineNumber: 0 | BytePositionInLine: ….  <=  {"typeName":"System.Int32","methodName":"Parse","inputParameters":[{"typeName":"System.String","name":"s"}]}
-!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The type 'System.Object' is not a supported dictionary key using converter of type 'System.Text.Json.Serialization.Converters.DefaultObjectConverter'. Custom converters can add support for dictionary key serialization by overriding the 'ReadAsPropertyName' and 'WriteAsPropertyName' methods. The unsupported member type is located on type 'System.Int32'. Path: $.Message | LineNumber: 0 | BytePositionInLine: ….  <=  {"Message":"m","Depth":2,"Type":"Error"}
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'x' to System.Int32.  <=  {"x":1,"y":2}  "{\"x\":1}"  {"x":"bad"}
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'X' to System.Int32.  <=  {"X":"1","Y":2,"z":3.5}
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'unknown' to System.Int32.  <=  {"unknown":1}
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'Name' to System.Int32.  <=  {"Name":"Ann","age":"7","Nick":null,"Favorite":"Blue","Home":{"Street":"s","City":"c","Number":"4"},"Tags":["t"],"renamed_member":1}  {"Name":null,"Age":null}  "{\"Name\":\"s\"}"
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'Street' to System.Int32.  <=  {"Street":"s"}  {"Street":"s","City":"c"}
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'Id' to System.Int32.  <=  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'Must' to System.Int32.  <=  {"Must":"m"}  {"Must":"m","MustNullable":3}
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'a' to System.Int32.  <=  {"a":1,"b":2}
+Dictionary<Int32,String>[KeyValuePair<Int32,String>{Key=Int32 1, Value="one"}]  <=  {"1":"one"}
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'k' to System.Int32.  <=  {"k":[{"x":1}]}  {"k":{"Name":"n"}}
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'Value' to System.Int32.  <=  {"Value":1}  {"Value":"1","Items":[1,"2"]}  {"Value":-1}
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'Radius' to System.Int32.  <=  {"Radius":2,"Kind":"k"}
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'Key' to System.Int32.  <=  {"Key":"k","Value":2}
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'Count' to System.Int32.  <=  {"Count":1,"Label":"l"}
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'Item1' to System.Int32.  <=  {"Item1":1,"Item2":"two","Item3":true}
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'Known' to System.Int32.  <=  {"Known":1,"More":[1]}
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'In' to System.Int32.  <=  {"In":{"Deep":3}}
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'Any' to System.Int32.  <=  {"Any":{"a":1},"Json":[1],"Node":{"n":1},"Type":"System.Int32"}
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'U8' to System.Int32.  <=  {"U8":1,"I8":"2","F32":"NaN","F64":1e2,"Flag":"true","Letter":"c","Text":"t","Span":"00:00:01","Id":"3f2504e0-4f89-11d3-9a0c-0305e82c3301","Link":"https://e.com","Ver":"1.2"}
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'Age' to System.Int32.  <=  {"Age":"many"}
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'typeName' to System.Int32.  <=  {"typeName":"System.Int32","methodName":"Parse","inputParameters":[{"typeName":"System.String","name":"s"}]}
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'Message' to System.Int32.  <=  {"Message":"m","Depth":2,"Type":"Error"}
 other case | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The JSON value could not be converted to System.Collections.Generic.Dictionary`2[System.Int32,System.String]. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
 unknown | null
 
@@ -3865,15 +3889,20 @@ unknown | Memory<Byte>{IsEmpty=true, Length=Int32 0, Span=!NotSupportedException
 
 ## StringComparison
 omitted | StringComparison.CurrentCulture | default StringComparison.CurrentCulture | no arguments StringComparison.CurrentCulture
-!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The JSON value could not be converted to System.StringComparison. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=  null  1.0  1.5  1e2  18446744073709551615  1e400
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The JSON value could not be converted to System.StringComparison. Path: $ | LineNumber: 0 | BytePositionInLine: ….  <=  null
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got True for enum type 'System.StringComparison'  <=  true
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got False for enum type 'System.StringComparison'  <=  false
 StringComparison.CurrentCulture  <=  0
-StringComparison.CurrentCultureIgnoreCase  <=  1  "1"  " 1 "
+StringComparison.CurrentCultureIgnoreCase  <=  1  1.0  "1"  " 1 "
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value '-1' is not defined for enum StringComparison. Valid values are: CurrentCulture, CurrentCultureIgnoreCase, InvariantCulture, InvariantCultureIgnoreCase, Ordinal, OrdinalIgnoreCase  <=  -1
 StringComparison.OrdinalIgnoreCase  <=  5  "5"
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value '300' is not defined for enum StringComparison. Valid values are: CurrentCulture, CurrentCultureIgnoreCase, InvariantCulture, InvariantCultureIgnoreCase, Ordinal, OrdinalIgnoreCase  <=  300
-!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value was either too large or too small for an Int32.  <=  2147483648  -9223372036854775808
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value '1.5' is not defined for enum StringComparison. Valid values are: CurrentCulture, CurrentCultureIgnoreCase, InvariantCulture, InvariantCultureIgnoreCase, Ordinal, OrdinalIgnoreCase  <=  1.5
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value '100' is not defined for enum StringComparison. Valid values are: CurrentCulture, CurrentCultureIgnoreCase, InvariantCulture, InvariantCultureIgnoreCase, Ordinal, OrdinalIgnoreCase  <=  1e2
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value '2147483648' is not defined for enum StringComparison. Valid values are: CurrentCulture, CurrentCultureIgnoreCase, InvariantCulture, InvariantCultureIgnoreCase, Ordinal, OrdinalIgnoreCase  <=  2147483648
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value '-9223372036854775808' is not defined for enum StringComparison. Valid values are: CurrentCulture, CurrentCultureIgnoreCase, InvariantCulture, InvariantCultureIgnoreCase, Ordinal, OrdinalIgnoreCase  <=  -9223372036854775808
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value '18446744073709551615' is not defined for enum StringComparison. Valid values are: CurrentCulture, CurrentCultureIgnoreCase, InvariantCulture, InvariantCultureIgnoreCase, Ordinal, OrdinalIgnoreCase  <=  18446744073709551615
+!BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Value 'Infinity' is not defined for enum StringComparison. Valid values are: CurrentCulture, CurrentCultureIgnoreCase, InvariantCulture, InvariantCultureIgnoreCase, Ordinal, OrdinalIgnoreCase  <=  1e400
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert '' to enum StringComparison. Valid values are: CurrentCulture, CurrentCultureIgnoreCase, InvariantCulture, InvariantCultureIgnoreCase, Ordinal, OrdinalIgnoreCase  <=  ""
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert ' ' to enum StringComparison. Valid values are: CurrentCulture, CurrentCultureIgnoreCase, InvariantCulture, InvariantCultureIgnoreCase, Ordinal, OrdinalIgnoreCase  <=  " "
 !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'null' to enum StringComparison. Valid values are: CurrentCulture, CurrentCultureIgnoreCase, InvariantCulture, InvariantCultureIgnoreCase, Ordinal, OrdinalIgnoreCase  <=  "null"

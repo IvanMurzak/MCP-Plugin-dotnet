@@ -19,7 +19,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
     /// JsonConverter that handles conversion from JSON string and number values to uint (UInt32) types.
     /// Supports nullable uint types and provides comprehensive range validation.
     /// </summary>
-    public class UInt32JsonConverter : JsonConverter<object>
+    public class UInt32JsonConverter : ScalarJsonConverter
     {
         public override bool CanConvert(Type typeToConvert)
         {

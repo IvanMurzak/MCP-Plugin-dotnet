@@ -22,6 +22,7 @@ using global::Rql.Execution;
 using Shouldly;
 using Xunit;
 using JsonSerializer = System.Text.Json.JsonSerializer;
+using TypeInfo = global::Rql.Execution.TypeInfo;
 
 namespace com.IvanMurzak.McpPlugin.Rql.Tests
 {
@@ -479,6 +480,52 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
             };
             var response = await new McpResourceManager(NullLogger<McpResourceManager>.Instance, reflector, resources).RunResourceContent(new RequestResourceContent("test://r/" + text));
             response.Value!.Single().Text.ShouldBe(expected);
+        }
+
+        // ------------------------------------------------------------ what the calling thread may not read
+
+        sealed class MainThreadOnlyHost : FakeHost
+        {
+            public bool OnMain;
+            public MainThreadOnlyHost() { Main = action => { OnMain = true; try { action(); } finally { OnMain = false; } }; }
+            protected internal override RqlEngine Engine => OnMain ? base.Engine : throw new InvalidOperationException("main thread only");
+        }
+
+        [Fact]
+        public void APlainValueIsWrittenOnTheMainThread_WhereTheEngineMayOnlyBeReadThere()
+        {
+            Write(new Vec3(1, 2, 3), Options(new MainThreadOnlyHost())).ShouldBe("\"(1, 2, 3)\"");
+            Write(new Dictionary<Vec3, int> { [new Vec3(1, 2, 3)] = 1 }, Options(new KeyHost())).ShouldBe("{\"(1, 2, 3)\":1}");
+        }
+
+        sealed class KeyHost : FakeHost
+        {
+            bool _onMain;
+            public KeyHost() { Main = action => { _onMain = true; try { action(); } finally { _onMain = false; } }; }
+            protected internal override RqlEngine Engine => _onMain ? base.Engine : throw new InvalidOperationException("main thread only");
+            protected internal override bool IsJsonKey(Type type) => type == typeof(Vec3);
+        }
+
+        [ThreadStatic] static bool s_onMain;
+
+        public struct Guarded
+        {
+            public int Free { get; set; }
+            public int Bound { get => s_onMain ? 7 : throw new InvalidOperationException("main thread only"); set { } }
+        }
+
+        sealed class GuardedHost : FakeHost
+        {
+            public GuardedHost() { Main = action => { s_onMain = true; try { action(); } finally { s_onMain = false; } }; }
+            protected internal override bool IsEngineType(Type type) => type == typeof(Guarded) || base.IsEngineType(type);
+            protected internal override bool IsPlainValue(Type type) => type == typeof(Guarded) || base.IsPlainValue(type);
+            protected internal override IReadOnlyList<KeyValuePair<string, MemberAccessor>>? JsonMembers(TypeInfo info) => LiteralMembers(info);
+        }
+
+        [Fact]
+        public void AMemberThatMayOnlyBeReadOnTheMainThread_IsWritten()
+        {
+            Write(new Guarded { Free = 1 }, Options(new GuardedHost())).ShouldBe("{\"Free\":1,\"Bound\":7}");
         }
     }
 }

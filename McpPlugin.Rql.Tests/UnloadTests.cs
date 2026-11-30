@@ -38,6 +38,37 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
             context.IsAlive.ShouldBeFalse();
         }
 
+        // The plugin's binding outlives the assembly of a tool that it described.
+        [Fact]
+        public void ADescribedToolUnloads()
+        {
+            var host = new FakeHost();
+            var binding = new RqlToolBinding(host);
+            var context = Describe(binding, host);
+            for (var i = 0; context.IsAlive && i < 30; i++)
+            {
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+            }
+            context.IsAlive.ShouldBeFalse();
+            GC.KeepAlive(binding);
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static WeakReference Describe(RqlToolBinding binding, FakeHost host)
+        {
+            var context = new Context(false);
+            var assembly = context.LoadFromAssemblyPath(typeof(UnloadTests).Assembly.Location);
+            var method = assembly.GetType(typeof(UnloadScenario).FullName!)!.GetMethod(nameof(UnloadScenario.Tool))!;
+            var described = binding.Describe("t", method, null);
+            described.ShouldNotBeNull();
+            binding.Describe("t", method, null).ShouldBeSameAs(described);
+            host.Rql = FakeHost.NewEngine(); // the host's new engine, whose type model knows nothing of it
+            _ = host.EngineNow;
+            context.Unload();
+            return new WeakReference(context);
+        }
+
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static WeakReference Run(bool inside)
         {
@@ -70,6 +101,8 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
     {
         public enum Kind { One, Two }
         public class Thing { public int Count { get; set; } public Kind Kind { get; set; } public List<Thing>? Parts { get; set; } public Dictionary<string, Kind>? Map { get; set; } public DateTime At { get; set; } }
+
+        public static int Tool(Thing thing) => thing.Count;
 
         public abstract class Base { public int N { get; set; } }
         public class Derived : Base { }

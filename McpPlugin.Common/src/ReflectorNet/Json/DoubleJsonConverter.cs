@@ -19,7 +19,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
     /// JsonConverter that handles conversion from JSON string and number values to double types.
     /// Supports nullable double types and provides comprehensive validation.
     /// </summary>
-    public class DoubleJsonConverter : JsonConverter<object>
+    public class DoubleJsonConverter : ScalarJsonConverter
     {
         public override bool CanConvert(Type typeToConvert)
         {
@@ -41,7 +41,10 @@ namespace com.IvanMurzak.ReflectorNet.Json
             // Handle direct number tokens
             if (reader.TokenType == JsonTokenType.Number)
             {
-                return RoundTripNumber.ReadDouble(ref reader);
+                var value = RoundTripNumber.ReadDouble(ref reader);
+                if (double.IsInfinity(value))
+                    throw new JsonException($"Value is out of range for {typeof(double).GetTypeId()}.");
+                return value;
             }
 
             // Handle string tokens

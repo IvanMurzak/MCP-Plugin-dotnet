@@ -19,7 +19,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
     /// JsonConverter that handles conversion from JSON string and number values to sbyte types.
     /// Supports nullable sbyte types and provides comprehensive range validation.
     /// </summary>
-    public class SByteJsonConverter : JsonConverter<object>
+    public class SByteJsonConverter : ScalarJsonConverter
     {
         public override bool CanConvert(Type typeToConvert)
         {

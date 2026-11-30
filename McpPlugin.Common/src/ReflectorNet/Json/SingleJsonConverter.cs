@@ -19,7 +19,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
     /// JsonConverter that handles conversion from JSON string and number values to float (Single) types.
     /// Supports nullable float types and provides comprehensive range validation.
     /// </summary>
-    public class SingleJsonConverter : JsonConverter<object>
+    public class SingleJsonConverter : ScalarJsonConverter
     {
         public override bool CanConvert(Type typeToConvert)
         {

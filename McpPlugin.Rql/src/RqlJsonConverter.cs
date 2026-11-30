@@ -67,8 +67,11 @@ namespace com.IvanMurzak.McpPlugin.Rql
         private string ToKey(object value)
         {
             JsonNode? json = null;
-            if (_host.IsPlainValue(value.GetType())) json = RqlHost.PresentJson(_host.EngineForPlainValuesNow, value);
-            else _host.RunOnMainThread(() => json = RqlHost.PresentJson(_host.EngineNow, value));
+            _host.Run(_host.IsPlainValue(value.GetType()), engine =>
+            {
+                json = RqlHost.PresentJson(engine, value);
+                return true;
+            });
             return json?.ToString() ?? "";
         }
 
@@ -85,7 +88,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
                     return;
                 }
                 using var buffer = new MemoryStream();
-                using (var own = new Utf8JsonWriter(buffer, new JsonWriterOptions { Encoder = options.Encoder })) WriteMembers(own, members, value, options);
+                using (var own = new Utf8JsonWriter(buffer, new JsonWriterOptions { Encoder = options.Encoder })) WriteMembers(own, members, Values(members, value, out _), options);
                 buffer.Position = 0;
                 json = JsonNode.Parse(buffer, documentOptions: new JsonDocumentOptions { MaxDepth = 1000 }); // a writer's own limit
             });
@@ -98,24 +101,57 @@ namespace com.IvanMurzak.McpPlugin.Rql
             else json.WriteTo(writer, options);
         }
 
-        private void WritePlain(Utf8JsonWriter writer, object value, JsonSerializerOptions options)
+        /// <summary>False: something of the value may only be read on the main thread; nothing is written then.</summary>
+        private bool TryWritePlain(Utf8JsonWriter writer, object value, JsonSerializerOptions options)
         {
-            var engine = _host.EngineForPlainValuesNow;
-            if (_host.MembersOf(engine.Types.Info(value.GetType())) is { } members) WriteMembers(writer, members, value, options);
-            else WriteNode(writer, RqlHost.PresentJson(engine, value), options);
+            IReadOnlyList<KeyValuePair<string, MemberAccessor>>? members;
+            object?[]? values = null;
+            JsonNode? json = null;
+            try
+            {
+                var engine = _host.EngineForPlainValuesNow;
+                members = _host.MembersOf(engine.Types.Info(value.GetType()));
+                if (members == null) json = RqlHost.PresentJson(engine, value);
+                else
+                {
+                    values = Values(members, value, out var all);
+                    if (!all) return false;
+                }
+            }
+            catch (Exception e) when (!(e is OutOfMemoryException)) { return false; }
+            if (members == null) WriteNode(writer, json, options);
+            else WriteMembers(writer, members, values!, options);
+            return true;
         }
 
-        private static void WriteMembers(Utf8JsonWriter writer, IReadOnlyList<KeyValuePair<string, MemberAccessor>> members, object value, JsonSerializerOptions options)
+        private static readonly object Unread = new object();
+
+        private static object?[] Values(IReadOnlyList<KeyValuePair<string, MemberAccessor>> members, object value, out bool all)
+        {
+            all = true;
+            var values = new object?[members.Count];
+            for (var i = 0; i < values.Length; i++)
+            {
+                try { values[i] = members[i].Value.Getter(value); }
+                catch (Exception e) when (!(e is OutOfMemoryException))
+                {
+                    values[i] = Unread;
+                    all = false;
+                }
+            }
+            return values;
+        }
+
+        private static void WriteMembers(Utf8JsonWriter writer, IReadOnlyList<KeyValuePair<string, MemberAccessor>> members, object?[] values, JsonSerializerOptions options)
         {
             writer.WriteStartObject();
             for (var i = 0; i < members.Count; i++)
             {
                 var kv = members[i];
-                object? member;
-                try { member = kv.Value.Getter(value); }
-                catch (Exception e) when (!(e is OutOfMemoryException)) { continue; }
+                var member = values[i];
+                if (ReferenceEquals(member, Unread)) continue;
                 writer.WritePropertyName(kv.Key);
-                // A member with a converter of its own is read by it, so written by it; NaN and the infinities as text (the Reflector's converters for numbers refuse them).
+                // A member with a converter of its own is read by it, so written by it; NaN and the infinities as text, whatever the options say.
                 if (member == null && kv.Value.Type.IsValueType && Nullable.GetUnderlyingType(kv.Value.Type) == null) writer.WriteNullValue(); // a dead handle reads as null
                 else if (member is float f && (float.IsNaN(f) || float.IsInfinity(f))) writer.WriteStringValue(f.ToString(CultureInfo.InvariantCulture));
                 else if (member is double d && (double.IsNaN(d) || double.IsInfinity(d))) writer.WriteStringValue(d.ToString(CultureInfo.InvariantCulture));
@@ -155,8 +191,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
             public override void Write(Utf8JsonWriter writer, object? value, JsonSerializerOptions options)
             {
                 if (value == null) writer.WriteNullValue();
-                else if (Host.IsPlainValue(value.GetType())) _rql.WritePlain(writer, value, options);
-                else _rql.WriteOnMainThread(writer, value, options);
+                else if (!Host.IsPlainValue(value.GetType()) || !_rql.TryWritePlain(writer, value, options)) _rql.WriteOnMainThread(writer, value, options);
             }
 
             // Not left to the base class: for an object converter it asks for the converter of the value's type, this one, forever.

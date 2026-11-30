@@ -206,5 +206,27 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
             Result(binding, new Version(3, 1)).ShouldBe("Success: version {name:v,count:3}");
             Result(binding, 5).ShouldBe("Success: 5");
         }
+
+        // A JsonValue made of a .NET value is a text only once it is written.
+        [Fact]
+        public void StructuredContentThatAToolBuilt_IsShown()
+        {
+            var binding = new RqlToolBinding(new FakeHost());
+            var one = new JsonObject { ["at"] = DateTime.UnixEpoch, ["id"] = Guid.Empty, ["letter"] = 'x', ["span"] = JsonValue.Create(TimeSpan.Zero), ["mode"] = JsonValue.Create(Mode.Slow), ["link"] = JsonValue.Create(new Uri("http://a/")) };
+            var expected = binding.Result(Method, ResponseCallTool.SuccessStructured(JsonNode.Parse(one.ToJsonString())))!;
+            Calls.Text(binding.Result(Method, ResponseCallTool.SuccessStructured(one))!).ShouldBe(Calls.Text(expected));
+
+            var row = new Func<JsonNode>(() => new JsonObject { ["at"] = DateTime.UnixEpoch, ["id"] = Guid.Empty });
+            var rows = new JsonArray(row(), row());
+            Calls.Text(binding.Result(Method, ResponseCallTool.SuccessStructured(rows))!).ShouldBe("at | id\n\"1970-01-01T00:00:00Z\" | 00000000-0000-0000-0000-000000000000\n\"1970-01-01T00:00:00Z\" | 00000000-0000-0000-0000-000000000000");
+        }
+
+        // As RQL's own cells.
+        [Fact]
+        public void ARowTellsNullFromItsText()
+        {
+            var rows = new[] { new { a = (string?)"null", b = 1 }, new { a = (string?)null, b = 2 }, new { a = (string?)" x", b = 3 } };
+            Result(new RqlToolBinding(new FakeHost()), rows).ShouldBe("Success: 3 results\na|b\n\"null\"|1\nnull|2\n\" x\"|3");
+        }
     }
 }

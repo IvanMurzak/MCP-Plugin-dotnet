@@ -98,7 +98,7 @@ Double 1.5 | 1.5
 Single 1.5 | 1.5
 Decimal 2.5 | 2.5
 'c' | "c"
-Double NaN | !ArgumentException: .NET number values such as positive and negative infinity cannot be written as valid JSON. To make it work when using 'JsonSerializer', consider specifying 'JsonNumberHandling.AllowNamedFloatingPointLiterals' (see https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonnumberhandling).
+Double NaN | "NaN"
 "" | ""
 "1" | "1"
 "1.5" | "1.5"

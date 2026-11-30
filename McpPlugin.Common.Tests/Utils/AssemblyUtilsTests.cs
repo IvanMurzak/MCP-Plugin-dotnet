@@ -350,6 +350,10 @@ namespace com.IvanMurzak.ReflectorNet.Tests.Utils
 
         #region Thread Safety Tests
 
+        // Not those that other tests make and drop: dynamic and collectible ones.
+        private static List<Assembly> LoadedBefore(Func<Assembly, bool> predicate)
+            => AppDomain.CurrentDomain.GetAssemblies().Where(assembly => !assembly.IsDynamic && !assembly.IsCollectible && predicate(assembly)).ToList();
+
         [Fact]
         public void GetAssemblyTypes_ConcurrentAccess_ReturnsValidTypes()
         {
@@ -407,18 +411,21 @@ namespace com.IvanMurzak.ReflectorNet.Tests.Utils
         [Fact]
         public void AllTypes_ConcurrentEnumeration_Succeeds()
         {
-            // Arrange
-            var counts = new int[5];
+            // Reading types loads assemblies (those of base types), so an enumeration that starts later sees more of them.
+            // What was loaded before all of them is in each, with the same types.
+            var before = LoadedBefore(assembly => true);
+            var types = new HashSet<Type>[5];
 
             // Act - enumerate from multiple threads simultaneously
             Parallel.For(0, 5, i =>
             {
-                counts[i] = AssemblyUtils.AllTypes.Count();
+                types[i] = new HashSet<Type>(AssemblyUtils.AllTypes);
             });
-            for (int i = 1; i < counts.Length; i++)
+
+            foreach (var assembly in before)
             {
-                var diff = Math.Abs(counts[0] - counts[i]);
-                Assert.Equal(counts[0], counts[i]);
+                var expected = AssemblyUtils.GetAssemblyTypes(assembly);
+                Assert.All(types, enumerated => Assert.All(expected, type => Assert.Contains(type, enumerated)));
             }
         }
 
@@ -605,6 +612,7 @@ namespace com.IvanMurzak.ReflectorNet.Tests.Utils
         public void GetAssembliesStartingWith_OrdinalIgnoreCase_MatchesRegardlessOfCase()
         {
             // Act
+            var before = LoadedBefore(assembly => assembly.GetName().Name!.StartsWith("System", StringComparison.Ordinal));
             var upperCaseAssemblies = AssemblyUtils.GetAssembliesStartingWith("SYSTEM", StringComparison.OrdinalIgnoreCase).ToList();
             var lowerCaseAssemblies = AssemblyUtils.GetAssembliesStartingWith("system", StringComparison.OrdinalIgnoreCase).ToList();
             var mixedCaseAssemblies = AssemblyUtils.GetAssembliesStartingWith("SyStEm", StringComparison.OrdinalIgnoreCase).ToList();
@@ -613,8 +621,9 @@ namespace com.IvanMurzak.ReflectorNet.Tests.Utils
             Assert.NotEmpty(upperCaseAssemblies);
             Assert.NotEmpty(lowerCaseAssemblies);
             Assert.NotEmpty(mixedCaseAssemblies);
-            Assert.Equal(upperCaseAssemblies.Count, lowerCaseAssemblies.Count);
-            Assert.Equal(upperCaseAssemblies.Count, mixedCaseAssemblies.Count);
+            Assert.Empty(before.Except(upperCaseAssemblies));
+            Assert.Empty(before.Except(lowerCaseAssemblies));
+            Assert.Empty(before.Except(mixedCaseAssemblies));
         }
 
         [Fact]
@@ -642,8 +651,7 @@ namespace com.IvanMurzak.ReflectorNet.Tests.Utils
             var firstIteration = assemblies.ToList();
             var secondIteration = assemblies.ToList();
 
-            // Assert
-            Assert.Equal(firstIteration.Count, secondIteration.Count);
+            // Assert - other tests may load more in between
             Assert.All(firstIteration, a => Assert.Contains(a, secondIteration));
         }
 
@@ -662,17 +670,18 @@ namespace com.IvanMurzak.ReflectorNet.Tests.Utils
         public void GetAssembliesStartingWith_ConcurrentEnumeration_Succeeds()
         {
             // Arrange
-            var counts = new int[5];
+            var before = LoadedBefore(assembly => assembly.GetName().Name!.StartsWith("System", StringComparison.Ordinal));
+            var assemblies = new List<Assembly>[5];
 
             // Act - enumerate from multiple threads simultaneously
             Parallel.For(0, 5, i =>
             {
-                counts[i] = AssemblyUtils.GetAssembliesStartingWith("System").Count();
+                assemblies[i] = AssemblyUtils.GetAssembliesStartingWith("System").ToList();
             });
 
-            // Assert - all counts should be positive and equal
-            Assert.All(counts, c => Assert.True(c > 0));
-            Assert.All(counts, c => Assert.Equal(counts[0], c));
+            // Assert - what was loaded before is in each; other tests may load more meanwhile
+            Assert.NotEmpty(before);
+            Assert.All(assemblies, enumerated => Assert.Empty(before.Except(enumerated)));
         }
 
         #endregion

@@ -101,7 +101,7 @@ namespace com.IvanMurzak.ReflectorNet.Utils
             {
                 if (Enum.TryParse(enumType, stringValue, ignoreCase: true, out var result))
                 {
-                    if (Enum.IsDefined(enumType, result!))
+                    if (Json.EnumJsonConverter.IsValid(enumType, result!))
                     {
                         return result;
                     }

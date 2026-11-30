@@ -127,6 +127,24 @@ namespace com.IvanMurzak.McpPlugin
             return FixEnumConversion(methodParameter, base.GetDefaultParameterValue(reflector, methodParameter));
         }
 
+        // What was sent for the parameters, told from an ArgumentException of the method itself, which an async one throws unwrapped.
+        private sealed class InvalidArgumentsException : ArgumentException
+        {
+            public InvalidArgumentsException(ArgumentException refusal) : base(refusal.Message, refusal) { }
+        }
+
+        protected override object?[]? BuildParameters(object?[]? parameters)
+        {
+            try { return base.BuildParameters(parameters); }
+            catch (ArgumentException ex) { throw new InvalidArgumentsException(ex); }
+        }
+
+        protected override object?[]? BuildParameters(Reflector reflector, IReadOnlyDictionary<string, object?>? namedParameters)
+        {
+            try { return base.BuildParameters(reflector, namedParameters); }
+            catch (ArgumentException ex) { throw new InvalidArgumentsException(ex); }
+        }
+
         private object? FixEnumConversion(ParameterInfo paramInfo, object? value)
         {
             if (value != null)
@@ -175,7 +193,7 @@ namespace com.IvanMurzak.McpPlugin
                     role: Role.Assistant,
                     description: description).SetRequestID(requestId);
             }
-            catch (ArgumentException ex)
+            catch (InvalidArgumentsException ex)
             {
                 var errorMessage = $"Parameter validation failed for prompt '{Name ?? Method?.Name}': {ex.Message}";
                 _logger?.LogError(ex, errorMessage);
@@ -235,15 +253,9 @@ namespace com.IvanMurzak.McpPlugin
                         description: description)
                     .SetRequestID(requestId);
             }
-            catch (ArgumentException ex)
+            catch (InvalidArgumentsException ex)
             {
                 var errorMessage = $"Parameter validation failed for prompt '{Name ?? Method?.Name}': {ex.Message}";
-                _logger?.LogError(ex, errorMessage);
-                return ResponseGetPrompt.Error(errorMessage, ResponseErrorKind.BadRequest).SetRequestID(requestId);
-            }
-            catch (JsonException ex)
-            {
-                var errorMessage = $"JSON parameter parsing failed for prompt '{Name ?? Method?.Name}': {ex.Message}";
                 _logger?.LogError(ex, errorMessage);
                 return ResponseGetPrompt.Error(errorMessage, ResponseErrorKind.BadRequest).SetRequestID(requestId);
             }
@@ -316,7 +328,7 @@ namespace com.IvanMurzak.McpPlugin
             }
             catch (Exception ex)
             {
-                throw new ArgumentException($"Failed to convert named parameters: {ex.Message}", ex);
+                throw new InvalidArgumentsException(new ArgumentException($"Failed to convert named parameters: {ex.Message}", ex));
             }
         }
     }

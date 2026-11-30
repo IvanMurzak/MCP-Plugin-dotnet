@@ -180,5 +180,63 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
             seen.ShouldBe(caller.Token);
             registry.Count.ShouldBe(0);
         }
+
+        static readonly ManualResetEventSlim Gate = new ManualResetEventSlim();
+        public static string Hang() { Gate.Wait(Wait); return "hung"; }
+        public static string Quick() => "quick";
+
+        // A prompt that hangs holds back the others; those whose caller gave up are released.
+        [Fact]
+        public async Task APromptThatWaitsForAHungOne_IsReleasedWhenItIsCancelled()
+        {
+            var reflector = new Reflector();
+            var runners = new PromptRunnerCollection(reflector, null);
+            foreach (var name in new[] { nameof(Hang), nameof(Quick) })
+                runners[name] = RunPrompt.CreateFromStaticMethod(reflector, name, NullLogger.Instance, typeof(CallCancellationTests).GetMethod(name)!);
+            var manager = new McpManager(NullLogger<McpManager>.Instance, reflector, prompts: new McpPromptManager(NullLogger<McpPromptManager>.Instance, reflector, runners));
+            var hub = manager.PromptHub!;
+            RequestGetPrompt Get(string id, string name) => new RequestGetPrompt(id, name, new Dictionary<string, JsonElement>());
+
+            Gate.Reset();
+            try
+            {
+                var hung = hub.RunGetPrompt(Get("hung", nameof(Hang)));
+                await Task.Delay(100);
+                var waiting = new[] { hub.RunGetPrompt(Get("1", nameof(Quick))), hub.RunGetPrompt(Get("2", nameof(Quick))) };
+                await Task.Delay(100);
+                ((IClientCallCancellation)hub).CancelCall(new RequestCancelCall("1"));
+
+                (await waiting[0].WaitAsync(TimeSpan.FromSeconds(5))).Message.ShouldBe("Stopped to get the prompt: the caller went away.");
+                waiting[1].IsCompleted.ShouldBeFalse("one at a time");
+                hung.IsCompleted.ShouldBeFalse();
+                Gate.Set();
+                (await hung.WaitAsync(Wait)).Status.ShouldBe(ResponseStatus.Success);
+                (await waiting[1].WaitAsync(Wait)).Status.ShouldBe(ResponseStatus.Success);
+                manager.CallCancellations.Count.ShouldBe(0);
+            }
+            finally { Gate.Set(); }
+        }
+
+        public static string FailsNow() => throw new ArgumentException("the scene is corrupt");
+        public static async Task<string> FailsLater() { await Task.Yield(); throw new ArgumentException("the scene is corrupt"); }
+        public static async Task<string> FailsLaterInJson() { await Task.Yield(); throw new JsonException("the scene is corrupt"); }
+        public static string TakesNumber(int number) => "n" + number;
+
+        // BadRequest (invalid params on the wire) is for what the caller sent, not for what the prompt itself ran into.
+        [Theory]
+        [InlineData(nameof(FailsNow), "{}", ResponseErrorKind.Internal, "Prompt execution failed for 'p': the scene is corrupt")]
+        [InlineData(nameof(FailsLater), "{}", ResponseErrorKind.Internal, "Prompt execution failed for 'p': the scene is corrupt")]
+        [InlineData(nameof(FailsLaterInJson), "{}", ResponseErrorKind.Internal, "Prompt execution failed for 'p': the scene is corrupt")]
+        [InlineData(nameof(TakesNumber), "{\"number\":\"x\"}", ResponseErrorKind.BadRequest, "Parameter validation failed for prompt 'p': Invalid value for parameter 'number'")]
+        public async Task APromptsOwnFailure_IsNotTheCallers(string method, string arguments, ResponseErrorKind kind, string message)
+        {
+            var prompt = RunPrompt.CreateFromStaticMethod(new Reflector(), "p", NullLogger.Instance, typeof(CallCancellationTests).GetMethod(method)!);
+            var answer = await prompt.Run("r", System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(arguments));
+            answer.ErrorKind.ShouldBe(kind);
+            (answer.Messages.Count == 0 ? answer.Description : answer.Messages[0].Content.Text).ShouldStartWith(message);
+
+            var positional = await prompt.Run("r", default, method == nameof(TakesNumber) ? new object?[] { "x" } : Array.Empty<object?>());
+            positional.ErrorKind.ShouldBe(kind);
+        }
     }
 }

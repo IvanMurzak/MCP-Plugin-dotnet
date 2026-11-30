@@ -20,6 +20,13 @@ namespace com.IvanMurzak.McpPlugin
         public AiToolAttribute(string name, string? title = null) { }
     }
 
+    public class AiSkillTypeAttribute : Attribute { }
+
+    public class AiSkillAttribute : Attribute
+    {
+        public AiSkillAttribute(string name, string? description = null) { }
+    }
+
     public interface IReflectorModule
     {
         int Order { get; }

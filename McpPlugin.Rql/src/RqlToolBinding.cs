@@ -10,11 +10,11 @@
 
 #nullable enable
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -42,7 +42,8 @@ namespace com.IvanMurzak.McpPlugin.Rql
     /// </summary>
     public class RqlToolBinding : IToolBinding
     {
-        private readonly ConcurrentDictionary<MethodInfo, ToolSignature> _signatures = new ConcurrentDictionary<MethodInfo, ToolSignature>();
+        // Weak: the binding may outlive the assembly of a tool.
+        private volatile ConditionalWeakTable<MethodInfo, ToolSignature> _signatures = new ConditionalWeakTable<MethodInfo, ToolSignature>();
 
         private volatile CompactText _compact = new CompactText(ToolTextEscaping.Minimal);
 
@@ -86,7 +87,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
         }
 
         /// <summary>Forget cached signatures (after modules / adapters change); tools that were already listed show the new ones after the next <see cref="Install"/>.</summary>
-        public void Reset() => _signatures.Clear();
+        public void Reset() => _signatures = new ConditionalWeakTable<MethodInfo, ToolSignature>();
 
         // ------------------------------------------------------------ schema
 
@@ -95,10 +96,11 @@ namespace com.IvanMurzak.McpPlugin.Rql
 
         private ToolSignature DescribeOnMainThread(MethodInfo method, string? description)
         {
+            var signatures = _signatures; // one built before a Reset is not kept after it
             ToolSignature? built = null;
             // Waits through a modal window: a failed describe is cached for good (the tool would keep the reflected signature).
             Host.RunThroughModalWindows(() => built = Build(method, description));
-            return _signatures.GetOrAdd(method, built!);
+            return signatures.GetValue(method, _ => built!);
         }
 
         private ToolSignature Build(MethodInfo method, string? description)

@@ -18,7 +18,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
     /// JsonConverter that handles conversion from JSON string values to boolean types.
     /// Supports case-insensitive "true"/"false" string matching and nullable bool types.
     /// </summary>
-    public class BoolJsonConverter : JsonConverter<object>
+    public class BoolJsonConverter : ScalarJsonConverter
     {
         public override bool CanConvert(Type typeToConvert)
         {

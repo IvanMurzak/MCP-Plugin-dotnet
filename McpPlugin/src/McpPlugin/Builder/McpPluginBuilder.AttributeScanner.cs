@@ -290,7 +290,16 @@ namespace com.IvanMurzak.McpPlugin
                     throw new ArgumentException(
                         $"Skill name cannot be null or empty. Type: {type.Name}, Property: {property.Name}");
 
-                var value = (string?)property.GetValue(null);
+                string? value;
+                try
+                {
+                    value = (string?)property.GetValue(null);
+                }
+                catch (Exception ex) when (IsMissing(ex, out var missing))
+                {
+                    RecordUnloadable(type.Assembly, missing, $"{type.FullName}.{property.Name}");
+                    continue;
+                }
                 if (value == null)
                     throw new ArgumentException(
                         $"Skill property '{property.Name}' in type '{type.Name}' returned null. " +

@@ -18,7 +18,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
     /// JsonConverter that handles conversion between JSON values and char types.
     /// Supports nullable char types and handles single-character strings.
     /// </summary>
-    public class CharJsonConverter : JsonConverter<object>
+    public class CharJsonConverter : ScalarJsonConverter
     {
         public override bool CanConvert(Type typeToConvert)
         {
@@ -55,7 +55,9 @@ namespace com.IvanMurzak.ReflectorNet.Json
 
             if (reader.TokenType == JsonTokenType.Number)
             {
-                return (char)reader.GetInt32();
+                if (reader.TryGetInt32(out var code) && code >= char.MinValue && code <= char.MaxValue)
+                    return (char)code;
+                throw new JsonException($"A number is out of range for {typeToConvert.GetTypeId()}.");
             }
 
             throw new JsonException($"Expected string or number token but got {reader.TokenType} for type '{typeToConvert.GetTypeId()}'.");

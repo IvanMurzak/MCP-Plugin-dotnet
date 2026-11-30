@@ -32,7 +32,7 @@ namespace com.IvanMurzak.McpPlugin
         sealed class TrackedHubs : IClientToolHub, IClientPromptHub, IClientResourceHub, IClientSystemToolHub, IClientCallCancellation
         {
             readonly McpManager _owner;
-            readonly object _oneAtATime = new object();
+            readonly SemaphoreSlim _oneAtATime = new SemaphoreSlim(1, 1);
             readonly DuplicateRequestGuard<ResponseData<ResponseCallTool>> _toolCalls;
             readonly DuplicateRequestGuard<ResponseData<ResponseCallTool>> _systemToolCalls;
 
@@ -65,14 +65,20 @@ namespace com.IvanMurzak.McpPlugin
                     () => Answer(request?.RequestID, "read the resource", () => OneAtATime(() => _owner._resources!.RunResourceContent(request!))), cancelPrevious: true));
 
             // Off the SignalR invocation loop the methods of prompts and resources would overlap; on it they never did
-            // (up to their first await).
-            T OneAtATime<T>(Func<T> run)
+            // (up to their first await). One whose caller gives up stops waiting for one that hangs.
+            async Task<T> OneAtATime<T>(Func<Task<T>> run)
             {
-                lock (_oneAtATime)
+                await _oneAtATime.WaitAsync(ToolCallCancellation.Token).ConfigureAwait(false);
+                Task<T> running;
+                try
                 {
-                    ToolCallCancellation.Token.ThrowIfCancellationRequested(); // cancelled while it waited
-                    return run();
+                    running = run();
                 }
+                finally
+                {
+                    _oneAtATime.Release();
+                }
+                return await running.ConfigureAwait(false);
             }
 
             public Task<ResponseData<ResponseListResource[]>> RunListResources(RequestListResources request, CancellationToken cancellationToken = default)

@@ -89,6 +89,14 @@ namespace Old
         [AiTool("old-removed-base", "t")] public string Base() => "base";
     }
 
+    [AiSkillType]
+    public static class Skills
+    {
+        [AiSkill("old-skill", "d")] public const string Text = "text";
+        [AiSkill("old-removed-skill", "d")] public static string Removed => Make();
+        static string Make() { new Reflector().Converters.Add(new MoneyConverter()); return "made"; }
+    }
+
     public class RemovedMemberModule : IReflectorModule
     {
         public int Order => 1;

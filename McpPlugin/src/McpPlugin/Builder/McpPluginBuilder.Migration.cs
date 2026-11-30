@@ -39,6 +39,9 @@ namespace com.IvanMurzak.McpPlugin
 
             /// <summary>Its types and methods that were skipped, as far as the runtime names them.</summary>
             public readonly SortedSet<string> Skipped = new(StringComparer.Ordinal);
+
+            /// <summary>The runtime left out types, which it does not name.</summary>
+            public bool LeftOutTypes;
         }
 
         /// <summary>The types of <paramref name="assembly"/> that load; what is missing for the others goes into the report.</summary>
@@ -46,7 +49,11 @@ namespace com.IvanMurzak.McpPlugin
         {
             var types = AssemblyUtils.GetAssemblyTypes(assembly, out var missing);
             if (missing.Count > 0)
-                UnloadableOf(assembly).Missing.UnionWith(missing);
+            {
+                var unloadable = UnloadableOf(assembly);
+                unloadable.Missing.UnionWith(missing);
+                unloadable.LeftOutTypes = true;
+            }
             return types;
         }
 
@@ -80,15 +87,15 @@ namespace com.IvanMurzak.McpPlugin
                     : string.Empty;
 
                 _logger?.Log(mayHaveTools ? LogLevel.Warning : LogLevel.Debug,
-                    "Assembly '{Assembly}' cannot be loaded completely. Missing: {Missing}. Skipped: {Skipped}. Everything else in it is registered.{Advice}",
+                    "Assembly '{Assembly}' cannot be loaded completely. Missing: {Missing}. Skipped: {Skipped}.{Advice}",
                     assembly.GetName().Name, string.Join(", ", unloadable.Missing),
-                    unloadable.Skipped.Count > 0 ? string.Join(", ", unloadable.Skipped) : "the types that need them", advice);
+                    unloadable.Skipped.Count == 0 ? "the types that need them" : string.Join(", ", unloadable.LeftOutTypes ? unloadable.Skipped.Append("and the types that need what is missing") : unloadable.Skipped), advice);
             }
             _unloadable.Clear();
         }
 
         static bool IsOfReflectorNet(string missing)
-            => missing == ReflectorNetName || missing.StartsWith("com.IvanMurzak.ReflectorNet.", StringComparison.Ordinal);
+            => missing == ReflectorNetName || missing.Contains("com.IvanMurzak.ReflectorNet.", StringComparison.Ordinal); // a type, or the message that names a member's
 
         /// <summary>One line for all modules: a warning when one was compiled against ReflectorNet, whose value converters are gone.</summary>
         void ReportModules(IReadOnlyCollection<IReflectorModule> modules)
@@ -101,13 +108,19 @@ namespace com.IvanMurzak.McpPlugin
                 string.Join(", ", modules.Select(module => module.GetType().FullName)), MigrationGuideUrl);
         }
 
+        /// <summary>Whether code of a plugin failed because a member or type it uses is gone; <paramref name="missing"/> says which.</summary>
+        static bool IsMissing(Exception error, out Exception missing)
+        {
+            missing = error;
+            while ((missing is TargetInvocationException || missing is TypeInitializationException) && missing.InnerException is Exception inner)
+                missing = inner;
+            return missing is MissingMemberException || AssemblyUtils.IsLoadFailure(missing);
+        }
+
         /// <summary>True, and logged, when a module compiled against ReflectorNet failed because a member or type it uses is gone.</summary>
         bool ReportRemovedMember(Type module, Exception error)
         {
-            while ((error is TargetInvocationException || error is TypeInitializationException) && error.InnerException is Exception inner)
-                error = inner;
-
-            if (!(error is MissingMemberException) && !AssemblyUtils.IsLoadFailure(error))
+            if (!IsMissing(error, out error))
                 return false;
             if (!AssemblyUtils.References(module.Assembly, ReflectorNetName))
                 return false;

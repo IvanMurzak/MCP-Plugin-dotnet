@@ -20,7 +20,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
     /// Supports nullable DateTime types and uses ISO 8601 format for writing.
     /// Number values are treated as Unix time in milliseconds (UTC).
     /// </summary>
-    public class DateTimeJsonConverter : JsonConverter<object>
+    public class DateTimeJsonConverter : ScalarJsonConverter
     {
         public override bool CanConvert(Type typeToConvert)
         {

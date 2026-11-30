@@ -19,7 +19,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
     /// JsonConverter that handles conversion from JSON string values to decimal type.
     /// Supports nullable decimal types.
     /// </summary>
-    public class DecimalJsonConverter : JsonConverter<object>
+    public class DecimalJsonConverter : ScalarJsonConverter
     {
         public override bool CanConvert(Type typeToConvert)
         {

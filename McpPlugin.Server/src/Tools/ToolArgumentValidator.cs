@@ -180,7 +180,8 @@ namespace com.IvanMurzak.McpPlugin.Server.Tools
             if (value.ValueKind == JsonValueKind.Number)
                 return value.TryGetInt64(out _) || (value.TryGetDecimal(out var d) && decimal.Truncate(d) == d);
             return value.ValueKind == JsonValueKind.String
-                && long.TryParse(value.GetString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out _);
+                && (long.TryParse(value.GetString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out _)
+                    || ulong.TryParse(value.GetString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out _));
         }
 
         static bool TryGetArgument(IReadOnlyDictionary<string, JsonElement> arguments, string name, out JsonElement value)

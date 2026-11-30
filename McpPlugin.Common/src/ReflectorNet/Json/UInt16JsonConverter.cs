@@ -19,7 +19,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
     /// JsonConverter that handles conversion from JSON string and number values to ushort (UInt16) types.
     /// Supports nullable ushort types and provides comprehensive range validation.
     /// </summary>
-    public class UInt16JsonConverter : JsonConverter<object>
+    public class UInt16JsonConverter : ScalarJsonConverter
     {
         public override bool CanConvert(Type typeToConvert)
         {

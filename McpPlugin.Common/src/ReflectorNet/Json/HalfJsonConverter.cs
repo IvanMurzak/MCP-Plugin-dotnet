@@ -19,7 +19,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
     /// <summary>
     /// JsonConverter that handles conversion between JSON numbers and System.Half.
     /// </summary>
-    public class HalfJsonConverter : JsonConverter<object>
+    public class HalfJsonConverter : ScalarJsonConverter
     {
         public override bool CanConvert(Type typeToConvert)
         {
@@ -39,7 +39,10 @@ namespace com.IvanMurzak.ReflectorNet.Json
 
             if (reader.TokenType == JsonTokenType.Number)
             {
-                return (Half)reader.GetDouble();
+                var value = (Half)reader.GetDouble();
+                if (Half.IsInfinity(value))
+                    throw new JsonException($"Value is out of range for {typeof(Half).GetTypeId()}.");
+                return value;
             }
 
             if (reader.TokenType == JsonTokenType.String)
@@ -59,7 +62,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
                 writer.WriteNullValue();
                 return;
             }
-            writer.WriteNumberValue((float)(Half)value);
+            RoundTripNumber.Write(writer, (float)(Half)value);
         }
     }
 }

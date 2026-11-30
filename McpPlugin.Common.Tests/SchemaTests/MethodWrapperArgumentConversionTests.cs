@@ -213,7 +213,7 @@ namespace com.IvanMurzak.ReflectorNet.Tests.SchemaTests
 
         [Fact]
         public async Task RawValue_ThatCannotBecomeJson_IsATypeMismatch()
-            => Assert.Contains("type mismatch. Expected '", await Refused(nameof(Methods.OfVec), new[] { float.NaN }));
+            => Assert.Contains("type mismatch. Expected '", await Refused(nameof(Methods.OfVec), new Action[] { () => { } }));
 
         [Fact]
         public async Task RawObject_OfAnotherClass_IsATypeMismatch()

@@ -185,5 +185,13 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             var arguments = new Dictionary<string, JsonElement> { ["x"] = JsonDocument.Parse("1").RootElement };
             Assert.Null(ToolArgumentValidator.Validate("t", schema, arguments));
         }
+
+        // The plugin reads every 64-bit integer from its text.
+        [Theory]
+        [InlineData("18446744073709551615", true)]
+        [InlineData("-9223372036854775808", true)]
+        [InlineData("18446744073709551616", false)]
+        public void AnIntegerAsText_IsAnyOf64Bits(string text, bool accepted)
+            => Assert.Equal(accepted, ValidateNullable("{\"query\":\"q\",\"count\":\"" + text + "\"}") == null);
     }
 }

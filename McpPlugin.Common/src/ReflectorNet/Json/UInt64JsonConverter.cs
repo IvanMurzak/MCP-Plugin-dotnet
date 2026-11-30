@@ -19,7 +19,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
     /// JsonConverter that handles conversion from JSON string and number values to ulong (UInt64) types.
     /// Supports nullable ulong types and provides comprehensive range validation.
     /// </summary>
-    public class UInt64JsonConverter : JsonConverter<object>
+    public class UInt64JsonConverter : ScalarJsonConverter
     {
         public override bool CanConvert(Type typeToConvert)
         {

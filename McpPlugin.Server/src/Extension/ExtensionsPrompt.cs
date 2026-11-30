@@ -17,6 +17,18 @@ namespace com.IvanMurzak.McpPlugin.Server
 {
     public static class ExtensionsPrompt
     {
+        [Obsolete("A prompt result cannot say that it is an error: a failed prompts/get is a JSON-RPC error (McpProtocolException).")]
+        public static GetPromptResult SetError(this GetPromptResult target, string message)
+        {
+            if (target == null)
+                throw new ArgumentNullException(nameof(target));
+
+            target.Description = message;
+            target.Messages = new List<PromptMessage>();
+
+            return target;
+        }
+
         /// <summary>
         /// Degrades a failed <c>prompts/list</c> to an EMPTY catalog, mirroring the tool path
         /// (<see cref="ExtensionsTool.SetError(ListToolsResult, string)"/>) and the two resource

@@ -139,11 +139,10 @@ Decimal -1   <=  "-1"
 
 ## Half
 schema {"type":"object","properties":{"value":{"$ref":"#/$defs/System.Half"}},"$defs":{"System.Half":{"type":"object","properties":{"BiasedExponent":{"type":"integer"},"Exponent":{"type":"integer"},"Significand":{"type":"integer"},"TrailingSignificand":{"type":"integer"}}}},"required":["value"]}
-"<not called>"   <=  null  ""  "true"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+"<not called>"   <=  null  -9223372036854775808  ""  "true"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
 Half 0   <=  0
 Half 5   <=  5
 Half 1.5   <=  1.5
-Half -Infinity   <=  -9223372036854775808
 Half 1   <=  " 1 "
 Half -1   <=  "-1"
 Half 100   <=  "1e2"
@@ -653,7 +652,7 @@ NoDefaultCtor{Count=Int32 1, Label="l"} | Success User {⏎  "Count": 1,⏎  "La
 Generic<Person>{Items=null, Value=Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="none", Nick=null, Old=null, ReadOnly="none!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]}} | Success User {⏎  "Value": {⏎    "Name": "none",⏎    "Age": 18,⏎    "Favorite": "Red",⏎    "Tags": [],⏎    "renamed_member": false,⏎    "ReadOnly": "none!",⏎    "Skipped": 0⏎  }⏎}
 Extra{Known=Int32 1, Rest=Dictionary<String,JsonElement>[KeyValuePair<String,JsonElement>{Key="r", Value=json(Array) [1]}]} | Success User {⏎  "Known": 1,⏎  "r": [⏎    1⏎  ]⏎}
 Temperature{Celsius=Double 12.5} | Success User 12.5C
-AllScalars{Dec=Decimal 1.10, F32=Single Infinity, F64=Double 0.1, Flag=false, I16=Int16 0, I32=Int32 0, I64=Int64 0, I8=SByte 0, Id=Guid 00000000-0000-0000-0000-000000000000, Letter='q', Link=Uri https://e.com/, Offset=DateTimeOffset 0001-01-01T00:00:00.0000000+00:00, Span=TimeSpan 00:00:00, Text=null, U16=UInt16 0, U32=UInt32 0, U64=UInt64 18446744073709551615, U8=Byte 0, Ver=null, When=DateTime 2024-01-02T03:04:05.0000000 Unspecified} | Success User com.IvanMurzak.McpPlugin.Tests.Golden.AllScalars
+AllScalars{Dec=Decimal 1.10, F32=Single Infinity, F64=Double 0.1, Flag=false, I16=Int16 0, I32=Int32 0, I64=Int64 0, I8=SByte 0, Id=Guid 00000000-0000-0000-0000-000000000000, Letter='q', Link=Uri https://e.com/, Offset=DateTimeOffset 0001-01-01T00:00:00.0000000+00:00, Span=TimeSpan 00:00:00, Text=null, U16=UInt16 0, U32=UInt32 0, U64=UInt64 18446744073709551615, U8=Byte 0, Ver=null, When=DateTime 2024-01-02T03:04:05.0000000 Unspecified} | Success User {⏎  "U8": 0,⏎  "I8": 0,⏎  "I16": 0,⏎  "U16": 0,⏎  "I32": 0,⏎  "U32": 0,⏎  "I64": 0,⏎  "U64": 18446744073709551615,⏎  "F32": "Infinity",⏎  "F64": 0.1,⏎  "Dec": 1.10,⏎  "Flag": false,⏎  "Letter": "q",⏎  "When": "2024-01-02T03:04:05.0000000",⏎  "Offset": "0001-01-01T00:00:00.0000000\u002B00:00",⏎  "Span": "00:00:00",⏎  "Id": "00000000-0000-0000-0000-000000000000",⏎  "Link": "https://e.com"⏎}
 StringList["a"] | Success User [⏎  "a"⏎]
 Bag[KeyValuePair<String,Int32>{Key="k", Value=Int32 1}] | Success User {⏎  "k": 1⏎}
 CustomEnumerable[Int32 1] | Success User [⏎  1⏎]

@@ -18,7 +18,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
     /// JsonConverter that handles conversion from JSON string values to Guid type.
     /// Supports nullable Guid types.
     /// </summary>
-    public class GuidJsonConverter : JsonConverter<object>
+    public class GuidJsonConverter : ScalarJsonConverter
     {
         public override bool CanConvert(Type typeToConvert)
         {

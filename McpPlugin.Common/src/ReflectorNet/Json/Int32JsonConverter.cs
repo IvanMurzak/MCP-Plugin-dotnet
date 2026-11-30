@@ -19,7 +19,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
     /// JsonConverter that handles conversion from JSON string and number values to int (Int32) types.
     /// Supports nullable int types and provides comprehensive range validation.
     /// </summary>
-    public class Int32JsonConverter : JsonConverter<object>
+    public class Int32JsonConverter : ScalarJsonConverter
     {
         public override bool CanConvert(Type typeToConvert)
         {

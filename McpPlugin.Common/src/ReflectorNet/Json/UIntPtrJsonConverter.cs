@@ -19,7 +19,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
     /// <summary>
     /// JsonConverter that handles conversion between JSON numbers/strings and System.UIntPtr.
     /// </summary>
-    public class UIntPtrJsonConverter : JsonConverter<object>
+    public class UIntPtrJsonConverter : ScalarJsonConverter
     {
         public override bool CanConvert(Type typeToConvert)
         {
