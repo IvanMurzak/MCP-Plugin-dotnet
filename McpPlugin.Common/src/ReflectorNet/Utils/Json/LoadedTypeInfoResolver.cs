@@ -24,7 +24,7 @@ namespace com.IvanMurzak.ReflectorNet.Utils
     /// <summary>
     /// System.Text.Json also for a class one of whose attributes (its own, of a member or of a constructor) has a missing type: the
     /// default resolver throws for it. Its attributes that can be read count (<see cref="LoadedAttributes"/>), except those of
-    /// polymorphism and of creation handling. Not for a collection with such an attribute, nor across a cycle of such objects.
+    /// polymorphism and of creation handling. Not for a collection with such an attribute.
     /// </summary>
     internal sealed class LoadedTypeInfoResolver : DefaultJsonTypeInfoResolver
     {
@@ -43,20 +43,47 @@ namespace com.IvanMurzak.ReflectorNet.Utils
                     return JsonTypeInfo.CreateJsonTypeInfo(type, options);
 
                 JsonConverter converter;
-                if (LoadedAttributes.Get<JsonConverterAttribute>(type, inherit: false) is { } attribute && Create(attribute, type) is { } own)
+                if (LoadedAttributes.Get<JsonConverterAttribute>(type, inherit: false) is { } attribute && Create(attribute, type, options) is { } own)
                     converter = own;
                 else if (typeof(IEnumerable).IsAssignableFrom(type) || !options.Converters.Contains(_converters))
                     throw;
                 else
-                    converter = (JsonConverter)Activator.CreateInstance(typeof(ObjectConverter<>).MakeGenericType(type), options, Modifiers)!;
+                    converter = Unwrapped(() => (JsonConverter)Activator.CreateInstance(typeof(ObjectConverter<>).MakeGenericType(type), options, Modifiers)!);
                 return _converters.With(type, converter, () => JsonTypeInfo.CreateJsonTypeInfo(type, options));
             }
         }
 
-        static JsonConverter? Create(JsonConverterAttribute attribute, Type type)
+        static JsonConverter? Create(JsonConverterAttribute attribute, Type type, JsonSerializerOptions options)
         {
             var converter = attribute.ConverterType != null ? (JsonConverter)Activator.CreateInstance(attribute.ConverterType)! : attribute.CreateConverter(type);
-            return converter?.CanConvert(type) == true ? converter : null;
+            if (converter == null || converter.CanConvert(type))
+                return converter;
+            if (!(Nullable.GetUnderlyingType(type) is { } underlying && converter.CanConvert(underlying)))
+                throw new InvalidOperationException($"The converter '{converter.GetType().GetTypeId()}' of an attribute does not convert '{type.GetTypeId()}'.");
+            if (converter is JsonConverterFactory factory)
+                converter = factory.CreateConverter(underlying, options);
+            return (JsonConverter)Activator.CreateInstance(typeof(NullableConverter<>).MakeGenericType(underlying), converter)!;
+        }
+
+        sealed class NullableConverter<T> : JsonConverter<T?> where T : struct
+        {
+            readonly JsonConverter<T> _converter;
+
+            public NullableConverter(JsonConverter<T> converter) { _converter = converter; }
+
+            public override T? Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options) => _converter.Read(ref reader, typeof(T), options);
+            public override void Write(Utf8JsonWriter writer, T? value, JsonSerializerOptions options) => _converter.Write(writer, value!.Value, options);
+        }
+
+        // What the member or constructor threw, as System.Text.Json has it.
+        static TResult Unwrapped<TResult>(Func<TResult> reflect)
+        {
+            try { return reflect(); }
+            catch (TargetInvocationException ex) when (ex.InnerException != null)
+            {
+                ExceptionDispatchInfo.Capture(ex.InnerException).Throw();
+                throw;
+            }
         }
 
         /// <summary>Converts only the type whose contract is being made on this thread.</summary>
@@ -84,6 +111,12 @@ namespace com.IvanMurzak.ReflectorNet.Utils
         {
             public object? Object;
             public readonly Dictionary<MemberInfo, object?> Values = new();
+
+            [ThreadStatic]
+            static List<object>? _written;
+
+            /// <summary>The objects being written on this thread: one contract does not know the cycles of another.</summary>
+            public static List<object> Written => _written ??= new();
         }
 
         sealed class ObjectConverter<T> : JsonConverter<T>
@@ -97,6 +130,7 @@ namespace com.IvanMurzak.ReflectorNet.Utils
                 _contract = JsonTypeInfo.CreateJsonTypeInfo<Content>(options);
                 _contract.Properties.Clear();
                 _contract.CreateObject = () => new Content();
+                _contract.UnmappedMemberHandling = Of<JsonUnmappedMemberHandlingAttribute>(typeof(T))?.UnmappedMemberHandling;
                 var parameters = _constructor?.GetParameters() ?? Array.Empty<ParameterInfo>();
                 foreach (var member in Members(typeof(T), options))
                     if (Property(member, parameters.Any(x => IsOf(x, member))) is { } property)
@@ -110,38 +144,54 @@ namespace com.IvanMurzak.ReflectorNet.Utils
                 if (_constructor == null && !type.IsValueType)
                     throw new NotSupportedException($"'{type.GetTypeId()}' has no constructor to read it from JSON with.");
 
-                var values = System.Text.Json.JsonSerializer.Deserialize(ref reader, _contract)!.Values;
-                try
+                Dictionary<MemberInfo, object?> values;
+                try { values = System.Text.Json.JsonSerializer.Deserialize(ref reader, _contract)!.Values; }
+                catch (JsonException ex) when (ex.Message.Contains(typeof(Content).ToString()))
                 {
-                    object result;
-                    if (_constructor == null)
-                        result = Activator.CreateInstance(type)!;
-                    else
-                        result = _constructor.Invoke(_constructor.GetParameters().Select(parameter =>
-                        {
-                            var member = values.Keys.FirstOrDefault(x => IsOf(parameter, x));
-                            if (member == null)
-                                return LoadedAttributes.HasDefaultValue(parameter) ? LoadedAttributes.DefaultValue(parameter)
-                                    : parameter.ParameterType.IsValueType ? Activator.CreateInstance(parameter.ParameterType) : null;
-                            values.Remove(member, out var value);
-                            return value;
-                        }).ToArray());
+                    throw new JsonException(ex.Message.Replace(typeof(Content).ToString(), type.ToString()), ex.Path, ex.LineNumber, ex.BytePositionInLine, ex);
+                }
+
+                return (T)Unwrapped(() =>
+                {
+                    var result = _constructor == null ? Activator.CreateInstance(type)! : _constructor.Invoke(_constructor.GetParameters().Select(parameter =>
+                    {
+                        var member = values.Keys.FirstOrDefault(x => IsOf(parameter, x));
+                        if (member == null)
+                            return LoadedAttributes.HasDefaultValue(parameter) ? LoadedAttributes.DefaultValue(parameter)
+                                : parameter.ParameterType.IsValueType ? Activator.CreateInstance(parameter.ParameterType) : null;
+                        values.Remove(member, out var value);
+                        return value;
+                    }).ToArray());
+                    (result as IJsonOnDeserializing)?.OnDeserializing();
                     foreach (var (member, value) in values)
                     {
                         if (member is FieldInfo field) field.SetValue(result, value);
                         else ((PropertyInfo)member).SetValue(result, value);
                     }
-                    return (T)result;
-                }
-                catch (TargetInvocationException ex) when (ex.InnerException != null)
-                {
-                    ExceptionDispatchInfo.Capture(ex.InnerException).Throw();
-                    throw;
-                }
+                    (result as IJsonOnDeserialized)?.OnDeserialized();
+                    return result;
+                });
             }
 
             public override void Write(Utf8JsonWriter writer, T value, JsonSerializerOptions options)
-                => System.Text.Json.JsonSerializer.Serialize(writer, new Content { Object = value }, _contract);
+            {
+                var written = Content.Written;
+                if (options.ReferenceHandler == ReferenceHandler.IgnoreCycles && written.Any(x => ReferenceEquals(x, value)))
+                {
+                    writer.WriteNullValue();
+                    return;
+                }
+
+                object boxed = value!;
+                written.Add(boxed);
+                try
+                {
+                    (boxed as IJsonOnSerializing)?.OnSerializing();
+                    System.Text.Json.JsonSerializer.Serialize(writer, new Content { Object = boxed }, _contract);
+                    (boxed as IJsonOnSerialized)?.OnSerialized();
+                }
+                finally { written.RemoveAt(written.Count - 1); }
+            }
 
             // As System.Text.Json chooses it.
             static ConstructorInfo? ConstructorOf(Type type)
@@ -159,21 +209,30 @@ namespace com.IvanMurzak.ReflectorNet.Utils
 
             static IEnumerable<MemberInfo> Members(Type type, JsonSerializerOptions options)
             {
-                const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-                var properties = type.GetProperties(flags).Where(x => x.GetIndexParameters().Length == 0
-                    && ((x.GetMethod ?? x.SetMethod)!.IsPublic || x.SetMethod?.IsPublic == true || Includes(x)));
-                var fields = type.GetFields(flags).Where(x => (x.IsPublic && options.IncludeFields) || Includes(x));
-                return properties.Concat<MemberInfo>(fields)
+                const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
+                var levels = new List<Type>();
+                if (type.IsInterface)
+                    levels.AddRange(type.GetInterfaces().Prepend(type));
+                else
+                    for (var level = type; level != null && level != typeof(object); level = level.BaseType)
+                        levels.Add(level);
+
+                return levels.SelectMany(level => level.GetProperties(flags)
+                        .Where(x => x.GetIndexParameters().Length == 0 && (x.GetMethod?.IsPublic == true || x.SetMethod?.IsPublic == true || Includes(x)))
+                        .Concat<MemberInfo>(level.GetFields(flags).Where(x => (x.IsPublic && options.IncludeFields) || Includes(x))))
                     .GroupBy(x => x.Name).Select(x => x.First()) // the most derived one
-                    .Where(x => LoadedAttributes.Get<JsonIgnoreAttribute>(x)?.Condition != JsonIgnoreCondition.Always);
+                    .Where(x => Of<JsonIgnoreAttribute>(x)?.Condition != JsonIgnoreCondition.Always);
             }
 
-            static bool Includes(MemberInfo member) => LoadedAttributes.Has<JsonIncludeAttribute>(member);
+            // As System.Text.Json: not those of an overridden member.
+            static TAttribute? Of<TAttribute>(MemberInfo member) where TAttribute : Attribute => LoadedAttributes.Get<TAttribute>(member, inherit: false);
+
+            static bool Includes(MemberInfo member) => LoadedAttributes.Has<JsonIncludeAttribute>(member, inherit: false);
 
             JsonPropertyInfo? Property(MemberInfo member, bool isArgument)
             {
                 var type = member is FieldInfo f ? f.FieldType : ((PropertyInfo)member).PropertyType;
-                var name = LoadedAttributes.Get<JsonPropertyNameAttribute>(member)?.Name ?? _contract.Options.PropertyNamingPolicy?.ConvertName(member.Name) ?? member.Name;
+                var name = Of<JsonPropertyNameAttribute>(member)?.Name ?? _contract.Options.PropertyNamingPolicy?.ConvertName(member.Name) ?? member.Name;
                 var property = _contract.CreateJsonPropertyInfo(type, name);
                 property.AttributeProvider = member;
 
@@ -181,7 +240,7 @@ namespace com.IvanMurzak.ReflectorNet.Utils
                 if (member is FieldInfo field)
                 {
                     (canRead, canWrite) = (true, !field.IsInitOnly);
-                    property.Get = content => field.GetValue(((Content)content).Object);
+                    property.Get = Getter(field.GetValue);
                 }
                 else
                 {
@@ -189,7 +248,7 @@ namespace com.IvanMurzak.ReflectorNet.Utils
                     canRead = info.GetMethod != null && (info.GetMethod.IsPublic || Includes(member));
                     canWrite = info.SetMethod != null && (info.SetMethod.IsPublic || Includes(member));
                     if (canRead)
-                        property.Get = content => info.GetValue(((Content)content).Object);
+                        property.Get = Getter(info.GetValue);
                 }
                 if (canWrite || isArgument)
                     property.Set = (content, value) => ((Content)content).Values[member] = value;
@@ -197,12 +256,12 @@ namespace com.IvanMurzak.ReflectorNet.Utils
                     return null;
 
                 property.IsRequired = property.Set != null && TypeMemberUtils.IsRequiredInJson(member) && !TypeMemberUtils.SetsRequiredMembers(_constructor);
-                property.Order = LoadedAttributes.Get<JsonPropertyOrderAttribute>(member)?.Order ?? 0;
-                property.NumberHandling = (LoadedAttributes.Get<JsonNumberHandlingAttribute>(member) ?? LoadedAttributes.Get<JsonNumberHandlingAttribute>(typeof(T)))?.Handling;
-                property.IsExtensionData = LoadedAttributes.Has<JsonExtensionDataAttribute>(member);
-                if (LoadedAttributes.Get<JsonConverterAttribute>(member) is { } attribute)
-                    property.CustomConverter = Create(attribute, type);
-                switch (LoadedAttributes.Get<JsonIgnoreAttribute>(member)?.Condition)
+                property.Order = Of<JsonPropertyOrderAttribute>(member)?.Order ?? 0;
+                property.NumberHandling = (Of<JsonNumberHandlingAttribute>(member) ?? Of<JsonNumberHandlingAttribute>(typeof(T)))?.Handling;
+                property.IsExtensionData = LoadedAttributes.Has<JsonExtensionDataAttribute>(member, inherit: false);
+                if (Of<JsonConverterAttribute>(member) is { } attribute)
+                    property.CustomConverter = Create(attribute, type, _contract.Options);
+                switch (Of<JsonIgnoreAttribute>(member)?.Condition)
                 {
                     case JsonIgnoreCondition.Never: property.ShouldSerialize = (_, _) => true; break;
                     case JsonIgnoreCondition.WhenWritingNull: property.ShouldSerialize = (_, value) => value != null; break;
@@ -212,6 +271,11 @@ namespace com.IvanMurzak.ReflectorNet.Utils
                         break;
                 }
                 return property;
+
+                // While it is read there is no object yet, but System.Text.Json asks for the extension data it has set.
+                Func<object, object?> Getter(Func<object?, object?> get) => content => ((Content)content).Object is { } target
+                    ? Unwrapped(() => get(target))
+                    : ((Content)content).Values.TryGetValue(member, out var set) ? set : null;
             }
         }
     }

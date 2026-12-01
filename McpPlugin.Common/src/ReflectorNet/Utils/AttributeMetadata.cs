@@ -15,6 +15,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Runtime.ExceptionServices;
 using System.Text;
 #if NET8_0_OR_GREATER
 using System.Reflection.Metadata;
@@ -46,7 +47,7 @@ namespace com.IvanMurzak.ReflectorNet.Utils
 
             public Type Type => _constructor.DeclaringType!;
 
-            /// <summary>Null when it cannot be constructed: one of its arguments is missing, or its constructor throws.</summary>
+            /// <summary>Null when one of its arguments, or what its constructor needs, is missing.</summary>
             public Attribute? Create()
             {
                 try
@@ -60,13 +61,19 @@ namespace com.IvanMurzak.ReflectorNet.Utils
                         var name = blob.Text()!;
                         var value = blob.Value(type);
                         if (isField)
-                            attribute.GetType().GetField(name)!.SetValue(attribute, value);
+                            (attribute.GetType().GetField(name) ?? throw new MissingFieldException(Type.FullName, name)).SetValue(attribute, value);
                         else
-                            attribute.GetType().GetProperty(name, type, Type.EmptyTypes)!.SetValue(attribute, value);
+                            (attribute.GetType().GetProperty(name, type, Type.EmptyTypes) ?? throw new MissingMemberException(Type.FullName, name)).SetValue(attribute, value);
                     }
                     return attribute;
                 }
-                catch (Exception ex) when (!(ex is OutOfMemoryException)) { return null; }
+                catch (TargetInvocationException ex) when (ex.InnerException != null)
+                {
+                    if (!LoadedAttributes.IsUnreadable(ex.InnerException))
+                        ExceptionDispatchInfo.Capture(ex.InnerException).Throw(); // what the attribute says of its arguments
+                    return null;
+                }
+                catch (Exception ex) when (LoadedAttributes.IsUnreadable(ex)) { return null; }
             }
 
             /// <summary>Null also when it cannot be read.</summary>
@@ -77,7 +84,7 @@ namespace com.IvanMurzak.ReflectorNet.Utils
                     var blob = _metadata.BlobOf(_blob, _user);
                     return Arguments(ref blob).FirstOrDefault();
                 }
-                catch (Exception ex) when (!(ex is OutOfMemoryException)) { return null; }
+                catch (Exception ex) when (LoadedAttributes.IsUnreadable(ex)) { return null; }
             }
 
             object?[] Arguments(ref Blob blob)
@@ -92,54 +99,58 @@ namespace com.IvanMurzak.ReflectorNet.Utils
             }
         }
 
-        static readonly AttributeMetadata Empty = new();
         static readonly ConditionalWeakTable<Module, AttributeMetadata> _modules = new();
 
         // Of the element with that token, the token of the constructor and the offset of the arguments.
         readonly Dictionary<int, List<(int constructor, int blob)>> _attributes = new();
-        readonly byte[] _data = Array.Empty<byte>();
+        readonly byte[] _data;
         readonly int _blobHeap;
 
         internal int Count => _attributes.Count;
 
-        /// <summary>The attributes of the element itself whose types load; none when there is no metadata to read.</summary>
-        /// <exception cref="Exception">A load failure: the element itself needs what is missing (Mono refuses its module then).</exception>
-        public static IReadOnlyList<Record> Read(ICustomAttributeProvider element)
+        /// <summary>The attributes of the element itself whose types load; null when there is no metadata to read.</summary>
+        public static IReadOnlyList<Record>? Read(ICustomAttributeProvider element)
         {
-            var result = new List<Record>();
             Module module;
             int token;
             try
             {
                 var member = element is ParameterInfo parameter ? parameter.Member : (MemberInfo)element;
-                module = member.Module;
+                module = member.Module; // Mono refuses it when the element itself needs what is missing
                 token = element is ParameterInfo p ? p.MetadataToken : member.MetadataToken;
             }
-            catch (Exception ex) when (ex is NotSupportedException || ex is InvalidOperationException) { return result; } // not of a file
+            catch (Exception ex) when (ex is NotSupportedException || ex is InvalidOperationException || AssemblyUtils.IsLoadFailure(ex)) { return null; }
 
-            var metadata = _modules.GetValue(module, Load);
-            if (!metadata._attributes.TryGetValue(token, out var attributes))
-                return result;
-
-            foreach (var (constructor, blob) in attributes)
+            if (!_modules.TryGetValue(module, out var metadata))
             {
-                try
-                {
-                    if (module.ResolveMethod(constructor) is ConstructorInfo loaded)
-                        result.Add(new Record(loaded, metadata, module, blob));
-                }
-                catch (Exception ex) when (!(ex is OutOfMemoryException)) { } // this one does not load, others do
+                metadata = Load(module);
+                if (metadata == null)
+                    return null;
+                metadata = _modules.GetValue(module, _ => metadata);
             }
+
+            var result = new List<Record>();
+            if (metadata._attributes.TryGetValue(token, out var attributes))
+                foreach (var (constructor, blob) in attributes)
+                {
+                    try
+                    {
+                        if (module.ResolveMethod(constructor) is ConstructorInfo loaded)
+                            result.Add(new Record(loaded, metadata, module, blob));
+                    }
+                    catch (Exception ex) when (!(ex is OutOfMemoryException)) { } // this one does not load, others do
+                }
             return result;
         }
 
-        static AttributeMetadata Load(Module module)
+        static AttributeMetadata? Load(Module module)
         {
             try
             {
-                return module == module.Assembly.ManifestModule && Bytes(module.Assembly) is { } data ? new AttributeMetadata(data, module.ModuleVersionId) : Empty;
+                var metadata = module == module.Assembly.ManifestModule && Bytes(module.Assembly) is { } data ? new AttributeMetadata(data, module.ModuleVersionId) : null;
+                return metadata?.Count > 0 ? metadata : null;
             }
-            catch (Exception ex) when (!(ex is OutOfMemoryException)) { return Empty; }
+            catch (Exception ex) when (!(ex is OutOfMemoryException)) { return null; }
         }
 
         static byte[]? Bytes(Assembly assembly)
@@ -176,8 +187,6 @@ namespace com.IvanMurzak.ReflectorNet.Utils
                 }
             }
         }
-
-        AttributeMetadata() { }
 
         internal AttributeMetadata(byte[] data, Guid version)
         {

@@ -13,29 +13,56 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Runtime.ExceptionServices;
 
 namespace com.IvanMurzak.ReflectorNet.Utils
 {
     /// <summary>
     /// The attributes of a type, member or parameter that can be read. Beside one whose type or assembly is missing the runtime
     /// refuses every question about the attributes of that element, whichever was asked for: they are then read from the
-    /// metadata, one by one. Where there is no metadata to read (a dynamic assembly) none is found.
+    /// metadata, one by one. Where there is no metadata to read (a dynamic assembly), or the element itself needs what is missing,
+    /// that refusal is thrown.
     /// </summary>
     internal static class LoadedAttributes
     {
         const BindingFlags Declared = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
 
-        // Asked once only: each refusal is an exception, and in Mono a line in the log of the process.
-        static readonly ConditionalWeakTable<object, object> _unreadable = new();
+        // What the runtime refuses is asked once only: each time is an exception, and in Mono a line in the log of the process.
+        static readonly ConditionalWeakTable<object, Refusal> _refusals = new();
 
-        static bool IsReadable(object element) => !_unreadable.TryGetValue(element, out _);
-
-        static bool IsRefused(object element, Exception error)
+        sealed class Refusal
         {
-            if (!IsUnreadable(error))
-                return false;
-            _unreadable.GetOrCreateValue(element);
-            return true;
+            readonly ExceptionDispatchInfo _error;
+            readonly IReadOnlyList<AttributeMetadata.Record>? _attributes;
+
+            public Refusal(ICustomAttributeProvider element, Exception error)
+            {
+                _error = ExceptionDispatchInfo.Capture(error);
+                _attributes = AttributeMetadata.Read(element);
+            }
+
+            public IReadOnlyList<AttributeMetadata.Record> Attributes
+            {
+                get
+                {
+                    if (_attributes == null)
+                        _error.Throw();
+                    return _attributes!;
+                }
+            }
+        }
+
+        /// <summary>Asks the runtime; null: it refuses.</summary>
+        static T? Ask<T>(ICustomAttributeProvider element, Func<T> ask, out IReadOnlyList<AttributeMetadata.Record> attributes) where T : class
+        {
+            attributes = Array.Empty<AttributeMetadata.Record>();
+            if (!_refusals.TryGetValue(element, out var refusal))
+            {
+                try { return ask(); }
+                catch (Exception ex) when (IsUnreadable(ex)) { refusal = _refusals.GetValue(element, _ => new Refusal(element, ex)); }
+            }
+            attributes = refusal.Attributes;
+            return null;
         }
 
         public static T? Get<T>(ICustomAttributeProvider element, bool inherit = true) where T : Attribute
@@ -43,55 +70,36 @@ namespace com.IvanMurzak.ReflectorNet.Utils
 
         public static IReadOnlyList<T> All<T>(ICustomAttributeProvider element, bool inherit = true) where T : Attribute
         {
-            try
+            var all = Ask(element, () => (element switch
             {
-                if (IsReadable(element))
-                    return (element switch
-                    {
-                        MemberInfo member => Attribute.GetCustomAttributes(member, typeof(T), inherit),
-                        ParameterInfo parameter => Attribute.GetCustomAttributes(parameter, typeof(T), inherit),
-                        _ => element.GetCustomAttributes(typeof(T), inherit)
-                    }).Cast<T>().ToArray();
-            }
-            catch (Exception ex) when (IsRefused(element, ex)) { }
+                MemberInfo member => Attribute.GetCustomAttributes(member, typeof(T), inherit),
+                ParameterInfo parameter => Attribute.GetCustomAttributes(parameter, typeof(T), inherit),
+                _ => element.GetCustomAttributes(typeof(T), inherit)
+            }).Cast<T>().ToArray(), out var attributes);
+            if (all != null)
+                return all;
 
-            var own = AttributeMetadata.Read(element).Where(x => typeof(T).IsAssignableFrom(x.Type)).Select(x => x.Create()).OfType<T>();
+            var own = attributes.Where(x => typeof(T).IsAssignableFrom(x.Type)).Select(x => x.Create()).OfType<T>();
             return (Base<T>(element, inherit) is { } overridden ? own.Concat(All<T>(overridden, inherit)) : own).ToArray();
         }
 
         public static bool Has<T>(ICustomAttributeProvider element, bool inherit = true) where T : Attribute
-        {
-            try
+            => Ask<object>(element, () => element switch
             {
-                if (IsReadable(element))
-                    return element switch
-                    {
-                        MemberInfo member => Attribute.IsDefined(member, typeof(T), inherit),
-                        ParameterInfo parameter => Attribute.IsDefined(parameter, typeof(T), inherit),
-                        _ => element.IsDefined(typeof(T), inherit)
-                    };
-            }
-            catch (Exception ex) when (IsRefused(element, ex)) { }
-
-            return AttributeMetadata.Read(element).Any(x => typeof(T).IsAssignableFrom(x.Type))
-                || (Base<T>(element, inherit) is { } overridden && Has<T>(overridden, inherit));
-        }
+                MemberInfo member => Attribute.IsDefined(member, typeof(T), inherit),
+                ParameterInfo parameter => Attribute.IsDefined(parameter, typeof(T), inherit),
+                _ => element.IsDefined(typeof(T), inherit)
+            }, out var attributes) as bool?
+                ?? (attributes.Any(x => typeof(T).IsAssignableFrom(x.Type))
+                    || (Base<T>(element, inherit) is { } overridden && Has<T>(overridden, inherit)));
 
         /// <summary>The types of its own attributes, none of them constructed, each with its first argument (an array as any list).</summary>
         public static IReadOnlyList<(Type type, Func<object?> argument)> Data(ICustomAttributeProvider element)
-        {
-            try
-            {
-                if (IsReadable(element))
-                    return (element is ParameterInfo parameter ? parameter.GetCustomAttributesData() : ((MemberInfo)element).GetCustomAttributesData())
-                        .Select(x => (x.AttributeType, (Func<object?>)(() => x.ConstructorArguments.Count == 0 ? null
-                            : x.ConstructorArguments[0].Value is IEnumerable<CustomAttributeTypedArgument> list ? list.Select(item => item.Value).ToArray()
-                            : x.ConstructorArguments[0].Value))).ToArray();
-            }
-            catch (Exception ex) when (IsRefused(element, ex)) { }
-
-            return AttributeMetadata.Read(element).Select(x => (x.Type, (Func<object?>)x.FirstArgument)).ToArray();
-        }
+            => Ask(element, () => (element is ParameterInfo parameter ? parameter.GetCustomAttributesData() : ((MemberInfo)element).GetCustomAttributesData())
+                .Select(x => (x.AttributeType, (Func<object?>)(() => x.ConstructorArguments.Count == 0 ? null
+                    : x.ConstructorArguments[0].Value is IEnumerable<CustomAttributeTypedArgument> list ? list.Select(item => item.Value).ToArray()
+                    : x.ConstructorArguments[0].Value))).ToArray(), out var attributes)
+                ?? attributes.Select(x => (x.Type, (Func<object?>)(() => x.FirstArgument()))).ToArray();
 
         /// <summary><see cref="ParameterInfo.HasDefaultValue"/>, which looks for the attribute of a decimal or a date.</summary>
         public static bool HasDefaultValue(ParameterInfo parameter)
@@ -100,19 +108,18 @@ namespace com.IvanMurzak.ReflectorNet.Utils
             catch (Exception ex) when (IsUnreadable(ex)) { return HasConstant(parameter) || DefaultOf(parameter) != null; }
         }
 
-        /// <summary><see cref="ParameterInfo.DefaultValue"/>, which reads the attributes of the parameter or of its enum.</summary>
+        /// <summary>
+        /// <see cref="ParameterInfo.DefaultValue"/>, which reads the attributes of the parameter or of its enum; an enum also where
+        /// that is the number of a nullable one.
+        /// </summary>
         public static object? DefaultValue(ParameterInfo parameter)
         {
-            try { return parameter.DefaultValue; }
-            catch (Exception ex) when (IsUnreadable(ex))
-            {
-                if (!HasConstant(parameter))
-                    return DefaultOf(parameter);
+            object? value;
+            try { value = parameter.DefaultValue; }
+            catch (Exception ex) when (IsUnreadable(ex)) { value = HasConstant(parameter) ? parameter.RawDefaultValue : DefaultOf(parameter); }
 
-                var type = Nullable.GetUnderlyingType(parameter.ParameterType) ?? parameter.ParameterType;
-                var value = parameter.RawDefaultValue;
-                return value != null && type.IsEnum ? Enum.ToObject(type, value) : value;
-            }
+            var type = Nullable.GetUnderlyingType(parameter.ParameterType) ?? parameter.ParameterType;
+            return value != null && type.IsEnum && !type.IsInstanceOfType(value) ? Enum.ToObject(type, value) : value;
         }
 
         static bool HasConstant(ParameterInfo parameter) => (parameter.Attributes & ParameterAttributes.HasDefault) != 0;

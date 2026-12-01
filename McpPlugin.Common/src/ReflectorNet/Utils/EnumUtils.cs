@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 
 namespace com.IvanMurzak.ReflectorNet.Utils
 {
@@ -22,36 +23,42 @@ namespace com.IvanMurzak.ReflectorNet.Utils
     /// </summary>
     internal static class EnumUtils
     {
-        public static string[] Names(Type type) => Read(() => Enum.GetNames(type), () => Fields(type).Select(x => x.name).ToArray());
+        public static string[] Names(Type type) => Read(type, () => Enum.GetNames(type), () => Fields(type).Select(x => x.name).ToArray());
 
         public static IReadOnlyList<object> Values(Type type)
-            => Read(() => Enum.GetValues(type).Cast<object>().ToArray(), () => Fields(type).Select(x => x.value).ToArray());
+            => Read(type, () => Enum.GetValues(type).Cast<object>().ToArray(), () => Fields(type).Select(x => x.value).ToArray());
 
         public static bool IsDefined(Type type, object value)
-            => Read(() => Enum.IsDefined(type, value), () => Fields(type).Any(x => x.value.Equals(value)));
+            => Read(type, () => Enum.IsDefined(type, value), () => Fields(type).Any(x => x.value.Equals(value)));
 
         /// <summary>What ToString gives.</summary>
-        public static string Text(object value) => Read(() => value.ToString()!, () => TextOf(value));
+        public static string Text(object value) => Read(value.GetType(), () => value.ToString()!, () => TextOf(value));
 
         /// <summary>Ignores case.</summary>
         public static bool TryParse(Type type, string text, out object? value)
         {
-            var (parsed, result) = Read(() => (Enum.TryParse(type, text, ignoreCase: true, out var x), x), () => (Parse(type, text, out var x), x));
+            var (parsed, result) = Read(type, () => (Enum.TryParse(type, text, ignoreCase: true, out var x), x), () => (Parse(type, text, out var x), x));
             value = result;
             return parsed;
         }
 
-        static T Read<T>(Func<T> read, Func<T> fromFields)
+        static readonly ConditionalWeakTable<Type, (string name, object value)[]> _refused = new();
+
+        static T Read<T>(Type type, Func<T> read, Func<T> fromFields)
         {
-            try { return read(); }
-            catch (Exception ex) when (LoadedAttributes.IsUnreadable(ex)) { return fromFields(); }
+            if (!_refused.TryGetValue(type, out _))
+            {
+                try { return read(); }
+                catch (Exception ex) when (LoadedAttributes.IsUnreadable(ex)) { }
+            }
+            return fromFields();
         }
 
         // In the order of Enum.GetNames.
-        static (string name, object value)[] Fields(Type type) => type.GetFields(BindingFlags.Public | BindingFlags.Static)
-            .Select(x => (name: x.Name, value: Enum.ToObject(type, x.GetRawConstantValue()!)))
+        static (string name, object value)[] Fields(Type type) => _refused.GetValue(type, key => key.GetFields(BindingFlags.Public | BindingFlags.Static)
+            .Select(x => (name: x.Name, value: Enum.ToObject(key, x.GetRawConstantValue()!)))
             .OrderBy(x => Bits(x.value))
-            .ToArray();
+            .ToArray());
 
         internal static ulong Bits(object value) => Enum.GetUnderlyingType(value.GetType()) == typeof(ulong)
             ? Convert.ToUInt64(value, CultureInfo.InvariantCulture)
@@ -68,7 +75,7 @@ namespace com.IvanMurzak.ReflectorNet.Utils
             var names = new List<string>();
             var rest = Bits(value);
             if (LoadedAttributes.Has<FlagsAttribute>(type, inherit: false))
-                foreach (var (name, flag) in fields.Reverse())
+                foreach (var (name, flag) in Enumerable.Reverse(fields))
                     if (Bits(flag) is var bits && bits != 0 && (rest & bits) == bits)
                     {
                         rest &= ~bits;

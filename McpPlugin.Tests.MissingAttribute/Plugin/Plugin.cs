@@ -18,7 +18,7 @@ using com.IvanMurzak.McpPlugin;
 using com.IvanMurzak.McpPlugin.Common.Model;
 using MissingAttributes;
 
-#pragma warning disable CS0649
+#pragma warning disable CS0169, CS0414, CS0649
 
 namespace Missing
 {
@@ -93,6 +93,30 @@ namespace Missing
     {
         public override OnConverter Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options) => new() { Text = reader.GetString() };
         public override void Write(Utf8JsonWriter writer, OnConverter value, JsonSerializerOptions options) => writer.WriteStringValue(value.Text);
+    }
+
+    // What System.Text.Json makes of them
+    [Miss] public class WithRest { public int X { get; set; } [JsonExtensionData] public Dictionary<string, JsonElement>? Rest { get; set; } }
+    [Miss] public record WithDefault(int X, OnEnum? Kind = OnEnum.Two);
+    public class WithNullable { [Miss, JsonConverter(typeof(Doubled))] public int? D { get; set; } }
+    public class Throwing { [Miss] public int X => throw new InvalidOperationException("boom"); }
+    [Miss, JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)] public class Strict { public required int X { get; set; } }
+    [Miss] public interface IBase { int A { get; } }
+    [Miss] public interface IDerived : IBase { int B { get; } }
+    public class Derived : IDerived { public int A => 1; public int B => 2; }
+    public class Base { [JsonInclude] private int Secret = 9; public int B1 { get; set; } public int F1; }
+    [Miss] public class Ordered : Base { public int D1 { get; set; } public int F2; }
+    [Miss] public class Cyclic { public int X { get; set; } public Cyclic? Self { get; set; } public List<Cyclic>? All { get; set; } }
+    public class WithMissingMember { public MissingType? Value { get; set; } }
+
+    [Miss]
+    public class Told : IJsonOnDeserializing, IJsonOnDeserialized, IJsonOnSerializing, IJsonOnSerialized
+    {
+        public string Log { get; set; } = "";
+        public void OnDeserializing() => Log += "a";
+        public void OnDeserialized() => Log += "b";
+        public void OnSerializing() => Log += "c";
+        public void OnSerialized() => Log += "d";
     }
 
     [Miss] public enum OnEnum { One = 1, [Miss] Two, Minus = -1 }

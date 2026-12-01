@@ -31,6 +31,8 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
     {
         readonly CapturingLogger _logger = new();
         readonly IMcpPlugin _plugin;
+        readonly Assembly _assembly = MissingAttributePlugin.Load();
+        readonly Reflector _reflector = new();
 
         sealed class Provider : ILoggerProvider
         {
@@ -42,15 +44,14 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
 
         public MissingAttributeTests()
         {
-            var assembly = MissingAttributePlugin.Load();
             var builder = new McpPluginBuilder(new Version { Api = "1.0.0", Plugin = "1.0.0", Environment = "test" }, new Provider(_logger));
             builder.WithConfig(config => config.GenerateSkillFiles = false);
             _plugin = builder
-                .WithToolsFromAssembly(assembly)
-                .WithPromptsFromAssembly(assembly)
-                .WithResourcesFromAssembly(assembly)
-                .WithSkillsFromAssembly(assembly)
-                .Build(new Reflector());
+                .WithToolsFromAssembly(_assembly)
+                .WithPromptsFromAssembly(_assembly)
+                .WithResourcesFromAssembly(_assembly)
+                .WithSkillsFromAssembly(_assembly)
+                .Build(_reflector);
         }
 
         public void Dispose() => _plugin.Dispose();
@@ -160,5 +161,51 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
 
             _logger.Warnings.ShouldNotContain(x => x.Contains("Missing.Skills") || x.Contains("Missing.Prompts") || x.Contains("Missing.Resources"));
         }
+
+        // As of the same type without the missing attribute.
+        [Theory]
+        [InlineData("WithRest", """{"X":1,"Y":2}""", """{"X":1,"Y":2}""")]
+        [InlineData("WithDefault", """{"X":1}""", """{"X":1,"Kind":"Two"}""")]
+        [InlineData("WithNullable", """{"D":5}""", """{"D":5}""")]
+        [InlineData("WithNullable", """{"D":null}""", "{}")]
+        [InlineData("Throwing", "{}", "boom")]
+        [InlineData("Strict", """{"X":1,"Y":2}""", "Y")]
+        [InlineData("Strict", "{}", "JSON deserialization for type 'Missing.Strict' was missing required properties")]
+        [InlineData("Strict", "5", "could not be converted to Missing.Strict")]
+        [InlineData("Ordered", """{"D1":1,"F2":2,"B1":3,"F1":4}""", """{"D1":1,"F2":2,"B1":3,"Secret":9,"F1":4}""")]
+        [InlineData("Told", """{"Log":"0"}""", "\"0bc\"")]
+        [InlineData("Overriding", """{"over":1,"Value":2}""", """{"Value":2}""")]
+        [InlineData("WithMissingMember", "{}", "MissingAttributes")]
+        public void ReadAndWritten(string type, string json, string expected)
+        {
+            string result;
+            try { result = Write(System.Text.Json.JsonSerializer.Deserialize(json, Type(type), _reflector.JsonSerializerOptions)!); }
+            catch (Exception ex) { result = ex.Message; }
+            result.ShouldContain(expected);
+        }
+
+        [Fact]
+        public void AnInterfaceIsWrittenWithTheMembersItInherits()
+            => Compact(System.Text.Json.JsonSerializer.Serialize(Activator.CreateInstance(Type("Derived")), Type("IDerived"), _reflector.JsonSerializerOptions)).ShouldBe("""{"B":2,"A":1}""");
+
+        [Fact]
+        public void ACycleIsNull()
+        {
+            var type = Type("Cyclic");
+            dynamic value = Activator.CreateInstance(type)!;
+            value.Self = value;
+            Write((object)value).ShouldBe("""{"X":0,"Self":null}""");
+            value.Self = null;
+            var all = (System.Collections.IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(type))!;
+            all.Add(value);
+            value.All = (dynamic)all;
+            Write((object)value).ShouldBe("""{"X":0,"All":[null]}""");
+        }
+
+        Type Type(string name) => _assembly.GetType("Missing." + name, throwOnError: true)!;
+
+        string Write(object value) => Compact(System.Text.Json.JsonSerializer.Serialize(value, value.GetType(), _reflector.JsonSerializerOptions));
+
+        static string Compact(string json) => JsonNode.Parse(json)!.ToJsonString();
     }
 }

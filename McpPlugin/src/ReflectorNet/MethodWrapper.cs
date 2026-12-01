@@ -276,20 +276,12 @@ namespace com.IvanMurzak.ReflectorNet
             return finalParameters;
         }
 
-        // The default of a nullable enum is reported as its underlying number.
-        private static object? DefaultValue(ParameterInfo parameter)
-        {
-            var value = LoadedAttributes.DefaultValue(parameter);
-            var type = Nullable.GetUnderlyingType(parameter.ParameterType);
-            return value != null && type is { IsEnum: true } && !type.IsInstanceOfType(value) ? Enum.ToObject(type, value) : value;
-        }
-
         protected virtual object? GetDefaultParameterValue(Reflector reflector, ParameterInfo methodParameter)
         {
             if (LoadedAttributes.HasDefaultValue(methodParameter))
             {
                 // Use the default value if no value is provided
-                return DefaultValue(methodParameter);
+                return LoadedAttributes.DefaultValue(methodParameter);
             }
             else if (MethodUtils.IsCancellationToken(methodParameter))
             {
@@ -432,7 +424,7 @@ namespace com.IvanMurzak.ReflectorNet
             else if (LoadedAttributes.HasDefaultValue(parameter))
             {
                 // Use the default value if no value is provided
-                return DefaultValue(parameter);
+                return LoadedAttributes.DefaultValue(parameter);
             }
             else
             {
