@@ -11,6 +11,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
+using com.IvanMurzak.ReflectorNet.Json;
 using com.IvanMurzak.McpPlugin.Common;
 using com.IvanMurzak.McpPlugin.Server.Tools;
 using com.IvanMurzak.McpPlugin.Tests.Golden;
@@ -54,7 +55,7 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests.Golden
             var golden = new GoldenFile();
             var options = new JsonHubProtocolOptions();
             SignalR_JsonConfiguration.ConfigureJsonSerializer(new Reflector(), options);
-            golden.Line("converters " + string.Join(",", options.PayloadSerializerOptions.Converters.Select(c => c.GetType().Name)));
+            golden.Line("converters " + string.Join(",", options.PayloadSerializerOptions.Converters.Select(c => (c is TypedScalarJsonConverter typed ? typed.Scalar : c).GetType().Name)));
             SignalRGolden.Write(golden, options.PayloadSerializerOptions);
             golden.Check("server-signalr");
         }

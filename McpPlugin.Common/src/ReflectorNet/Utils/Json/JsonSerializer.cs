@@ -108,10 +108,12 @@ namespace com.IvanMurzak.ReflectorNet.Utils
                     new MethodDataConverter()
                 }
             };
+#if NET8_0_OR_GREATER
             var converters = jsonSerializerOptions.Converters;
             for (var i = 0; i < converters.Count; i++)
                 if (converters[i] is ScalarJsonConverter scalar)
                     converters[i] = new TypedScalarJsonConverter(scalar);
+#endif
         }
 
         /// <summary>
@@ -143,7 +145,7 @@ namespace com.IvanMurzak.ReflectorNet.Utils
             foreach (var converter in jsonSerializerOptions.Converters)
             {
                 if (converter.CanConvert(type))
-                    return converter;
+                    return converter is TypedScalarJsonConverter typed ? typed.Scalar : converter;
             }
             return null;
         }

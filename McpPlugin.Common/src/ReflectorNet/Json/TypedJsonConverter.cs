@@ -32,49 +32,38 @@ namespace com.IvanMurzak.ReflectorNet.Json
 #if NET8_0_OR_GREATER
             if (type != typeof(object) && RuntimeFeature.IsDynamicCodeSupported)
             {
-                var typed = converter is IJsonSchemaConverter ? typeof(TypedWithSchema<>) : typeof(Typed<>);
-                return (JsonConverter)Activator.CreateInstance(typed.MakeGenericType(type), converter)!;
+                var typed = converter is IJsonSchemaConverter ? typeof(TypedWithSchema<,>) : typeof(Typed<,>);
+                return (JsonConverter)Activator.CreateInstance(typed.MakeGenericType(type, converter.HandleNull ? typeof(HandlesNull) : typeof(LeavesNull)), converter)!;
             }
 #endif
             return converter;
         }
 
 #if NET8_0_OR_GREATER
-        private class Typed<T> : JsonConverter<T>
+        // HandleNull as types: the base constructor asks for it, before there is a converter to ask. False is said too: not the default of T.
+        private sealed class HandlesNull { }
+        private sealed class LeavesNull { }
+
+        private class Typed<T, TNull> : JsonConverter<T>
         {
             private readonly JsonConverter<object?> _converter;
 
             public Typed(JsonConverter<object?> converter) { _converter = converter; }
 
-            // The base constructor asks, before there is a converter to ask: what it says of null is done below.
-            public override bool HandleNull => true;
+            public override bool HandleNull => typeof(TNull) == typeof(HandlesNull);
 
-            public override T? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-            {
-                if (reader.TokenType != JsonTokenType.Null || _converter.HandleNull) return Unbox(_converter.Read(ref reader, typeToConvert, options));
-                return default(T) == null ? default : throw new JsonException(); // the message is System.Text.Json's own
-            }
-
-            public override void Write(Utf8JsonWriter writer, T value, JsonSerializerOptions options)
-            {
-                if (value == null && !_converter.HandleNull) writer.WriteNullValue();
-                else _converter.Write(writer, value, options);
-            }
-
+            public override T? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) => Unbox(_converter.Read(ref reader, typeToConvert, options));
+            public override void Write(Utf8JsonWriter writer, T value, JsonSerializerOptions options) => _converter.Write(writer, value, options);
             public override T ReadAsPropertyName(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) => Unbox(_converter.ReadAsPropertyName(ref reader, typeToConvert, options))!;
             public override void WriteAsPropertyName(Utf8JsonWriter writer, T value, JsonSerializerOptions options) => _converter.WriteAsPropertyName(writer, value!, options);
 
-            // As System.Text.Json does for a converter over object.
-            private static T? Unbox(object? value) => value switch
-            {
-                T typed => typed,
-                null when default(T) == null => default,
-                null => throw new InvalidOperationException($"Unable to assign 'null' to the property or collection element of type '{typeof(T)}'."),
-                _ => throw new InvalidCastException($"Unable to assign value of type '{value.GetType()}' to the property or collection element of type '{typeof(T)}'."),
-            };
+            // The text is System.Text.Json's own for a converter over object.
+            private static T? Unbox(object? value) => value == null && default(T) != null
+                ? throw new InvalidOperationException($"Unable to assign 'null' to the property or field of type '{typeof(T)}'.")
+                : (T?)value;
         }
 
-        private sealed class TypedWithSchema<T> : Typed<T>, IJsonSchemaConverter
+        private sealed class TypedWithSchema<T, TNull> : Typed<T, TNull>, IJsonSchemaConverter
         {
             private readonly IJsonSchemaConverter _schema;
 

@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using com.IvanMurzak.ReflectorNet.Json;
 using JsonSerializer = System.Text.Json.JsonSerializer;
 using Xunit;
 using Xunit.Abstractions;
@@ -71,6 +72,16 @@ namespace com.IvanMurzak.ReflectorNet.Tests.JsonConverterTests
             if (!type.IsValueType) return;
             var nullable = typeof(Nullable<>).MakeGenericType(type);
             Assert.IsAssignableFrom(typeof(JsonConverter<>).MakeGenericType(nullable), options.GetConverter(nullable));
+        }
+
+        public record Count(int V);
+
+        [Fact]
+        public void WhatIsSaidOfNull_IsOfTheValuesType()
+        {
+            var refusal = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Count>("{\"V\":null}", new Reflector().JsonSerializerOptions));
+            Assert.Contains("could not be converted to System.Int32", refusal.Message);
+            Assert.IsType<EnumJsonConverter>(new Reflector().JsonSerializer.GetJsonConverter(typeof(DayOfWeek)));
         }
 
         [Fact]

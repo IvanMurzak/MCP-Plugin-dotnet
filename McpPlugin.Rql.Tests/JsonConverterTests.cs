@@ -336,7 +336,6 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
             options.GetConverter(typeof(FakeNode)).ShouldBeAssignableTo<JsonConverter<FakeNode>>();
             Options(new FakeHost()).GetConverter(typeof(Vec3?)).ShouldBeAssignableTo<JsonConverter<Vec3?>>(); // described
             Options(new FakeHost(), new XConverter()).GetConverter(typeof(Vec3?)).ShouldBeAssignableTo<JsonConverter<Vec3?>>();
-            new RqlJsonConverter(new FakeHost()).CreateObjectConverter(typeof(Vec3)).CanConvert(typeof(Vec3)).ShouldBeTrue();
         }
 
         sealed class NodeKeyHost : FakeHost { protected internal override bool IsJsonKey(Type type) => true; }

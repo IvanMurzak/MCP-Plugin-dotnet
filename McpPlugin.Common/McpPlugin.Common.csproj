@@ -4,6 +4,7 @@
     <InternalsVisibleTo Include="McpPlugin" />
     <InternalsVisibleTo Include="McpPlugin.Tests" />
     <InternalsVisibleTo Include="McpPlugin.Common.Tests" />
+    <InternalsVisibleTo Include="McpPlugin.Server.Tests" />
   </ItemGroup>
 
   <PropertyGroup>
