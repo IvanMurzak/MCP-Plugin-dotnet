@@ -1,0 +1,680 @@
+
+## String
+schema {"type":"object","properties":{"value":{"type":"string"}},"required":["value"]}
+null   <=  null
+"<not called>"   <=  0  5  1.5  -9223372036854775808
+""   <=  ""
+"true"   <=  "true"
+" 1 "   <=  " 1 "
+"-1"   <=  "-1"
+"1e2"   <=  "1e2"
+"text"   <=  "text"
+"Purple"   <=  "Purple"
+"2024-02-03T04:05:06Z"   <=  "2024-02-03T04:05:06Z"
+"04:05:06"   <=  "04:05:06"
+"https://example.com/a?b=c"   <=  "https://example.com/a?b=c"
+"System.String"   <=  "System.String"
+"9.99 EUR"   <=  "9.99 EUR"
+"[1]"   <=  [1]
+"[1,null]"   <=  [1,null]
+"[{}]"   <=  [{}]
+"[1.5]"   <=  [1.5]
+"AQID"   <=  "AQID"
+"{"X":"1","Y":2,"z":3.5}"   <=  {"X":"1","Y":2,"z":3.5}
+"{"Name":null,"Age":null}"   <=  {"Name":null,"Age":null}
+"{"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}"   <=  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}
+"{"a":1,"b":2}"   <=  {"a":1,"b":2}
+"{"k":{"Name":"n"}}"   <=  {"k":{"Name":"n"}}
+"{"Value":-1}"   <=  {"Value":-1}
+"{"Count":1,"Label":"l"}"   <=  {"Count":1,"Label":"l"}
+"{"In":{"Deep":3}}"   <=  {"In":{"Deep":3}}
+"{"x":1}"   <=  "{\"x\":1}"
+"{"x":"bad"}"   <=  {"x":"bad"}
+"{"Message":"m","Depth":2,"Type":"Error"}"   <=  {"Message":"m","Depth":2,"Type":"Error"}
+
+## Boolean
+schema {"type":"object","properties":{"value":{"type":"boolean"}},"required":["value"]}
+"<not called>"   <=  null  1.5  -9223372036854775808  ""  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+false   <=  0
+true   <=  5  "true"
+
+## Char
+schema {"type":"object","properties":{"value":{"type":"string"}},"required":["value"]}
+"<not called>"   <=  null  1.5  -9223372036854775808  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+'\0'   <=  0  ""
+''   <=  5
+
+## Byte
+schema {"type":"object","properties":{"value":{"type":"integer"}},"required":["value"]}
+"<not called>"   <=  null  1.5  -9223372036854775808  ""  "true"  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+Byte 0   <=  0
+Byte 5   <=  5
+Byte 1   <=  " 1 "
+
+## SByte
+schema {"type":"object","properties":{"value":{"type":"integer"}},"required":["value"]}
+"<not called>"   <=  null  1.5  -9223372036854775808  ""  "true"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+SByte 0   <=  0
+SByte 5   <=  5
+SByte 1   <=  " 1 "
+SByte -1   <=  "-1"
+
+## Int16
+schema {"type":"object","properties":{"value":{"type":"integer"}},"required":["value"]}
+"<not called>"   <=  null  1.5  -9223372036854775808  ""  "true"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+Int16 0   <=  0
+Int16 5   <=  5
+Int16 1   <=  " 1 "
+Int16 -1   <=  "-1"
+
+## UInt16
+schema {"type":"object","properties":{"value":{"type":"integer"}},"required":["value"]}
+"<not called>"   <=  null  1.5  -9223372036854775808  ""  "true"  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+UInt16 0   <=  0
+UInt16 5   <=  5
+UInt16 1   <=  " 1 "
+
+## Int32
+schema {"type":"object","properties":{"value":{"type":"integer"}},"required":["value"]}
+"<not called>"   <=  null  1.5  -9223372036854775808  ""  "true"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+Int32 0   <=  0
+Int32 5   <=  5
+Int32 1   <=  " 1 "
+Int32 -1   <=  "-1"
+
+## UInt32
+schema {"type":"object","properties":{"value":{"type":"integer"}},"required":["value"]}
+"<not called>"   <=  null  1.5  -9223372036854775808  ""  "true"  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+UInt32 0   <=  0
+UInt32 5   <=  5
+UInt32 1   <=  " 1 "
+
+## Int64
+schema {"type":"object","properties":{"value":{"type":"integer"}},"required":["value"]}
+"<not called>"   <=  null  1.5  ""  "true"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+Int64 0   <=  0
+Int64 5   <=  5
+Int64 -9223372036854775808   <=  -9223372036854775808
+Int64 1   <=  " 1 "
+Int64 -1   <=  "-1"
+
+## UInt64
+schema {"type":"object","properties":{"value":{"type":"integer"}},"required":["value"]}
+"<not called>"   <=  null  1.5  -9223372036854775808  ""  "true"  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+UInt64 0   <=  0
+UInt64 5   <=  5
+UInt64 1   <=  " 1 "
+
+## Single
+schema {"type":"object","properties":{"value":{"type":"number"}},"required":["value"]}
+"<not called>"   <=  null  ""  "true"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+Single 0   <=  0
+Single 5   <=  5
+Single 1.5   <=  1.5
+Single -9.223372E+18   <=  -9223372036854775808
+Single 1   <=  " 1 "
+Single -1   <=  "-1"
+Single 100   <=  "1e2"
+
+## Double
+schema {"type":"object","properties":{"value":{"type":"number"}},"required":["value"]}
+"<not called>"   <=  null  ""  "true"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+Double 0   <=  0
+Double 5   <=  5
+Double 1.5   <=  1.5
+Double -9.223372036854776E+18   <=  -9223372036854775808
+Double 1   <=  " 1 "
+Double -1   <=  "-1"
+Double 100   <=  "1e2"
+
+## Decimal
+schema {"type":"object","properties":{"value":{"type":"number"}},"required":["value"]}
+"<not called>"   <=  null  ""  "true"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+Decimal 0   <=  0
+Decimal 5   <=  5
+Decimal 1.5   <=  1.5
+Decimal -9223372036854775808   <=  -9223372036854775808
+Decimal 1   <=  " 1 "
+Decimal -1   <=  "-1"
+
+## Half
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/System.Half"}},"$defs":{"System.Half":{"type":"object","properties":{"BiasedExponent":{"type":"integer"},"Exponent":{"type":"integer"},"Significand":{"type":"integer"},"TrailingSignificand":{"type":"integer"}}}},"required":["value"]}
+"<not called>"   <=  null  -9223372036854775808  ""  "true"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+Half 0   <=  0
+Half 5   <=  5
+Half 1.5   <=  1.5
+Half 1   <=  " 1 "
+Half -1   <=  "-1"
+Half 100   <=  "1e2"
+
+## IntPtr
+schema {"type":"object","properties":{"value":{"type":"string"}},"required":["value"]}
+"<not called>"   <=  null  1.5  ""  "true"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+IntPtr 0   <=  0
+IntPtr 5   <=  5
+IntPtr -9223372036854775808   <=  -9223372036854775808
+IntPtr 1   <=  " 1 "
+IntPtr -1   <=  "-1"
+
+## UIntPtr
+schema {"type":"object","properties":{"value":{"type":"string"}},"required":["value"]}
+"<not called>"   <=  null  1.5  -9223372036854775808  ""  "true"  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+UIntPtr 0   <=  0
+UIntPtr 5   <=  5
+UIntPtr 1   <=  " 1 "
+
+## DateTime
+schema {"type":"object","properties":{"value":{"type":"string","format":"date-time"}},"required":["value"]}
+"<not called>"   <=  null  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+DateTime 1970-01-01T00:00:00.0000000 Unspecified   <=  0
+DateTime 1970-01-01T00:00:00.0050000 Unspecified   <=  5
+DateTime 2024-02-03T04:05:06.0000000Z Utc   <=  "2024-02-03T04:05:06Z"
+
+## DateTimeOffset
+schema {"type":"object","properties":{"value":{"type":"string","format":"date-time"}},"required":["value"]}
+"<not called>"   <=  null  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+DateTimeOffset 1970-01-01T00:00:00.0000000+00:00   <=  0
+DateTimeOffset 1970-01-01T00:00:00.0050000+00:00   <=  5
+DateTimeOffset 2024-02-03T04:05:06.0000000+00:00   <=  "2024-02-03T04:05:06Z"
+
+## DateOnly
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/System.DateOnly"}},"$defs":{"System.DateOnly":{"type":"object","properties":{"Year":{"type":"integer"},"Month":{"type":"integer"},"Day":{"type":"integer"},"DayOfWeek":{"type":"string","enum":["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]},"DayOfYear":{"type":"integer"},"DayNumber":{"type":"integer"}}}},"required":["value"]}
+"<not called>"   <=  null  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+
+## TimeOnly
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/System.TimeOnly"}},"$defs":{"System.TimeOnly":{"type":"object","properties":{"Hour":{"type":"integer"},"Minute":{"type":"integer"},"Second":{"type":"integer"},"Millisecond":{"type":"integer"},"Microsecond":{"type":"integer"},"Nanosecond":{"type":"integer"},"Ticks":{"type":"integer"}}}},"required":["value"]}
+"<not called>"   <=  null  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+
+## TimeSpan
+schema {"type":"object","properties":{"value":{"type":"string"}},"required":["value"]}
+"<not called>"   <=  null  1.5  ""  "true"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+TimeSpan 00:00:00   <=  0
+TimeSpan 00:00:00.0000005   <=  5
+TimeSpan -10675199.02:48:05.4775808   <=  -9223372036854775808
+TimeSpan 1.00:00:00   <=  " 1 "
+TimeSpan -1.00:00:00   <=  "-1"
+TimeSpan 04:05:06   <=  "04:05:06"
+
+## Guid
+schema {"type":"object","properties":{"value":{"type":"string","format":"uuid"}},"required":["value"]}
+"<not called>"   <=  null  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+
+## Uri
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/System.Uri"}},"$defs":{"System.UriParser":{"type":"object","properties":{"SchemeName":{"type":"string"},"DefaultPort":{"type":"integer"},"Flags":{"type":"string","enum":["None","MustHaveAuthority","OptionalAuthority","MayHaveUserInfo","MayHavePort","MayHavePath","MayHaveQuery","MayHaveFragment","AllowEmptyHost","AllowUncHost","AllowDnsHost","AllowIPv4Host","AllowIPv6Host","AllowAnInternetHost","AllowAnyOtherHost","FileLikeUri","MailToLikeUri","V1_UnknownUri","SimpleUserSyntax","BuiltInSyntax","ParserSchemeOnly","AllowDOSPath","PathIsRooted","ConvertPathSlashes","CompressPath","CanonicalizeAsFilePath","UnEscapeDotsAndSlashes","AllowIdn","AllowIriParsing"]},"IsSimple":{"type":"boolean"}}},"System.String-1":{"type":"array","items":{"type":"string"}},"System.Uri":{"type":"object","properties":{"IsImplicitFile":{"type":"boolean"},"IsUncOrDosPath":{"type":"boolean"},"IsDosPath":{"type":"boolean"},"IsUncPath":{"type":"boolean"},"IsUnixPath":{"type":"boolean"},"HostType":{"type":"string","enum":["Zero","Zero","SchemeNotCanonical","UserNotCanonical","HostNotCanonical","PortNotCanonical","PathNotCanonical","QueryNotCanonical","FragmentNotCanonical","CannotDisplayCanonical","E_UserNotCanonical","E_HostNotCanonical","E_PortNotCanonical","E_PathNotCanonical","E_QueryNotCanonical","E_FragmentNotCanonical","E_CannotDisplayCanonical","ShouldBeCompressed","FirstSlashAbsent","BackslashInPath","IndexMask","IPv6HostType","IPv4HostType","DnsHostType","UncHostType","BasicHostType","UnusedHostType","HostTypeMask","HostTypeMask","UserEscaped","AuthorityFound","HasUserInfo","LoopbackHost","NotDefaultPort","UserDrivenParsing","CanonicalDnsHost","ErrorOrParsingRecursion","DosPath","UncPath","ImplicitFile","MinimalUriInfoSet","AllUriInfoSet","IdnHost","HasUnicode","HostUnicodeNormalized","RestUnicodeNormalized","UnicodeHost","IntranetUri","UserIriCanonical","PathIriCanonical","QueryIriCanonical","FragmentIriCanonical","IriCanonical","UnixPath","DisablePathAndQueryCanonicalization","CustomParser_ParseMinimalAlreadyCalled","Debug_LeftConstructor"]},"Syntax":{"$ref":"#/$defs/System.UriParser"},"IsNotAbsoluteUri":{"type":"boolean"},"IriParsing":{"type":"boolean"},"DisablePathAndQueryCanonicalization":{"type":"boolean"},"UserDrivenParsing":{"type":"boolean"},"SecuredPathIndex":{"type":"integer"},"AbsolutePath":{"type":"string"},"PrivateAbsolutePath":{"type":"string"},"AbsoluteUri":{"type":"string"},"LocalPath":{"type":"string"},"Authority":{"type":"string"},"HostNameType":{"type":"string","enum":["Unknown","Basic","Dns","IPv4","IPv6"]},"IsDefaultPort":{"type":"boolean"},"IsFile":{"type":"boolean"},"IsLoopback":{"type":"boolean"},"PathAndQuery":{"type":"string"},"Segments":{"$ref":"#/$defs/System.String-1"},"IsUnc":{"type":"boolean"},"Host":{"type":"string"},"Port":{"type":"integer"},"Query":{"type":"string"},"Fragment":{"type":"string"},"Scheme":{"type":"string"},"OriginalString":{"type":"string"},"DnsSafeHost":{"type":"string"},"IdnHost":{"type":"string"},"IsAbsoluteUri":{"type":"boolean"},"UserEscaped":{"type":"boolean"},"UserInfo":{"type":"string"}}}},"required":["value"]}
+null   <=  null  ""
+"<not called>"   <=  0  5  1.5  -9223372036854775808  "true"  " 1 "  "-1"  "1e2"  [1]  [1,null]  [{}]  [1.5]  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+Uri text   <=  "text"
+Uri Purple   <=  "Purple"
+Uri 2024-02-03T04:05:06Z   <=  "2024-02-03T04:05:06Z"
+Uri 04:05:06   <=  "04:05:06"
+Uri https://example.com/a?b=c   <=  "https://example.com/a?b=c"
+Uri System.String   <=  "System.String"
+Uri 9.99 EUR   <=  "9.99 EUR"
+Uri AQID   <=  "AQID"
+
+## Version
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/System.Version"}},"$defs":{"System.Version":{"type":"string"}},"required":["value"]}
+null   <=  null  ""
+"<not called>"   <=  0  5  1.5  -9223372036854775808  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+
+## BigInteger
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/System.Numerics.BigInteger"}},"$defs":{"System.Numerics.BigInteger":{"type":"string","description":"A large integer represented as a string"}},"required":["value"]}
+BigInteger 0   <=  null  0
+BigInteger 5   <=  5
+"<not called>"   <=  1.5  ""  "true"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+BigInteger -9223372036854775808   <=  -9223372036854775808
+BigInteger 1   <=  " 1 "
+BigInteger -1   <=  "-1"
+
+## Complex
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/System.Numerics.Complex"}},"$defs":{"System.Numerics.Complex":{"type":"object","properties":{"real":{"type":"number"},"imaginary":{"type":"number"}},"required":["real","imaginary"]}},"required":["value"]}
+"<not called>"   <=  null  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+
+## IPAddress
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/System.Net.IPAddress"}},"$defs":{"System.Net.IPAddress":{"type":"string","format":"ipv4-or-ipv6"}},"required":["value"]}
+null   <=  null
+"<not called>"   <=  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+
+## IPEndPoint
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/System.Net.IPEndPoint"}},"$defs":{"System.Net.IPEndPoint":{"type":"object","properties":{"address":{"$ref":"#/$defs/System.Net.IPAddress"},"port":{"type":"integer","minimum":0,"maximum":65535}},"required":["address","port"]}},"required":["value"]}
+null   <=  null
+"<not called>"   <=  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+
+## Color
+schema {"type":"object","properties":{"value":{"type":"string","enum":["Red","Green","Blue"]}},"required":["value"]}
+"<not called>"   <=  null  1.5  -9223372036854775808  ""  "true"  " 1 "  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+Color.Red   <=  0
+Color.Green   <=  5
+Color.Blue   <=  "-1"
+
+## Sides
+schema {"type":"object","properties":{"value":{"type":"string","enum":["None","Left","Right","Both"],"description":"Which sides"}},"required":["value"]}
+"<not called>"   <=  null  5  1.5  -9223372036854775808  ""  "true"  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+Sides.None   <=  0
+Sides.Left   <=  " 1 "
+
+## Big
+schema {"type":"object","properties":{"value":{"type":"string","enum":["Zero","Max"]}},"required":["value"]}
+"<not called>"   <=  null  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+Big.Zero   <=  0
+
+## Nullable<Boolean>
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/System.Boolean"}},"$defs":{"System.Boolean":{"type":"boolean"}}}
+null   <=  null
+false   <=  0
+true   <=  5  "true"
+"<not called>"   <=  1.5  -9223372036854775808  ""  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+
+## Nullable<Int32>
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/System.Int32"}},"$defs":{"System.Int32":{"type":"integer"}}}
+null   <=  null
+Int32 0   <=  0
+Int32 5   <=  5
+"<not called>"   <=  1.5  -9223372036854775808  ""  "true"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+Int32 1   <=  " 1 "
+Int32 -1   <=  "-1"
+
+## Nullable<Int64>
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/System.Int64"}},"$defs":{"System.Int64":{"type":"integer"}}}
+null   <=  null
+Int64 0   <=  0
+Int64 5   <=  5
+"<not called>"   <=  1.5  ""  "true"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+Int64 -9223372036854775808   <=  -9223372036854775808
+Int64 1   <=  " 1 "
+Int64 -1   <=  "-1"
+
+## Nullable<Single>
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/System.Single"}},"$defs":{"System.Single":{"type":"number"}}}
+null   <=  null
+Single 0   <=  0
+Single 5   <=  5
+Single 1.5   <=  1.5
+Single -9.223372E+18   <=  -9223372036854775808
+"<not called>"   <=  ""  "true"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+Single 1   <=  " 1 "
+Single -1   <=  "-1"
+Single 100   <=  "1e2"
+
+## Nullable<Decimal>
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/System.Decimal"}},"$defs":{"System.Decimal":{"type":"number"}}}
+null   <=  null
+Decimal 0   <=  0
+Decimal 5   <=  5
+Decimal 1.5   <=  1.5
+Decimal -9223372036854775808   <=  -9223372036854775808
+"<not called>"   <=  ""  "true"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+Decimal 1   <=  " 1 "
+Decimal -1   <=  "-1"
+
+## Nullable<DateTime>
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/System.DateTime"}},"$defs":{"System.DateTime":{"type":"string","format":"date-time"}}}
+null   <=  null
+DateTime 1970-01-01T00:00:00.0000000 Unspecified   <=  0
+DateTime 1970-01-01T00:00:00.0050000 Unspecified   <=  5
+"<not called>"   <=  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+DateTime 2024-02-03T04:05:06.0000000Z Utc   <=  "2024-02-03T04:05:06Z"
+
+## Nullable<Guid>
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/System.Guid"}},"$defs":{"System.Guid":{"type":"string","format":"uuid"}}}
+null   <=  null
+"<not called>"   <=  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+
+## Nullable<TimeSpan>
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/System.TimeSpan"}},"$defs":{"System.TimeSpan":{"type":"string"}}}
+null   <=  null
+TimeSpan 00:00:00   <=  0
+TimeSpan 00:00:00.0000005   <=  5
+"<not called>"   <=  1.5  ""  "true"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+TimeSpan -10675199.02:48:05.4775808   <=  -9223372036854775808
+TimeSpan 1.00:00:00   <=  " 1 "
+TimeSpan -1.00:00:00   <=  "-1"
+TimeSpan 04:05:06   <=  "04:05:06"
+
+## Nullable<Color>
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Color"}},"$defs":{"com.IvanMurzak.McpPlugin.Tests.Golden.Color":{"type":"string","enum":["Red","Green","Blue"]}}}
+null   <=  null
+Color.Red   <=  0
+Color.Green   <=  5
+"<not called>"   <=  1.5  -9223372036854775808  ""  "true"  " 1 "  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+Color.Blue   <=  "-1"
+
+## Nullable<Vec3>
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Vec3"}},"$defs":{"com.IvanMurzak.McpPlugin.Tests.Golden.Vec3":{"type":"object","properties":{"x":{"type":"number"},"y":{"type":"number"},"z":{"type":"number"},"Length":{"type":"number"}}}}}
+null   <=  null
+"<not called>"   <=  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"x":"bad"}
+Vec3{Length=Single 4.1533117, x=Single 1, y=Single 2, z=Single 3.5}   <=  {"X":"1","Y":2,"z":3.5}
+Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0}   <=  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  {"Message":"m","Depth":2,"Type":"Error"}
+Vec3{Length=Single 1, x=Single 1, y=Single 0, z=Single 0}   <=  "{\"x\":1}"
+
+## Nullable<Char>
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/System.Char"}},"$defs":{"System.Char":{"type":"string"}}}
+null   <=  null  ""
+'\0'   <=  0
+''   <=  5
+"<not called>"   <=  1.5  -9223372036854775808  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+
+## Nullable<Wrapped>
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Wrapped"}},"$defs":{"com.IvanMurzak.McpPlugin.Tests.Golden.Wrapped":{"type":"object","properties":{"Value":{"type":"integer"}}}}}
+null   <=  null
+"<not called>"   <=  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"
+Wrapped{Value=Int32 0}   <=  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+Wrapped{Value=Int32 -1}   <=  {"Value":-1}
+
+## Vec3
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Vec3"}},"$defs":{"com.IvanMurzak.McpPlugin.Tests.Golden.Vec3":{"type":"object","properties":{"x":{"type":"number"},"y":{"type":"number"},"z":{"type":"number"},"Length":{"type":"number"}}}},"required":["value"]}
+"<not called>"   <=  null  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"x":"bad"}
+Vec3{Length=Single 4.1533117, x=Single 1, y=Single 2, z=Single 3.5}   <=  {"X":"1","Y":2,"z":3.5}
+Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0}   <=  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  {"Message":"m","Depth":2,"Type":"Error"}
+Vec3{Length=Single 1, x=Single 1, y=Single 0, z=Single 0}   <=  "{\"x\":1}"
+
+## Frozen
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Frozen"}},"$defs":{"com.IvanMurzak.McpPlugin.Tests.Golden.Frozen":{"type":"object","properties":{"A":{"type":"integer"},"B":{"type":"string"}}}},"required":["value"]}
+"<not called>"   <=  null  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"
+Frozen{A=Int32 0, B=null}   <=  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+
+## Wrapped
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Wrapped"}},"$defs":{"com.IvanMurzak.McpPlugin.Tests.Golden.Wrapped":{"type":"object","properties":{"Value":{"type":"integer"}}}},"required":["value"]}
+"<not called>"   <=  null  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"
+Wrapped{Value=Int32 0}   <=  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+Wrapped{Value=Int32 -1}   <=  {"Value":-1}
+
+## Person
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Person","description":"A person"}},"$defs":{"com.IvanMurzak.McpPlugin.Tests.Golden.Address":{"type":"object","properties":{"Street":{"type":"string"},"Number":{"type":"integer"},"City":{"type":"string"}},"required":["Street","City"]},"System.Collections.Generic.List(System.String)":{"type":"array","items":{"type":"string"}},"com.IvanMurzak.McpPlugin.Tests.Golden.Person":{"type":"object","properties":{"Nick":{"type":"string"},"Name":{"type":"string","description":"Given name"},"Age":{"type":"integer","description":"Age in years"},"Favorite":{"type":"string","enum":["Red","Green","Blue"]},"Home":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Address"},"Tags":{"$ref":"#/$defs/System.Collections.Generic.List(System.String)"},"renamed_member":{"type":"boolean"},"ReadOnly":{"type":"string"},"Internal":{"type":"integer"},"Private":{"type":"integer"}},"description":"A person"}},"required":["value"]}
+null   <=  null
+"<not called>"   <=  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"Name":null,"Age":null}
+Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="none", Nick=null, Old=null, ReadOnly="none!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]}   <=  {"X":"1","Y":2,"z":3.5}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+
+## Address
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Address"}},"$defs":{"com.IvanMurzak.McpPlugin.Tests.Golden.Address":{"type":"object","properties":{"Street":{"type":"string"},"Number":{"type":"integer"},"City":{"type":"string"}},"required":["Street","City"]}},"required":["value"]}
+null   <=  null
+"<not called>"   <=  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+
+## Node
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Node"}},"$defs":{"com.IvanMurzak.McpPlugin.Tests.Golden.Node":{"type":"object","properties":{"Id":{"type":"string"},"Next":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Node"},"Children":{"$ref":"#/$defs/System.Collections.Generic.List(com.IvanMurzak.McpPlugin.Tests.Golden.Node)"},"Named":{"$ref":"#/$defs/System.Collections.Generic.Dictionary(System.String,com.IvanMurzak.McpPlugin.Tests.Golden.Node)"}}},"System.Collections.Generic.List(com.IvanMurzak.McpPlugin.Tests.Golden.Node)":{"type":"array","items":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Node"}},"System.Collections.Generic.Dictionary(System.String,com.IvanMurzak.McpPlugin.Tests.Golden.Node)":{"type":"object","additionalProperties":{"type":"object","properties":{"Id":{"type":"string"},"Next":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Node"},"Children":{"$ref":"#/$defs/System.Collections.Generic.List(com.IvanMurzak.McpPlugin.Tests.Golden.Node)"},"Named":{"$ref":"#/$defs/System.Collections.Generic.Dictionary(System.String,com.IvanMurzak.McpPlugin.Tests.Golden.Node)"}}}}},"required":["value"]}
+null   <=  null
+"<not called>"   <=  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"
+Node{Children=null, Id=null, Named=null, Next=null}   <=  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+Node{Children=List<Node>[Node{Children=null, Id="c", Named=null, Next=null}], Id="a", Named=Dictionary<String,Node>[KeyValuePair<String,Node>{Key="k", Value=Node{Children=null, Id="d", Named=null, Next=null}}], Next=Node{Children=null, Id="b", Named=null, Next=null}}   <=  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}
+
+## Required2
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Required2"}},"$defs":{"com.IvanMurzak.McpPlugin.Tests.Golden.Required2":{"type":"object","properties":{"Must":{"type":"string"},"MustNullable":{"type":"integer"},"May":{"type":"integer"}},"required":["Must","MustNullable"]}},"required":["value"]}
+null   <=  null
+"<not called>"   <=  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+
+## Shape
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Shape"}},"$defs":{"com.IvanMurzak.McpPlugin.Tests.Golden.Shape":{"type":"object","properties":{"Kind":{"type":"string"}}}},"required":["value"]}
+null   <=  null
+"<not called>"   <=  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+
+## Circle
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Circle"}},"$defs":{"com.IvanMurzak.McpPlugin.Tests.Golden.Circle":{"type":"object","properties":{"Radius":{"type":"number"},"Kind":{"type":"string"}}}},"required":["value"]}
+null   <=  null
+"<not called>"   <=  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"
+Circle{Kind="shape", Radius=Double 0}   <=  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+
+## IShape
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.IShape"}},"$defs":{"com.IvanMurzak.McpPlugin.Tests.Golden.IShape":{"type":"object"}},"required":["value"]}
+null   <=  null
+"<not called>"   <=  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+
+## INamedShape
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.INamedShape"}},"$defs":{"com.IvanMurzak.McpPlugin.Tests.Golden.INamedShape":{"type":"object"}},"required":["value"]}
+null   <=  null
+"<not called>"   <=  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+
+## Point
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Point"}},"$defs":{"System.Type":{"type":"string"},"com.IvanMurzak.McpPlugin.Tests.Golden.Point":{"type":"object","properties":{"EqualityContract":{"$ref":"#/$defs/System.Type"},"X":{"type":"integer"},"Y":{"type":"integer"}}}},"required":["value"]}
+null   <=  null
+"<not called>"   <=  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"x":"bad"}
+Point{X=Int32 1, Y=Int32 2}   <=  {"X":"1","Y":2,"z":3.5}
+Point{X=Int32 0, Y=Int32 3}   <=  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  {"Message":"m","Depth":2,"Type":"Error"}
+Point{X=Int32 1, Y=Int32 3}   <=  "{\"x\":1}"
+
+## Pair
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Pair"}},"$defs":{"com.IvanMurzak.McpPlugin.Tests.Golden.Pair":{"type":"object","properties":{"Key":{"type":"string"},"Value":{"type":"integer"}}}},"required":["value"]}
+"<not called>"   <=  null  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"
+Pair{Key=null, Value=null}   <=  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+Pair{Key=null, Value=Int32 -1}   <=  {"Value":-1}
+
+## NoDefaultCtor
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.NoDefaultCtor"}},"$defs":{"com.IvanMurzak.McpPlugin.Tests.Golden.NoDefaultCtor":{"type":"object","properties":{"Count":{"type":"integer"},"Label":{"type":"string"}}}},"required":["value"]}
+null   <=  null
+"<not called>"   <=  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"
+NoDefaultCtor{Count=Int32 0, Label=null}   <=  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+NoDefaultCtor{Count=Int32 1, Label="l"}   <=  {"Count":1,"Label":"l"}
+
+## Generic<Int32>
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Generic(System.Int32)"}},"$defs":{"System.Collections.Generic.List(System.Int32)":{"type":"array","items":{"type":"integer"}},"com.IvanMurzak.McpPlugin.Tests.Golden.Generic(System.Int32)":{"type":"object","properties":{"Value":{"type":"integer"},"Items":{"$ref":"#/$defs/System.Collections.Generic.List(System.Int32)"}}}},"required":["value"]}
+null   <=  null
+"<not called>"   <=  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"
+Generic<Int32>{Items=null, Value=Int32 0}   <=  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+Generic<Int32>{Items=null, Value=Int32 -1}   <=  {"Value":-1}
+
+## Generic<Person>
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Generic(com.IvanMurzak.McpPlugin.Tests.Golden.Person)"}},"$defs":{"com.IvanMurzak.McpPlugin.Tests.Golden.Person":{"type":"object","properties":{"Nick":{"type":"string"},"Name":{"type":"string","description":"Given name"},"Age":{"type":"integer","description":"Age in years"},"Favorite":{"type":"string","enum":["Red","Green","Blue"]},"Home":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Address"},"Tags":{"$ref":"#/$defs/System.Collections.Generic.List(System.String)"},"renamed_member":{"type":"boolean"},"ReadOnly":{"type":"string"},"Internal":{"type":"integer"},"Private":{"type":"integer"}},"description":"A person"},"com.IvanMurzak.McpPlugin.Tests.Golden.Address":{"type":"object","properties":{"Street":{"type":"string"},"Number":{"type":"integer"},"City":{"type":"string"}},"required":["Street","City"]},"System.Collections.Generic.List(System.String)":{"type":"array","items":{"type":"string"}},"System.Collections.Generic.List(com.IvanMurzak.McpPlugin.Tests.Golden.Person)":{"type":"array","items":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Person","description":"A person"}},"com.IvanMurzak.McpPlugin.Tests.Golden.Generic(com.IvanMurzak.McpPlugin.Tests.Golden.Person)":{"type":"object","properties":{"Value":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Person","description":"A person"},"Items":{"$ref":"#/$defs/System.Collections.Generic.List(com.IvanMurzak.McpPlugin.Tests.Golden.Person)"}}}},"required":["value"]}
+null   <=  null
+"<not called>"   <=  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"Value":-1}
+Generic<Person>{Items=null, Value=null}   <=  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+
+## Generic<List<Vec3>>
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Generic(System.Collections.Generic.List(com.IvanMurzak.McpPlugin.Tests.Golden.Vec3))"}},"$defs":{"System.Collections.Generic.List(com.IvanMurzak.McpPlugin.Tests.Golden.Vec3)":{"type":"array","items":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Vec3"}},"com.IvanMurzak.McpPlugin.Tests.Golden.Vec3":{"type":"object","properties":{"x":{"type":"number"},"y":{"type":"number"},"z":{"type":"number"},"Length":{"type":"number"}}},"System.Collections.Generic.List(System.Collections.Generic.List(com.IvanMurzak.McpPlugin.Tests.Golden.Vec3))":{"type":"array","items":{"$ref":"#/$defs/System.Collections.Generic.List(com.IvanMurzak.McpPlugin.Tests.Golden.Vec3)"}},"com.IvanMurzak.McpPlugin.Tests.Golden.Generic(System.Collections.Generic.List(com.IvanMurzak.McpPlugin.Tests.Golden.Vec3))":{"type":"object","properties":{"Value":{"$ref":"#/$defs/System.Collections.Generic.List(com.IvanMurzak.McpPlugin.Tests.Golden.Vec3)"},"Items":{"$ref":"#/$defs/System.Collections.Generic.List(System.Collections.Generic.List(com.IvanMurzak.McpPlugin.Tests.Golden.Vec3))"}}}},"required":["value"]}
+null   <=  null
+"<not called>"   <=  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"Value":-1}
+Generic<List<Vec3>>{Items=null, Value=null}   <=  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+
+## Outer
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Outer"}},"$defs":{"com.IvanMurzak.McpPlugin.Tests.Golden.Outer-Inner":{"type":"object","properties":{"Deep":{"type":"integer"}}},"com.IvanMurzak.McpPlugin.Tests.Golden.Outer":{"type":"object","properties":{"In":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Outer-Inner"}}}},"required":["value"]}
+null   <=  null
+"<not called>"   <=  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"
+Outer{In=null}   <=  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+Outer{In=Outer.Inner{Deep=Int32 3}}   <=  {"In":{"Deep":3}}
+
+## Outer.Inner
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Outer-Inner"}},"$defs":{"com.IvanMurzak.McpPlugin.Tests.Golden.Outer-Inner":{"type":"object","properties":{"Deep":{"type":"integer"}}}},"required":["value"]}
+null   <=  null
+"<not called>"   <=  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"
+Outer.Inner{Deep=Int32 0}   <=  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+
+## Extra
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Extra"}},"$defs":{"System.Collections.Generic.Dictionary(System.String,System.Text.Json.JsonElement)":{"type":"object","additionalProperties":{"anyOf":[{"type":"object","additionalProperties":true},{"type":"array","items":{}},{"type":"string"},{"type":"number"},{"type":"boolean"},{"type":"null"}]}},"System.Text.Json.JsonElement":{"anyOf":[{"type":"object","additionalProperties":true},{"type":"array","items":{}},{"type":"string"},{"type":"number"},{"type":"boolean"},{"type":"null"}]},"com.IvanMurzak.McpPlugin.Tests.Golden.Extra":{"type":"object","properties":{"Known":{"type":"integer"},"Rest":{"$ref":"#/$defs/System.Collections.Generic.Dictionary(System.String,System.Text.Json.JsonElement)"}}}},"required":["value"]}
+null   <=  null
+"<not called>"   <=  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"
+Extra{Known=Int32 0, Rest=Dictionary<String,JsonElement>[KeyValuePair<String,JsonElement>{Key="X", Value=json(String) "1"}, KeyValuePair<String,JsonElement>{Key="Y", Value=json(Number) 2}, KeyValuePair<String,JsonElement>{Key="z", Value=json(Number) 3.5}]}   <=  {"X":"1","Y":2,"z":3.5}
+Extra{Known=Int32 0, Rest=Dictionary<String,JsonElement>[KeyValuePair<String,JsonElement>{Key="Name", Value=json(Null) null}, KeyValuePair<String,JsonElement>{Key="Age", Value=json(Null) null}]}   <=  {"Name":null,"Age":null}
+Extra{Known=Int32 0, Rest=Dictionary<String,JsonElement>[KeyValuePair<String,JsonElement>{Key="Id", Value=json(String) "a"}, KeyValuePair<String,JsonElement>{Key="Next", Value=json(Object) {"Id":"b"}}, KeyValuePair<String,JsonElement>{Key="Children", Value=json(Array) [{"Id":"c"}]}, KeyValuePair<String,JsonElement>{Key="Named", Value=json(Object) {"k":{"Id":"d"}}}]}   <=  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}
+Extra{Known=Int32 0, Rest=Dictionary<String,JsonElement>[KeyValuePair<String,JsonElement>{Key="a", Value=json(Number) 1}, KeyValuePair<String,JsonElement>{Key="b", Value=json(Number) 2}]}   <=  {"a":1,"b":2}
+Extra{Known=Int32 0, Rest=Dictionary<String,JsonElement>[KeyValuePair<String,JsonElement>{Key="k", Value=json(Object) {"Name":"n"}}]}   <=  {"k":{"Name":"n"}}
+Extra{Known=Int32 0, Rest=Dictionary<String,JsonElement>[KeyValuePair<String,JsonElement>{Key="Value", Value=json(Number) -1}]}   <=  {"Value":-1}
+Extra{Known=Int32 0, Rest=Dictionary<String,JsonElement>[KeyValuePair<String,JsonElement>{Key="Count", Value=json(Number) 1}, KeyValuePair<String,JsonElement>{Key="Label", Value=json(String) "l"}]}   <=  {"Count":1,"Label":"l"}
+Extra{Known=Int32 0, Rest=Dictionary<String,JsonElement>[KeyValuePair<String,JsonElement>{Key="In", Value=json(Object) {"Deep":3}}]}   <=  {"In":{"Deep":3}}
+Extra{Known=Int32 0, Rest=Dictionary<String,JsonElement>[KeyValuePair<String,JsonElement>{Key="x", Value=json(Number) 1}]}   <=  "{\"x\":1}"
+Extra{Known=Int32 0, Rest=Dictionary<String,JsonElement>[KeyValuePair<String,JsonElement>{Key="x", Value=json(String) "bad"}]}   <=  {"x":"bad"}
+Extra{Known=Int32 0, Rest=Dictionary<String,JsonElement>[KeyValuePair<String,JsonElement>{Key="Message", Value=json(String) "m"}, KeyValuePair<String,JsonElement>{Key="Depth", Value=json(Number) 2}, KeyValuePair<String,JsonElement>{Key="Type", Value=json(String) "Error"}]}   <=  {"Message":"m","Depth":2,"Type":"Error"}
+
+## ThrowingSetter
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.ThrowingSetter"}},"$defs":{"com.IvanMurzak.McpPlugin.Tests.Golden.ThrowingSetter":{"type":"object","properties":{"Value":{"type":"integer"}}}},"required":["value"]}
+null   <=  null
+"<not called>"   <=  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"Value":-1}
+ThrowingSetter{Value=Int32 1}   <=  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+
+## WithObject
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.WithObject"}},"$defs":{"System.Object":{"type":"object"},"System.Text.Json.JsonElement":{"anyOf":[{"type":"object","additionalProperties":true},{"type":"array","items":{}},{"type":"string"},{"type":"number"},{"type":"boolean"},{"type":"null"}]},"System.Text.Json.Nodes.JsonNode":{"anyOf":[{"type":"object","additionalProperties":true},{"type":"array","items":{}},{"type":"string"},{"type":"number"},{"type":"boolean"},{"type":"null"}]},"System.Type":{"type":"string"},"com.IvanMurzak.McpPlugin.Tests.Golden.WithObject":{"type":"object","properties":{"Any":{"$ref":"#/$defs/System.Object"},"Json":{"$ref":"#/$defs/System.Text.Json.JsonElement"},"Node":{"$ref":"#/$defs/System.Text.Json.Nodes.JsonNode"},"Type":{"$ref":"#/$defs/System.Type"}}}},"required":["value"]}
+null   <=  null
+"<not called>"   <=  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"
+WithObject{Any=null, Json=json(Undefined) , Node=null, Type=null}   <=  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+
+## AllScalars
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.AllScalars"}},"$defs":{"System.Uri":{"type":"object","properties":{"IsImplicitFile":{"type":"boolean"},"IsUncOrDosPath":{"type":"boolean"},"IsDosPath":{"type":"boolean"},"IsUncPath":{"type":"boolean"},"IsUnixPath":{"type":"boolean"},"HostType":{"type":"string","enum":["Zero","Zero","SchemeNotCanonical","UserNotCanonical","HostNotCanonical","PortNotCanonical","PathNotCanonical","QueryNotCanonical","FragmentNotCanonical","CannotDisplayCanonical","E_UserNotCanonical","E_HostNotCanonical","E_PortNotCanonical","E_PathNotCanonical","E_QueryNotCanonical","E_FragmentNotCanonical","E_CannotDisplayCanonical","ShouldBeCompressed","FirstSlashAbsent","BackslashInPath","IndexMask","IPv6HostType","IPv4HostType","DnsHostType","UncHostType","BasicHostType","UnusedHostType","HostTypeMask","HostTypeMask","UserEscaped","AuthorityFound","HasUserInfo","LoopbackHost","NotDefaultPort","UserDrivenParsing","CanonicalDnsHost","ErrorOrParsingRecursion","DosPath","UncPath","ImplicitFile","MinimalUriInfoSet","AllUriInfoSet","IdnHost","HasUnicode","HostUnicodeNormalized","RestUnicodeNormalized","UnicodeHost","IntranetUri","UserIriCanonical","PathIriCanonical","QueryIriCanonical","FragmentIriCanonical","IriCanonical","UnixPath","DisablePathAndQueryCanonicalization","CustomParser_ParseMinimalAlreadyCalled","Debug_LeftConstructor"]},"Syntax":{"$ref":"#/$defs/System.UriParser"},"IsNotAbsoluteUri":{"type":"boolean"},"IriParsing":{"type":"boolean"},"DisablePathAndQueryCanonicalization":{"type":"boolean"},"UserDrivenParsing":{"type":"boolean"},"SecuredPathIndex":{"type":"integer"},"AbsolutePath":{"type":"string"},"PrivateAbsolutePath":{"type":"string"},"AbsoluteUri":{"type":"string"},"LocalPath":{"type":"string"},"Authority":{"type":"string"},"HostNameType":{"type":"string","enum":["Unknown","Basic","Dns","IPv4","IPv6"]},"IsDefaultPort":{"type":"boolean"},"IsFile":{"type":"boolean"},"IsLoopback":{"type":"boolean"},"PathAndQuery":{"type":"string"},"Segments":{"$ref":"#/$defs/System.String-1"},"IsUnc":{"type":"boolean"},"Host":{"type":"string"},"Port":{"type":"integer"},"Query":{"type":"string"},"Fragment":{"type":"string"},"Scheme":{"type":"string"},"OriginalString":{"type":"string"},"DnsSafeHost":{"type":"string"},"IdnHost":{"type":"string"},"IsAbsoluteUri":{"type":"boolean"},"UserEscaped":{"type":"boolean"},"UserInfo":{"type":"string"}}},"System.UriParser":{"type":"object","properties":{"SchemeName":{"type":"string"},"DefaultPort":{"type":"integer"},"Flags":{"type":"string","enum":["None","MustHaveAuthority","OptionalAuthority","MayHaveUserInfo","MayHavePort","MayHavePath","MayHaveQuery","MayHaveFragment","AllowEmptyHost","AllowUncHost","AllowDnsHost","AllowIPv4Host","AllowIPv6Host","AllowAnInternetHost","AllowAnyOtherHost","FileLikeUri","MailToLikeUri","V1_UnknownUri","SimpleUserSyntax","BuiltInSyntax","ParserSchemeOnly","AllowDOSPath","PathIsRooted","ConvertPathSlashes","CompressPath","CanonicalizeAsFilePath","UnEscapeDotsAndSlashes","AllowIdn","AllowIriParsing"]},"IsSimple":{"type":"boolean"}}},"System.String-1":{"type":"array","items":{"type":"string"}},"System.Version":{"type":"string"},"com.IvanMurzak.McpPlugin.Tests.Golden.AllScalars":{"type":"object","properties":{"U8":{"type":"integer"},"I8":{"type":"integer"},"I16":{"type":"integer"},"U16":{"type":"integer"},"I32":{"type":"integer"},"U32":{"type":"integer"},"I64":{"type":"integer"},"U64":{"type":"integer"},"F32":{"type":"number"},"F64":{"type":"number"},"Dec":{"type":"number"},"Flag":{"type":"boolean"},"Letter":{"type":"string"},"Text":{"type":"string"},"When":{"type":"string","format":"date-time"},"Offset":{"type":"string","format":"date-time"},"Span":{"type":"string"},"Id":{"type":"string","format":"uuid"},"Link":{"$ref":"#/$defs/System.Uri"},"Ver":{"$ref":"#/$defs/System.Version"}}}},"required":["value"]}
+null   <=  null
+"<not called>"   <=  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}
+AllScalars{Dec=Decimal 0, F32=Single 0, F64=Double 0, Flag=false, I16=Int16 0, I32=Int32 0, I64=Int64 0, I8=SByte 0, Id=Guid 00000000-0000-0000-0000-000000000000, Letter='\0', Link=null, Offset=DateTimeOffset 0001-01-01T00:00:00.0000000+00:00, Span=TimeSpan 00:00:00, Text=null, U16=UInt16 0, U32=UInt32 0, U64=UInt64 0, U8=Byte 0, Ver=null, When=DateTime 0001-01-01T00:00:00.0000000 Unspecified}   <=  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+
+## Temperature
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Temperature"}},"$defs":{"com.IvanMurzak.McpPlugin.Tests.Golden.Temperature":{"type":"object","properties":{"Celsius":{"type":"number"}}}},"required":["value"]}
+"<not called>"   <=  null  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+
+## Money
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Money"}},"$defs":{"com.IvanMurzak.McpPlugin.Tests.Golden.Color":{"type":"string","enum":["Red","Green","Blue"]},"com.IvanMurzak.McpPlugin.Tests.Golden.Money":{"type":"string","pattern":"^[0-9.]+ [A-Z]{3}$"}},"required":["value"]}
+null   <=  null
+"<not called>"   <=  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+Money{Amount=Decimal 9.99, Currency="EUR"}   <=  "9.99 EUR"
+
+## ValueTuple<Int32,String>
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/System.ValueTuple(System.Int32,System.String)"}},"$defs":{"System.ValueTuple(System.Int32,System.String)":{"type":"object","properties":{"Item1":{"type":"integer"},"Item2":{"type":"string"},"System.Runtime.CompilerServices.ITuple.Length":{"type":"integer"}}}},"required":["value"]}
+"<not called>"   <=  null  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"
+ValueTuple<Int32,String>{Item1=Int32 0, Item2=null}   <=  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+
+## ValueTuple<Int32,String,Boolean>
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/System.ValueTuple(System.Int32,System.String,System.Boolean)"}},"$defs":{"System.ValueTuple(System.Int32,System.String,System.Boolean)":{"type":"object","properties":{"Item1":{"type":"integer"},"Item2":{"type":"string"},"Item3":{"type":"boolean"},"System.Runtime.CompilerServices.ITuple.Length":{"type":"integer"}}}},"required":["value"]}
+"<not called>"   <=  null  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"
+ValueTuple<Int32,String,Boolean>{Item1=Int32 0, Item2=null, Item3=false}   <=  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+
+## Tuple<Int32,String>
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/System.Tuple(System.Int32,System.String)"}},"$defs":{"System.Tuple(System.Int32,System.String)":{"type":"object","properties":{"Item1":{"type":"integer"},"Item2":{"type":"string"},"System.Runtime.CompilerServices.ITuple.Length":{"type":"integer"}}}},"required":["value"]}
+null   <=  null
+"<not called>"   <=  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"
+Tuple<Int32,String>{Item1=Int32 0, Item2=null}   <=  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+
+## KeyValuePair<String,Int32>
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/System.Collections.Generic.KeyValuePair(System.String,System.Int32)"}},"$defs":{"System.Collections.Generic.KeyValuePair(System.String,System.Int32)":{"type":"object","properties":{"Key":{"type":"string"},"Value":{"type":"integer"}}}},"required":["value"]}
+"<not called>"   <=  null  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"
+KeyValuePair<String,Int32>{Key=null, Value=Int32 0}   <=  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+KeyValuePair<String,Int32>{Key=null, Value=Int32 -1}   <=  {"Value":-1}
+
+## Int32[]
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/System.Int32-1"}},"$defs":{"System.Int32-1":{"type":"array","items":{"type":"integer"}}},"required":["value"]}
+null   <=  null
+"<not called>"   <=  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+Int32[][Int32 1]   <=  [1]
+
+## String[]
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/System.String-1"}},"$defs":{"System.String-1":{"type":"array","items":{"type":"string"}}},"required":["value"]}
+null   <=  null
+"<not called>"   <=  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+
+## Int32[][]
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/System.Int32-1-1"}},"$defs":{"System.Int32-1":{"type":"array","items":{"type":"integer"}},"System.Int32-1-1":{"type":"array","items":{"$ref":"#/$defs/System.Int32-1"}}},"required":["value"]}
+null   <=  null
+"<not called>"   <=  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+
+## Int32[,]
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/System.Int32-2"}},"$defs":{"System.Int32-1":{"type":"array","items":{"type":"integer"}},"System.Int32-2":{"type":"array","items":{"type":"array","items":{"type":"integer"}}}},"required":["value"]}
+null   <=  null
+"<not called>"   <=  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+
+## Int32[,,]
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/System.Int32-3"}},"$defs":{"System.Int32-1":{"type":"array","items":{"type":"integer"}},"System.Int32-3":{"type":"array","items":{"type":"array","items":{"type":"array","items":{"type":"integer"}}}}},"required":["value"]}
+null   <=  null
+"<not called>"   <=  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+
+## Vec3[]
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Vec3-1"}},"$defs":{"com.IvanMurzak.McpPlugin.Tests.Golden.Vec3":{"type":"object","properties":{"x":{"type":"number"},"y":{"type":"number"},"z":{"type":"number"},"Length":{"type":"number"}}},"com.IvanMurzak.McpPlugin.Tests.Golden.Vec3-1":{"type":"array","items":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Vec3"}}},"required":["value"]}
+null   <=  null
+"<not called>"   <=  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+Vec3[][Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0}]   <=  [{}]
+
+## Person[]
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Person-1"}},"$defs":{"com.IvanMurzak.McpPlugin.Tests.Golden.Person":{"type":"object","properties":{"Nick":{"type":"string"},"Name":{"type":"string","description":"Given name"},"Age":{"type":"integer","description":"Age in years"},"Favorite":{"type":"string","enum":["Red","Green","Blue"]},"Home":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Address"},"Tags":{"$ref":"#/$defs/System.Collections.Generic.List(System.String)"},"renamed_member":{"type":"boolean"},"ReadOnly":{"type":"string"},"Internal":{"type":"integer"},"Private":{"type":"integer"}},"description":"A person"},"com.IvanMurzak.McpPlugin.Tests.Golden.Address":{"type":"object","properties":{"Street":{"type":"string"},"Number":{"type":"integer"},"City":{"type":"string"}},"required":["Street","City"]},"System.Collections.Generic.List(System.String)":{"type":"array","items":{"type":"string"}},"com.IvanMurzak.McpPlugin.Tests.Golden.Person-1":{"type":"array","items":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Person","description":"A person"}}},"required":["value"]}
+null   <=  null
+"<not called>"   <=  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+Person[][Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="none", Nick=null, Old=null, ReadOnly="none!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]}]   <=  [{}]
+
+## Color[]
+schema {"type":"object","properties":{"value":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Color-1"}},"$defs":{"com.IvanMurzak.McpPlugin.Tests.Golden.Color-1":{"type":"array","items":{"type":"string","enum":["Red","Green","Blue"]}}},"required":["value"]}
+null   <=  null
+"<not called>"   <=  0  5  1.5  -9223372036854775808  ""  "true"  " 1 "  "-1"  "1e2"  "text"  "Purple"  "2024-02-03T04:05:06Z"  "04:05:06"  "https://example.com/a?b=c"  "System.String"  "9.99 EUR"  [1]  [1,null]  [{}]  [1.5]  "AQID"  {"X":"1","Y":2,"z":3.5}  {"Name":null,"Age":null}  {"Id":"a","Next":{"Id":"b"},"Children":[{"Id":"c"}],"Named":{"k":{"Id":"d"}}}  {"a":1,"b":2}  {"k":{"Name":"n"}}  {"Value":-1}  {"Count":1,"Label":"l"}  {"In":{"Deep":3}}  "{\"x\":1}"  {"x":"bad"}  {"Message":"m","Depth":2,"Type":"Error"}
+
+## results
+null | Error 
+true | Success User True
+Int32 1 | Success User 1
+Int64 1 | Success User 1
+Byte 7 | Success User 7
+Double 1.5 | Success User 1.5
+Single 1.5 | Success User 1.5
+Decimal 2.5 | Success User 2.5
+'c' | Success User c
+Double NaN | Success User NaN
+"" | Success User 
+"1" | Success User 1
+"1.5" | Success User 1.5
+"true" | Success User true
+"Green" | Success User Green
+"purple" | Success User purple
+"text" | Success User text
+"[1,2]" | Success User [1,2]
+"{"x":1}" | Success User {"x":1}
+"{"Name":"n"}" | Success User {"Name":"n"}
+"2024-02-03" | Success User 2024-02-03
+"null" | Success User null
+Color.Green | Success User Green
+Sides.Both | Success User Both
+StringComparison.Ordinal | Success User Ordinal
+DateTime 2024-02-03T04:05:06.0000000Z Utc | Success User 02/03/2024 04:05:06
+Guid 00000000-0000-0000-0000-000000000000 | Success User 00000000-0000-0000-0000-000000000000
+TimeSpan 00:00:01 | Success User 00:00:01
+Uri https://e.com/ | Success User https://e.com/
+type System.Int32 | Success User System.Int32
+Version 1.2 | Success User 1.2
+Vec3{Length=Single 1, x=Single 1, y=Single 0, z=Single 0} | Success User {⏎  "Length": 1,⏎  "x": 1,⏎  "y": 0,⏎  "z": 0⏎}
+Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="p", Nick=null, Old=null, ReadOnly="p!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]} | Success User {⏎  "Name": "p",⏎  "Age": 18,⏎  "Favorite": "Red",⏎  "Tags": [],⏎  "renamed_member": false,⏎  "ReadOnly": "p!",⏎  "Skipped": 0⏎}
+Circle{Kind="shape", Radius=Double 1} | Success User {⏎  "Radius": 1,⏎  "Kind": "shape"⏎}
+<>f__AnonymousType2<String,Int32>{Name="anonymous", x=Int32 1} | Success User { Name = anonymous, x = 1 }
+ValueTuple<Int32,String>{Item1=Int32 1, Item2="t"} | Success User (1, t)
+Money{Amount=Decimal 1, Currency=""} | Success User 1 
+Object{} | Success User {}
+Int32[][Int32 1, Int32 2] | Success User [⏎  1,⏎  2⏎]
+Single[][Single 1, Single 2, Single 3] | Success User [⏎  1,⏎  2,⏎  3⏎]
+String[]["a"] | Success User [⏎  "a"⏎]
+List<Int32>[Int32 1] | Success User [⏎  1⏎]
+List<Object>[Int32 1, "2", null] | Success User [⏎  1,⏎  "2",⏎  null⏎]
+Dictionary<String,Object>[KeyValuePair<String,Object>{Key="x", Value=Int32 1}, KeyValuePair<String,Object>{Key="Name", Value="d"}] | Success User {⏎  "x": 1,⏎  "Name": "d"⏎}
+Dictionary<String,Int32>[KeyValuePair<String,Int32>{Key="a", Value=Int32 1}] | Success User {⏎  "a": 1⏎}
+Vec3[][Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0}] | Success User [⏎  {⏎    "Length": 0,⏎    "x": 0,⏎    "y": 0,⏎    "z": 0⏎  }⏎]
+JsonObject {"x":1} | Success User {⏎  "x": 1⏎}
+JsonArray [1,2] | Success User [⏎  1,⏎  2⏎]
+JsonValuePrimitive 3 | Success User 3
+jsondoc [1] | Success User [⏎  1⏎]
+json(Number) 2 | Success User 2
+json(Null) null | Success User 
+BigInteger 5 | Success User 5
+Half 1.5 | Success User 1.5
+delegate | Success User System.Action
+Person{Age=Int32 18, Favorite=Color.Blue, Hidden="h", Home=Address{City="c", Number=Int32 4, Street="s"}, Name="Ann", Nick="n", Old=null, ReadOnly="Ann!", Renamed=false, Skipped=Int32 0, Tags=List<String>["a", "b"]} | Success User {⏎  "Name": "Ann",⏎  "Age": 18,⏎  "Favorite": "Blue",⏎  "Home": {⏎    "Street": "s",⏎    "Number": 4,⏎    "City": "c"⏎  },⏎  "Tags": [⏎    "a",⏎    "b"⏎  ],⏎  "renamed_member": false,⏎  "ReadOnly": "Ann!",⏎  "Nick": "n",⏎  "Skipped": 0⏎}
+Node{Children=List<Node>[Node{Children=null, Id=null, Named=null, Next=null}], Id="a", Named=Dictionary<String,Node>[KeyValuePair<String,Node>{Key="k", Value=Node{Children=null, Id=null, Named=null, Next=null}}], Next=Node{Children=null, Id="b", Named=null, Next=null}} | Success User {⏎  "Id": "a",⏎  "Next": {⏎    "Id": "b"⏎  },⏎  "Children": [⏎    {}⏎  ],⏎  "Named": {⏎    "k": {}⏎  }⏎}
+Node{Children=null, Id="loop", Named=null, Next=Node{Children=null, Id="loop", Named=null, Next=Node{Children=null, Id="loop", Named=null, Next=Node{Children=null, Id="loop", Named=null, Next=Node{Children=null, Id="loop", Named=null, Next=Node{Children=null, Id="loop", Named=null, Next=…}}}}}} | Success User {⏎  "Id": "loop"⏎}
+Frozen{A=Int32 1, B=null} | Success User {⏎  "A": 1⏎}
+Wrapped{Value=Int32 3} | Success User {⏎  "Value": 3⏎}
+Point{X=Int32 1, Y=Int32 3} | Success User Point { X = 1, Y = 3 }
+Pair{Key="k", Value=null} | Success User Pair { Key = k, Value =  }
+NoDefaultCtor{Count=Int32 1, Label="l"} | Success User {⏎  "Count": 1,⏎  "Label": "l"⏎}
+Generic<Person>{Items=null, Value=Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="none", Nick=null, Old=null, ReadOnly="none!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]}} | Success User {⏎  "Value": {⏎    "Name": "none",⏎    "Age": 18,⏎    "Favorite": "Red",⏎    "Tags": [],⏎    "renamed_member": false,⏎    "ReadOnly": "none!",⏎    "Skipped": 0⏎  }⏎}
+Extra{Known=Int32 1, Rest=Dictionary<String,JsonElement>[KeyValuePair<String,JsonElement>{Key="r", Value=json(Array) [1]}]} | Success User {⏎  "Known": 1,⏎  "r": [⏎    1⏎  ]⏎}
+Temperature{Celsius=Double 12.5} | Success User 12.5C
+AllScalars{Dec=Decimal 1.10, F32=Single Infinity, F64=Double 0.1, Flag=false, I16=Int16 0, I32=Int32 0, I64=Int64 0, I8=SByte 0, Id=Guid 00000000-0000-0000-0000-000000000000, Letter='q', Link=Uri https://e.com/, Offset=DateTimeOffset 0001-01-01T00:00:00.0000000+00:00, Span=TimeSpan 00:00:00, Text=null, U16=UInt16 0, U32=UInt32 0, U64=UInt64 18446744073709551615, U8=Byte 0, Ver=null, When=DateTime 2024-01-02T03:04:05.0000000 Unspecified} | Success User {⏎  "U8": 0,⏎  "I8": 0,⏎  "I16": 0,⏎  "U16": 0,⏎  "I32": 0,⏎  "U32": 0,⏎  "I64": 0,⏎  "U64": 18446744073709551615,⏎  "F32": "Infinity",⏎  "F64": 0.1,⏎  "Dec": 1.10,⏎  "Flag": false,⏎  "Letter": "q",⏎  "When": "2024-01-02T03:04:05.0000000",⏎  "Offset": "0001-01-01T00:00:00.0000000\u002B00:00",⏎  "Span": "00:00:00",⏎  "Id": "00000000-0000-0000-0000-000000000000",⏎  "Link": "https://e.com"⏎}
+StringList["a"] | Success User [⏎  "a"⏎]
+Bag[KeyValuePair<String,Int32>{Key="k", Value=Int32 1}] | Success User {⏎  "k": 1⏎}
+CustomEnumerable[Int32 1] | Success User [⏎  1⏎]
+WithObject{Any=Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0}, Json=json(Number) 1, Node=JsonObject {}, Type=type System.Collections.Generic.List`1[[System.Int32, System.Private.CoreLib, …]]} | Success User {⏎  "Any": {⏎    "Length": 0,⏎    "x": 0,⏎    "y": 0,⏎    "z": 0⏎  },⏎  "Json": 1,⏎  "Node": {},⏎  "Type": "System.Collections.Generic.List(System.Int32)"⏎}
+List<Nullable<Vec3>>[null, Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0}] | Success User [⏎  null,⏎  {⏎    "Length": 0,⏎    "x": 0,⏎    "y": 0,⏎    "z": 0⏎  }⏎]
+Int32[,][Int32 1, Int32 2, Int32 3, Int32 4] | Success User System.Int32[,]
+Complex <1; 2> | Success User <1; 2>
+ReadOnlyIPAddress 127.0.0.1 | Success User 127.0.0.1
+IPEndPoint 127.0.0.1:80 | Success User 127.0.0.1:80
+DateOnly 02/03/2024 | Success User 02/03/2024
+TimeOnly 01:02 | Success User 01:02
+DateTimeOffset 1970-01-01T00:00:00.0000000+00:00 | Success User 01/01/1970 00:00:00 +00:00
+IntPtr 5 | Success User 5
+UIntPtr 6 | Success User 6
+InvalidOperationException(boom) | Success User System.InvalidOperationException: boom⏎ ---> System.ArgumentException: inner⏎   --- End of inner exception stack trace ---
+type com.IvanMurzak.McpPlugin.Tests.Golden.Outer+Inner | Success User com.IvanMurzak.McpPlugin.Tests.Golden.Outer+Inner
+assembly McpPlugin.Tests | Success User McpPlugin.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+Property com.IvanMurzak.McpPlugin.Tests.Golden.Person.Name | Success User System.String Name
+null | Error 
+Method com.IvanMurzak.McpPlugin.Tests.Golden.ToolJsonGoldenTests+Signatures.Mixed | Success User Void Mixed(System.String, System.String, Int32, System.Nullable`1[System.Int32], com.IvanMurzak.McpPlugin.Tests.Golden.Color, System.String, Boolean, Single, System.Nullable`1[System.Int32])
+Constructor com.IvanMurzak.McpPlugin.Tests.Golden.Frozen..ctor | Success User Void .ctor(Int32, System.String)
+parameter Mixed.required | Success User System.String required
+MethodRef{InputParameters=List<MethodRef.Parameter>[MethodRef.Parameter{Name="who", TypeName="com.IvanMurzak.McpPlugin.Tests.Golden.Person"}, MethodRef.Parameter{Name="count", TypeName="System.Int32"}, MethodRef.Parameter{Name="at", TypeName="com.IvanMurzak.McpPlugin.Tests.Golden.Vec3"}], IsValid=true, MethodName="Described", Namespace="com.IvanMurzak.McpPlugin.Tests.Golden", TypeName="ToolJsonGoldenTests+Signatures"} | Success User com.IvanMurzak.McpPlugin.Tests.Golden.ToolJsonGoldenTests+Signatures.Described(com.IvanMurzak.McpPlugin.Tests.Golden.Person who, System.Int32 count, com.IvanMurzak.McpPlugin.Tests.Golden.Vec3 at)
+MethodData{InputParameters=List<MethodRef.Parameter>[MethodRef.Parameter{Name="who", TypeName="com.IvanMurzak.McpPlugin.Tests.Golden.Person"}, MethodRef.Parameter{Name="count", TypeName="System.Int32"}, MethodRef.Parameter{Name="at", TypeName="com.IvanMurzak.McpPlugin.Tests.Golden.Vec3"}], InputParametersSchema=List<JsonNode>[JsonObject {"type":"object","properties":{"Nick":{"type":"string"},"Name":{"type":"string","description":"Given name"},"Age":{"type":"integer","description":"Age in years"},"Favorite":{"type":"string","enum":["Red","Green","Blue"]},"Home":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Address"},"Tags":{"$ref":"#/$defs/System.Collections.Generic.List(System.String)"},"renamed_member":{"type":"boolean"},"ReadOnly":{"type":"string"},"Internal":{"type":"integer"},"Private":{"type":"integer"}},"description":"A person","$defs":{"com.IvanMurzak.McpPlugin.Tests.Golden.Person":{"type":"object","properties":{"Nick":{"type":"string"},"Name":{"type":"string","description":"Given name"},"Age":{"type":"integer","description":"Age in years"},"Favorite":{"type":"string","enum":["Red","Green","Blue"]},"Home":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Address"},"Tags":{"$ref":"#/$defs/System.Collections.Generic.List(System.String)"},"renamed_member":{"type":"boolean"},"ReadOnly":{"type":"string"},"Internal":{"type":"integer"},"Private":{"type":"integer"}},"description":"A person"},"com.IvanMurzak.McpPlugin.Tests.Golden.Address":{"type":"object","properties":{"Street":{"type":"string"},"Number":{"type":"integer"},"City":{"type":"string"}},"required":["Street","City"]},"System.Collections.Generic.List(System.String)":{"type":"array","items":{"type":"string"}}}}, JsonObject {"type":"integer","$defs":{"System.Int32":{"type":"integer"}}}, JsonObject {"type":"object","properties":{"x":{"type":"number"},"y":{"type":"number"},"z":{"type":"number"},"Length":{"type":"number"}},"$defs":{"com.IvanMurzak.McpPlugin.Tests.Golden.Vec3":{"type":"object","properties":{"x":{"type":"number"},"y":{"type":"number"},"z":{"type":"number"},"Length":{"type":"number"}}}}}], IsPublic=true, IsStatic=true, IsValid=true, MethodName="Described", Namespace="com.IvanMurzak.McpPlugin.Tests.Golden", ReturnSchema=null, ReturnType="System.Void", TypeName="ToolJsonGoldenTests+Signatures"} | Success User com.IvanMurzak.McpPlugin.Tests.Golden.ToolJsonGoldenTests+Signatures.Described(com.IvanMurzak.McpPlugin.Tests.Golden.Person who, System.Int32 count, com.IvanMurzak.McpPlugin.Tests.Golden.Vec3 at)
+LogEntry{Depth=Int32 1, Message="m", Type=LogType.Error} | Success User   [Error] m

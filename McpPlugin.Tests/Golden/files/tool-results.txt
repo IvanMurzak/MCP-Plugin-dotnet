@@ -1,0 +1,285 @@
+null | Success None  null 
+  json null
+  to   null
+true | Success None  {"result":true} {"result":true}
+  json true
+  to   true
+Int32 1 | Success None  {"result":1} {"result":1}
+  json 1
+  to   1
+Int64 1 | Success None  {"result":1} {"result":1}
+  json 1
+  to   1
+Byte 7 | Success None  {"result":7} {"result":7}
+  json 7
+  to   7
+Double 1.5 | Success None  {"result":1.5} {"result":1.5}
+  json 1.5
+  to   1.5
+Single 1.5 | Success None  {"result":1.5} {"result":1.5}
+  json 1.5
+  to   1.5
+Decimal 2.5 | Success None  {"result":2.5} {"result":2.5}
+  json 2.5
+  to   2.5
+'c' | Success None  {"result":"c"} {"result":"c"}
+  json "c"
+  to   "c"
+Double NaN | Success None  {"result":"NaN"} {"result":"NaN"}
+  json "NaN"
+  to   "NaN"
+"" | Success None  {"result":""} {"result":""}
+  json ""
+  to   ""
+"1" | Success None  {"result":"1"} {"result":"1"}
+  json "1"
+  to   "1"
+"1.5" | Success None  {"result":"1.5"} {"result":"1.5"}
+  json "1.5"
+  to   "1.5"
+"true" | Success None  {"result":"true"} {"result":"true"}
+  json "true"
+  to   "true"
+"Green" | Success None  {"result":"Green"} {"result":"Green"}
+  json "Green"
+  to   "Green"
+"purple" | Success None  {"result":"purple"} {"result":"purple"}
+  json "purple"
+  to   "purple"
+"text" | Success None  {"result":"text"} {"result":"text"}
+  json "text"
+  to   "text"
+"[1,2]" | Success None  {"result":"[1,2]"} {"result":"[1,2]"}
+  json "[1,2]"
+  to   "[1,2]"
+"{"x":1}" | Success None  {"result":"{\"x\":1}"} {"result":"{\u0022x\u0022:1}"}
+  json "{\u0022x\u0022:1}"
+  to   "{\u0022x\u0022:1}"
+"{"Name":"n"}" | Success None  {"result":"{\"Name\":\"n\"}"} {"result":"{\u0022Name\u0022:\u0022n\u0022}"}
+  json "{\u0022Name\u0022:\u0022n\u0022}"
+  to   "{\u0022Name\u0022:\u0022n\u0022}"
+"2024-02-03" | Success None  {"result":"2024-02-03"} {"result":"2024-02-03"}
+  json "2024-02-03"
+  to   "2024-02-03"
+"null" | Success None  {"result":"null"} {"result":"null"}
+  json "null"
+  to   "null"
+Color.Green | Success None  {"result":"Green"} {"result":"Green"}
+  json "Green"
+  to   "Green"
+Sides.Both | Success None  {"result":"Both"} {"result":"Both"}
+  json "Both"
+  to   "Both"
+StringComparison.Ordinal | Success None  {"result":"Ordinal"} {"result":"Ordinal"}
+  json "Ordinal"
+  to   "Ordinal"
+DateTime 2024-02-03T04:05:06.0000000Z Utc | Success None  {"result":"2024-02-03T04:05:06.0000000Z"} {"result":"2024-02-03T04:05:06.0000000Z"}
+  json "2024-02-03T04:05:06.0000000Z"
+  to   "2024-02-03T04:05:06.0000000Z"
+Guid 00000000-0000-0000-0000-000000000000 | Success None  {"result":"00000000-0000-0000-0000-000000000000"} {"result":"00000000-0000-0000-0000-000000000000"}
+  json "00000000-0000-0000-0000-000000000000"
+  to   "00000000-0000-0000-0000-000000000000"
+TimeSpan 00:00:01 | Success None  {"result":"00:00:01"} {"result":"00:00:01"}
+  json "00:00:01"
+  to   "00:00:01"
+Uri https://e.com/ | Success None  {"result":"https://e.com"} {"result":"https://e.com"}
+  json "https://e.com"
+  to   "https://e.com"
+type System.Int32 | Error Internal  null Tool execution failed for 'Give': Serialization and deserialization of 'System.RuntimeType' instances is not supported.
+  json !NotSupportedException: Serialization and deserialization of 'System.RuntimeType' instances is not supported. Path: $.
+  to   !NotSupportedException: Serialization and deserialization of 'System.RuntimeType' instances is not supported. Path: $.
+Version 1.2 | Success None  {"result":"1.2"} {"result":"1.2"}
+  json "1.2"
+  to   "1.2"
+Vec3{Length=Single 1, x=Single 1, y=Single 0, z=Single 0} | Success None  {"result":{"Length":1,"x":1,"y":0,"z":0}} {"result":{"Length":1,"x":1,"y":0,"z":0}}
+  json {⏎  "Length": 1,⏎  "x": 1,⏎  "y": 0,⏎  "z": 0⏎}
+  to   {⏎  "Length": 1,⏎  "x": 1,⏎  "y": 0,⏎  "z": 0⏎}
+Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="p", Nick=null, Old=null, ReadOnly="p!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]} | Success None  {"result":{"Name":"p","Age":18,"Favorite":"Red","Tags":[],"renamed_member":false,"ReadOnly":"p!","Skipped":0}} {"result":{"Name":"p","Age":18,"Favorite":"Red","Tags":[],"renamed_member":false,"ReadOnly":"p!","Skipped":0}}
+  json {⏎  "Name": "p",⏎  "Age": 18,⏎  "Favorite": "Red",⏎  "Tags": [],⏎  "renamed_member": false,⏎  "ReadOnly": "p!",⏎  "Skipped": 0⏎}
+  to   {⏎  "Name": "p",⏎  "Age": 18,⏎  "Favorite": "Red",⏎  "Tags": [],⏎  "renamed_member": false,⏎  "ReadOnly": "p!",⏎  "Skipped": 0⏎}
+Circle{Kind="shape", Radius=Double 1} | Success None  {"result":{"Radius":1,"Kind":"shape"}} {"result":{"Radius":1,"Kind":"shape"}}
+  json {⏎  "Radius": 1,⏎  "Kind": "shape"⏎}
+  to   {⏎  "Radius": 1,⏎  "Kind": "shape"⏎}
+<>f__AnonymousType2<String,Int32>{Name="anonymous", x=Int32 1} | Success None  {"result":{"Name":"anonymous","x":1}} {"result":{"Name":"anonymous","x":1}}
+  json {⏎  "Name": "anonymous",⏎  "x": 1⏎}
+  to   {⏎  "Name": "anonymous",⏎  "x": 1⏎}
+ValueTuple<Int32,String>{Item1=Int32 1, Item2="t"} | Success None  {"result":{"Item1":1,"Item2":"t"}} {"result":{"Item1":1,"Item2":"t"}}
+  json {⏎  "Item1": 1,⏎  "Item2": "t"⏎}
+  to   {⏎  "Item1": 1,⏎  "Item2": "t"⏎}
+Money{Amount=Decimal 1, Currency=""} | Success None  {"result":"1 "} {"result":"1 "}
+  json "1 "
+  to   "1 "
+Object{} | Success None  {"result":{}} {"result":{}}
+  json {}
+  to   {}
+Int32[][Int32 1, Int32 2] | Success None  {"result":[1,2]} {"result":[1,2]}
+  json [⏎  1,⏎  2⏎]
+  to   [⏎  1,⏎  2⏎]
+Single[][Single 1, Single 2, Single 3] | Success None  {"result":[1,2,3]} {"result":[1,2,3]}
+  json [⏎  1,⏎  2,⏎  3⏎]
+  to   [⏎  1,⏎  2,⏎  3⏎]
+String[]["a"] | Success None  {"result":["a"]} {"result":["a"]}
+  json [⏎  "a"⏎]
+  to   [⏎  "a"⏎]
+List<Int32>[Int32 1] | Success None  {"result":[1]} {"result":[1]}
+  json [⏎  1⏎]
+  to   [⏎  1⏎]
+List<Object>[Int32 1, "2", null] | Success None  {"result":[1,"2",null]} {"result":[1,"2",null]}
+  json [⏎  1,⏎  "2",⏎  null⏎]
+  to   [⏎  1,⏎  "2",⏎  null⏎]
+Dictionary<String,Object>[KeyValuePair<String,Object>{Key="x", Value=Int32 1}, KeyValuePair<String,Object>{Key="Name", Value="d"}] | Success None  {"result":{"x":1,"Name":"d"}} {"result":{"x":1,"Name":"d"}}
+  json {⏎  "x": 1,⏎  "Name": "d"⏎}
+  to   {⏎  "x": 1,⏎  "Name": "d"⏎}
+Dictionary<String,Int32>[KeyValuePair<String,Int32>{Key="a", Value=Int32 1}] | Success None  {"result":{"a":1}} {"result":{"a":1}}
+  json {⏎  "a": 1⏎}
+  to   {⏎  "a": 1⏎}
+Vec3[][Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0}] | Success None  {"result":[{"Length":0,"x":0,"y":0,"z":0}]} {"result":[{"Length":0,"x":0,"y":0,"z":0}]}
+  json [⏎  {⏎    "Length": 0,⏎    "x": 0,⏎    "y": 0,⏎    "z": 0⏎  }⏎]
+  to   [⏎  {⏎    "Length": 0,⏎    "x": 0,⏎    "y": 0,⏎    "z": 0⏎  }⏎]
+JsonObject {"x":1} | Success None  {"result":{"x":1}} {"result":{"x":1}}
+  json {⏎  "x": 1⏎}
+  to   {⏎  "x": 1⏎}
+JsonArray [1,2] | Success None  {"result":[1,2]} {"result":[1,2]}
+  json [⏎  1,⏎  2⏎]
+  to   [⏎  1,⏎  2⏎]
+JsonValuePrimitive 3 | Success None  {"result":3} {"result":3}
+  json 3
+  to   3
+jsondoc [1] | Success None  {"result":[1]} {"result":[1]}
+  json [⏎  1⏎]
+  to   [⏎  1⏎]
+json(Number) 2 | Success None  {"result":2} {"result":2}
+  json 2
+  to   2
+json(Null) null | Success None  {"result":null} {"result":null}
+  json null
+  to   null
+BigInteger 5 | Success None  {"result":"5"} {"result":"5"}
+  json "5"
+  to   "5"
+Half 1.5 | Success None  {"result":1.5} {"result":1.5}
+  json 1.5
+  to   1.5
+delegate | Error Internal  null Tool execution failed for 'Give': Serialization and deserialization of 'System.Action' instances is not supported.
+  json !NotSupportedException: Serialization and deserialization of 'System.Action' instances is not supported. Path: $.
+  to   !NotSupportedException: Serialization and deserialization of 'System.Action' instances is not supported. Path: $.
+Person{Age=Int32 18, Favorite=Color.Blue, Hidden="h", Home=Address{City="c", Number=Int32 4, Street="s"}, Name="Ann", Nick="n", Old=null, ReadOnly="Ann!", Renamed=false, Skipped=Int32 0, Tags=List<String>["a", "b"]} | Success None  {"result":{"Name":"Ann","Age":18,"Favorite":"Blue","Home":{"Street":"s","Number":4,"City":"c"},"Tags":["a","b"],"renamed_member":false,"ReadOnly":"Ann!","Nick":"n","Skipped":0}} {"result":{"Name":"Ann","Age":18,"Favorite":"Blue","Home":{"Street":"s","Number":4,"City":"c"},"Tags":["a","b"],"renamed_member":false,"ReadOnly":"Ann!","Nick":"n","Skipped":0}}
+  json {⏎  "Name": "Ann",⏎  "Age": 18,⏎  "Favorite": "Blue",⏎  "Home": {⏎    "Street": "s",⏎    "Number": 4,⏎    "City": "c"⏎  },⏎  "Tags": [⏎    "a",⏎    "b"⏎  ],⏎  "renamed_member": false,⏎  "ReadOnly": "Ann!",⏎  "Nick": "n",⏎  "Skipped": 0⏎}
+  to   {⏎  "Name": "Ann",⏎  "Age": 18,⏎  "Favorite": "Blue",⏎  "Home": {⏎    "Street": "s",⏎    "Number": 4,⏎    "City": "c"⏎  },⏎  "Tags": [⏎    "a",⏎    "b"⏎  ],⏎  "renamed_member": false,⏎  "ReadOnly": "Ann!",⏎  "Nick": "n",⏎  "Skipped": 0⏎}
+Node{Children=List<Node>[Node{Children=null, Id=null, Named=null, Next=null}], Id="a", Named=Dictionary<String,Node>[KeyValuePair<String,Node>{Key="k", Value=Node{Children=null, Id=null, Named=null, Next=null}}], Next=Node{Children=null, Id="b", Named=null, Next=null}} | Success None  {"result":{"Id":"a","Next":{"Id":"b"},"Children":[{}],"Named":{"k":{}}}} {"result":{"Id":"a","Next":{"Id":"b"},"Children":[{}],"Named":{"k":{}}}}
+  json {⏎  "Id": "a",⏎  "Next": {⏎    "Id": "b"⏎  },⏎  "Children": [⏎    {}⏎  ],⏎  "Named": {⏎    "k": {}⏎  }⏎}
+  to   {⏎  "Id": "a",⏎  "Next": {⏎    "Id": "b"⏎  },⏎  "Children": [⏎    {}⏎  ],⏎  "Named": {⏎    "k": {}⏎  }⏎}
+Node{Children=null, Id="loop", Named=null, Next=Node{Children=null, Id="loop", Named=null, Next=Node{Children=null, Id="loop", Named=null, Next=Node{Children=null, Id="loop", Named=null, Next=Node{Children=null, Id="loop", Named=null, Next=Node{Children=null, Id="loop", Named=null, Next=…}}}}}} | Success None  {"result":{"Id":"loop"}} {"result":{"Id":"loop"}}
+  json {⏎  "Id": "loop"⏎}
+  to   {⏎  "Id": "loop"⏎}
+Frozen{A=Int32 1, B=null} | Success None  {"result":{"A":1}} {"result":{"A":1}}
+  json {⏎  "A": 1⏎}
+  to   {⏎  "A": 1⏎}
+Wrapped{Value=Int32 3} | Success None  {"result":{"Value":3}} {"result":{"Value":3}}
+  json {⏎  "Value": 3⏎}
+  to   {⏎  "Value": 3⏎}
+Point{X=Int32 1, Y=Int32 3} | Success None  {"result":{"X":1,"Y":3}} {"result":{"X":1,"Y":3}}
+  json {⏎  "X": 1,⏎  "Y": 3⏎}
+  to   {⏎  "X": 1,⏎  "Y": 3⏎}
+Pair{Key="k", Value=null} | Success None  {"result":{"Key":"k"}} {"result":{"Key":"k"}}
+  json {⏎  "Key": "k"⏎}
+  to   {⏎  "Key": "k"⏎}
+NoDefaultCtor{Count=Int32 1, Label="l"} | Success None  {"result":{"Count":1,"Label":"l"}} {"result":{"Count":1,"Label":"l"}}
+  json {⏎  "Count": 1,⏎  "Label": "l"⏎}
+  to   {⏎  "Count": 1,⏎  "Label": "l"⏎}
+Generic<Person>{Items=null, Value=Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="none", Nick=null, Old=null, ReadOnly="none!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]}} | Success None  {"result":{"Value":{"Name":"none","Age":18,"Favorite":"Red","Tags":[],"renamed_member":false,"ReadOnly":"none!","Skipped":0}}} {"result":{"Value":{"Name":"none","Age":18,"Favorite":"Red","Tags":[],"renamed_member":false,"ReadOnly":"none!","Skipped":0}}}
+  json {⏎  "Value": {⏎    "Name": "none",⏎    "Age": 18,⏎    "Favorite": "Red",⏎    "Tags": [],⏎    "renamed_member": false,⏎    "ReadOnly": "none!",⏎    "Skipped": 0⏎  }⏎}
+  to   {⏎  "Value": {⏎    "Name": "none",⏎    "Age": 18,⏎    "Favorite": "Red",⏎    "Tags": [],⏎    "renamed_member": false,⏎    "ReadOnly": "none!",⏎    "Skipped": 0⏎  }⏎}
+Extra{Known=Int32 1, Rest=Dictionary<String,JsonElement>[KeyValuePair<String,JsonElement>{Key="r", Value=json(Array) [1]}]} | Success None  {"result":{"Known":1,"r":[1]}} {"result":{"Known":1,"r":[1]}}
+  json {⏎  "Known": 1,⏎  "r": [⏎    1⏎  ]⏎}
+  to   {⏎  "Known": 1,⏎  "r": [⏎    1⏎  ]⏎}
+Temperature{Celsius=Double 12.5} | Success None  {"result":"12.5C"} {"result":"12.5C"}
+  json "12.5C"
+  to   "12.5C"
+AllScalars{Dec=Decimal 1.10, F32=Single Infinity, F64=Double 0.1, Flag=false, I16=Int16 0, I32=Int32 0, I64=Int64 0, I8=SByte 0, Id=Guid 00000000-0000-0000-0000-000000000000, Letter='q', Link=Uri https://e.com/, Offset=DateTimeOffset 0001-01-01T00:00:00.0000000+00:00, Span=TimeSpan 00:00:00, Text=null, U16=UInt16 0, U32=UInt32 0, U64=UInt64 18446744073709551615, U8=Byte 0, Ver=null, When=DateTime 2024-01-02T03:04:05.0000000 Unspecified} | Success None  {"result":{"U8":0,"I8":0,"I16":0,"U16":0,"I32":0,"U32":0,"I64":0,"U64":18446744073709551615,"F32":"Infinity","F64":0.1,"Dec":1.10,"Flag":false,"Letter":"q","When":"2024-01-02T03:04:05.0000000","Offset":"0001-01-01T00:00:00.0000000+00:00","Span":"00:00:00","Id":"00000000-0000-0000-0000-000000000000","Link":"https://e.com"}} {"result":{"U8":0,"I8":0,"I16":0,"U16":0,"I32":0,"U32":0,"I64":0,"U64":18446744073709551615,"F32":"Infinity","F64":0.1,"Dec":1.10,"Flag":false,"Letter":"q","When":"2024-01-02T03:04:05.0000000","Offset":"0001-01-01T00:00:00.0000000\u002B00:00","Span":"00:00:00","Id":"00000000-0000-0000-0000-000000000000","Link":"https://e.com"}}
+  json {⏎  "U8": 0,⏎  "I8": 0,⏎  "I16": 0,⏎  "U16": 0,⏎  "I32": 0,⏎  "U32": 0,⏎  "I64": 0,⏎  "U64": 18446744073709551615,⏎  "F32": "Infinity",⏎  "F64": 0.1,⏎  "Dec": 1.10,⏎  "Flag": false,⏎  "Letter": "q",⏎  "When": "2024-01-02T03:04:05.0000000",⏎  "Offset": "0001-01-01T00:00:00.0000000\u002B00:00",⏎  "Span": "00:00:00",⏎  "Id": "00000000-0000-0000-0000-000000000000",⏎  "Link": "https://e.com"⏎}
+  to   {⏎  "U8": 0,⏎  "I8": 0,⏎  "I16": 0,⏎  "U16": 0,⏎  "I32": 0,⏎  "U32": 0,⏎  "I64": 0,⏎  "U64": 18446744073709551615,⏎  "F32": "Infinity",⏎  "F64": 0.1,⏎  "Dec": 1.10,⏎  "Flag": false,⏎  "Letter": "q",⏎  "When": "2024-01-02T03:04:05.0000000",⏎  "Offset": "0001-01-01T00:00:00.0000000\u002B00:00",⏎  "Span": "00:00:00",⏎  "Id": "00000000-0000-0000-0000-000000000000",⏎  "Link": "https://e.com"⏎}
+StringList["a"] | Success None  {"result":["a"]} {"result":["a"]}
+  json [⏎  "a"⏎]
+  to   [⏎  "a"⏎]
+Bag[KeyValuePair<String,Int32>{Key="k", Value=Int32 1}] | Success None  {"result":{"k":1}} {"result":{"k":1}}
+  json {⏎  "k": 1⏎}
+  to   {⏎  "k": 1⏎}
+CustomEnumerable[Int32 1] | Success None  {"result":[1]} {"result":[1]}
+  json [⏎  1⏎]
+  to   [⏎  1⏎]
+WithObject{Any=Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0}, Json=json(Number) 1, Node=JsonObject {}, Type=type System.Collections.Generic.List`1[[System.Int32, System.Private.CoreLib, …]]} | Success None  {"result":{"Any":{"Length":0,"x":0,"y":0,"z":0},"Json":1,"Node":{},"Type":"System.Collections.Generic.List(System.Int32)"}} {"result":{"Any":{"Length":0,"x":0,"y":0,"z":0},"Json":1,"Node":{},"Type":"System.Collections.Generic.List(System.Int32)"}}
+  json {⏎  "Any": {⏎    "Length": 0,⏎    "x": 0,⏎    "y": 0,⏎    "z": 0⏎  },⏎  "Json": 1,⏎  "Node": {},⏎  "Type": "System.Collections.Generic.List(System.Int32)"⏎}
+  to   {⏎  "Any": {⏎    "Length": 0,⏎    "x": 0,⏎    "y": 0,⏎    "z": 0⏎  },⏎  "Json": 1,⏎  "Node": {},⏎  "Type": "System.Collections.Generic.List(System.Int32)"⏎}
+List<Nullable<Vec3>>[null, Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0}] | Success None  {"result":[null,{"Length":0,"x":0,"y":0,"z":0}]} {"result":[null,{"Length":0,"x":0,"y":0,"z":0}]}
+  json [⏎  null,⏎  {⏎    "Length": 0,⏎    "x": 0,⏎    "y": 0,⏎    "z": 0⏎  }⏎]
+  to   [⏎  null,⏎  {⏎    "Length": 0,⏎    "x": 0,⏎    "y": 0,⏎    "z": 0⏎  }⏎]
+Int32[,][Int32 1, Int32 2, Int32 3, Int32 4] | Error Internal  null Tool execution failed for 'Give': Serialization and deserialization of 'System.Int32[,]' instances is not supported.
+  json !NotSupportedException: Serialization and deserialization of 'System.Int32[,]' instances is not supported. Path: $.
+  to   !NotSupportedException: Serialization and deserialization of 'System.Int32[,]' instances is not supported. Path: $.
+Complex <1; 2> | Success None  {"result":{"real":1,"imaginary":2}} {"result":{"real":1,"imaginary":2}}
+  json {⏎  "real": 1,⏎  "imaginary": 2⏎}
+  to   {⏎  "real": 1,⏎  "imaginary": 2⏎}
+ReadOnlyIPAddress 127.0.0.1 | Error Internal  null Tool execution failed for 'Give': The type 'System.ReadOnlySpan`1[System.Byte]' is invalid for serialization or deserialization because it is a pointer type, is a ref struct, or contains generic parameters that have not been replaced by specific types.
+  json !InvalidOperationException: The type 'System.ReadOnlySpan`1[System.Byte]' is invalid for serialization or deserialization because it is a pointer type, is a ref struct, or contains generic parameters that have not been replaced by specific types.
+  to   !InvalidOperationException: The type 'System.ReadOnlySpan`1[System.Byte]' is invalid for serialization or deserialization because it is a pointer type, is a ref struct, or contains generic parameters that have not been replaced by specific types.
+IPEndPoint 127.0.0.1:80 | Success None  {"result":{"address":"127.0.0.1","port":80}} {"result":{"address":"127.0.0.1","port":80}}
+  json {⏎  "address": "127.0.0.1",⏎  "port": 80⏎}
+  to   {⏎  "address": "127.0.0.1",⏎  "port": 80⏎}
+DateOnly 02/03/2024 | Success None  {"result":"2024-02-03"} {"result":"2024-02-03"}
+  json "2024-02-03"
+  to   "2024-02-03"
+TimeOnly 01:02 | Success None  {"result":"01:02:03.0000000"} {"result":"01:02:03.0000000"}
+  json "01:02:03.0000000"
+  to   "01:02:03.0000000"
+DateTimeOffset 1970-01-01T00:00:00.0000000+00:00 | Success None  {"result":"1970-01-01T00:00:00.0000000+00:00"} {"result":"1970-01-01T00:00:00.0000000\u002B00:00"}
+  json "1970-01-01T00:00:00.0000000\u002B00:00"
+  to   "1970-01-01T00:00:00.0000000\u002B00:00"
+IntPtr 5 | Success None  {"result":5} {"result":5}
+  json 5
+  to   5
+UIntPtr 6 | Success None  {"result":6} {"result":6}
+  json 6
+  to   6
+InvalidOperationException(boom) | Success None  {"result":{"Message":"boom","Data":{},"InnerException":{"type":"System.ArgumentException","message":"inner","stackTrace":null},"HResult":-2146233079}} {"result":{"Message":"boom","Data":{},"InnerException":{"type":"System.ArgumentException","message":"inner","stackTrace":null},"HResult":-2146233079}}
+  json {⏎  "Message": "boom",⏎  "Data": {},⏎  "InnerException": {⏎    "type": "System.ArgumentException",⏎    "message": "inner",⏎    "stackTrace": null⏎  },⏎  "HResult": -2146233079⏎}
+  to   {⏎  "Message": "boom",⏎  "Data": {},⏎  "InnerException": {⏎    "type": "System.ArgumentException",⏎    "message": "inner",⏎    "stackTrace": null⏎  },⏎  "HResult": -2146233079⏎}
+type com.IvanMurzak.McpPlugin.Tests.Golden.Outer+Inner | Error Internal  null Tool execution failed for 'Give': Serialization and deserialization of 'System.RuntimeType' instances is not supported.
+  json !NotSupportedException: Serialization and deserialization of 'System.RuntimeType' instances is not supported. Path: $.
+  to   !NotSupportedException: Serialization and deserialization of 'System.RuntimeType' instances is not supported. Path: $.
+assembly McpPlugin.Tests | Error Internal  null Tool execution failed for 'Give': Serialization and deserialization of 'System.Reflection.TypeInfo' instances is not supported.
+  json !NotSupportedException: Serialization and deserialization of 'System.Reflection.TypeInfo' instances is not supported. Path: $.DefinedTypes.
+  to   !NotSupportedException: Serialization and deserialization of 'System.Reflection.TypeInfo' instances is not supported. Path: $.DefinedTypes.
+Property com.IvanMurzak.McpPlugin.Tests.Golden.Person.Name | Error Internal  null Tool execution failed for 'Give': Serialization and deserialization of 'System.Reflection.RuntimePropertyInfo' instances is not supported.
+  json !NotSupportedException: Serialization and deserialization of 'System.Reflection.RuntimePropertyInfo' instances is not supported. Path: $.
+  to   !NotSupportedException: Serialization and deserialization of 'System.Reflection.RuntimePropertyInfo' instances is not supported. Path: $.
+null | Success None  null 
+  json null
+  to   null
+Method com.IvanMurzak.McpPlugin.Tests.Golden.ToolJsonGoldenTests+Signatures.Mixed | Error Internal  null Tool execution failed for 'Give': Serialization and deserialization of 'System.Reflection.RuntimeMethodInfo' instances is not supported.
+  json !NotSupportedException: Serialization and deserialization of 'System.Reflection.RuntimeMethodInfo' instances is not supported. Path: $.
+  to   !NotSupportedException: Serialization and deserialization of 'System.Reflection.RuntimeMethodInfo' instances is not supported. Path: $.
+Constructor com.IvanMurzak.McpPlugin.Tests.Golden.Frozen..ctor | Error Internal  null Tool execution failed for 'Give': Serialization and deserialization of 'System.Reflection.RuntimeConstructorInfo' instances is not supported.
+  json !NotSupportedException: Serialization and deserialization of 'System.Reflection.RuntimeConstructorInfo' instances is not supported. Path: $.
+  to   !NotSupportedException: Serialization and deserialization of 'System.Reflection.RuntimeConstructorInfo' instances is not supported. Path: $.
+parameter Mixed.required | Error Internal  null Tool execution failed for 'Give': Serialization and deserialization of 'System.Reflection.MemberInfo' instances is not supported.
+  json !NotSupportedException: Serialization and deserialization of 'System.Reflection.MemberInfo' instances is not supported. Path: $.Member.
+  to   !NotSupportedException: Serialization and deserialization of 'System.Reflection.MemberInfo' instances is not supported. Path: $.Member.
+MethodRef{InputParameters=List<MethodRef.Parameter>[MethodRef.Parameter{Name="who", TypeName="com.IvanMurzak.McpPlugin.Tests.Golden.Person"}, MethodRef.Parameter{Name="count", TypeName="System.Int32"}, MethodRef.Parameter{Name="at", TypeName="com.IvanMurzak.McpPlugin.Tests.Golden.Vec3"}], IsValid=true, MethodName="Described", Namespace="com.IvanMurzak.McpPlugin.Tests.Golden", TypeName="ToolJsonGoldenTests+Signatures"} | Success None  {"result":{"namespace":"com.IvanMurzak.McpPlugin.Tests.Golden","typeName":"ToolJsonGoldenTests+Signatures","methodName":"Described","inputParameters":[{"typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","name":"who"},{"typeName":"System.Int32","name":"count"},{"typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Vec3","name":"at"}]}} {"result":{"namespace":"com.IvanMurzak.McpPlugin.Tests.Golden","typeName":"ToolJsonGoldenTests\u002BSignatures","methodName":"Described","inputParameters":[{"typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","name":"who"},{"typeName":"System.Int32","name":"count"},{"typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Vec3","name":"at"}]}}
+  json {⏎  "namespace": "com.IvanMurzak.McpPlugin.Tests.Golden",⏎  "typeName": "ToolJsonGoldenTests\u002BSignatures",⏎  "methodName": "Described",⏎  "inputParameters": [⏎    {⏎      "typeName": "com.IvanMurzak.McpPlugin.Tests.Golden.Person",⏎      "name": "who"⏎    },⏎    {⏎      "typeName": "System.Int32",⏎      "name": "count"⏎    },⏎    {⏎      "typeName": "com.IvanMurzak.McpPlugin.Tests.Golden.Vec3",⏎      "name": "at"⏎    }⏎  ]⏎}
+  to   {⏎  "namespace": "com.IvanMurzak.McpPlugin.Tests.Golden",⏎  "typeName": "ToolJsonGoldenTests\u002BSignatures",⏎  "methodName": "Described",⏎  "inputParameters": [⏎    {⏎      "typeName": "com.IvanMurzak.McpPlugin.Tests.Golden.Person",⏎      "name": "who"⏎    },⏎    {⏎      "typeName": "System.Int32",⏎      "name": "count"⏎    },⏎    {⏎      "typeName": "com.IvanMurzak.McpPlugin.Tests.Golden.Vec3",⏎      "name": "at"⏎    }⏎  ]⏎}
+MethodData{InputParameters=List<MethodRef.Parameter>[MethodRef.Parameter{Name="who", TypeName="com.IvanMurzak.McpPlugin.Tests.Golden.Person"}, MethodRef.Parameter{Name="count", TypeName="System.Int32"}, MethodRef.Parameter{Name="at", TypeName="com.IvanMurzak.McpPlugin.Tests.Golden.Vec3"}], InputParametersSchema=List<JsonNode>[JsonObject {"type":"object","properties":{"Nick":{"type":"string"},"Name":{"type":"string","description":"Given name"},"Age":{"type":"integer","description":"Age in years"},"Favorite":{"type":"string","enum":["Red","Green","Blue"]},"Home":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Address"},"Tags":{"$ref":"#/$defs/System.Collections.Generic.List(System.String)"},"renamed_member":{"type":"boolean"},"ReadOnly":{"type":"string"},"Internal":{"type":"integer"},"Private":{"type":"integer"}},"description":"A person","$defs":{"com.IvanMurzak.McpPlugin.Tests.Golden.Person":{"type":"object","properties":{"Nick":{"type":"string"},"Name":{"type":"string","description":"Given name"},"Age":{"type":"integer","description":"Age in years"},"Favorite":{"type":"string","enum":["Red","Green","Blue"]},"Home":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Address"},"Tags":{"$ref":"#/$defs/System.Collections.Generic.List(System.String)"},"renamed_member":{"type":"boolean"},"ReadOnly":{"type":"string"},"Internal":{"type":"integer"},"Private":{"type":"integer"}},"description":"A person"},"com.IvanMurzak.McpPlugin.Tests.Golden.Address":{"type":"object","properties":{"Street":{"type":"string"},"Number":{"type":"integer"},"City":{"type":"string"}},"required":["Street","City"]},"System.Collections.Generic.List(System.String)":{"type":"array","items":{"type":"string"}}}}, JsonObject {"type":"integer","$defs":{"System.Int32":{"type":"integer"}}}, JsonObject {"type":"object","properties":{"x":{"type":"number"},"y":{"type":"number"},"z":{"type":"number"},"Length":{"type":"number"}},"$defs":{"com.IvanMurzak.McpPlugin.Tests.Golden.Vec3":{"type":"object","properties":{"x":{"type":"number"},"y":{"type":"number"},"z":{"type":"number"},"Length":{"type":"number"}}}}}], IsPublic=true, IsStatic=true, IsValid=true, MethodName="Described", Namespace="com.IvanMurzak.McpPlugin.Tests.Golden", ReturnSchema=null, ReturnType="System.Void", TypeName="ToolJsonGoldenTests+Signatures"} | Success None  {"result":{"IsPublic":true,"IsStatic":true,"ReturnType":"System.Void","InputParametersSchema":[{"type":"object","properties":{"Nick":{"type":"string"},"Name":{"type":"string","description":"Given name"},"Age":{"type":"integer","description":"Age in years"},"Favorite":{"type":"string","enum":["Red","Green","Blue"]},"Home":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Address"},"Tags":{"$ref":"#/$defs/System.Collections.Generic.List(System.String)"},"renamed_member":{"type":"boolean"},"ReadOnly":{"type":"string"},"Internal":{"type":"integer"},"Private":{"type":"integer"}},"description":"A person","$defs":{"com.IvanMurzak.McpPlugin.Tests.Golden.Person":{"type":"object","properties":{"Nick":{"type":"string"},"Name":{"type":"string","description":"Given name"},"Age":{"type":"integer","description":"Age in years"},"Favorite":{"type":"string","enum":["Red","Green","Blue"]},"Home":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Address"},"Tags":{"$ref":"#/$defs/System.Collections.Generic.List(System.String)"},"renamed_member":{"type":"boolean"},"ReadOnly":{"type":"string"},"Internal":{"type":"integer"},"Private":{"type":"integer"}},"description":"A person"},"com.IvanMurzak.McpPlugin.Tests.Golden.Address":{"type":"object","properties":{"Street":{"type":"string"},"Number":{"type":"integer"},"City":{"type":"string"}},"required":["Street","City"]},"System.Collections.Generic.List(System.String)":{"type":"array","items":{"type":"string"}}}},{"type":"integer","$defs":{"System.Int32":{"type":"integer"}}},{"type":"object","properties":{"x":{"type":"number"},"y":{"type":"number"},"z":{"type":"number"},"Length":{"type":"number"}},"$defs":{"com.IvanMurzak.McpPlugin.Tests.Golden.Vec3":{"type":"object","properties":{"x":{"type":"number"},"y":{"type":"number"},"z":{"type":"number"},"Length":{"type":"number"}}}}}],"Namespace":"com.IvanMurzak.McpPlugin.Tests.Golden","TypeName":"ToolJsonGoldenTests+Signatures","MethodName":"Described","InputParameters":[{"typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","name":"who"},{"typeName":"System.Int32","name":"count"},{"typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Vec3","name":"at"}]}} {"result":{"IsPublic":true,"IsStatic":true,"ReturnType":"System.Void","InputParametersSchema":[{"type":"object","properties":{"Nick":{"type":"string"},"Name":{"type":"string","description":"Given name"},"Age":{"type":"integer","description":"Age in years"},"Favorite":{"type":"string","enum":["Red","Green","Blue"]},"Home":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Address"},"Tags":{"$ref":"#/$defs/System.Collections.Generic.List(System.String)"},"renamed_member":{"type":"boolean"},"ReadOnly":{"type":"string"},"Internal":{"type":"integer"},"Private":{"type":"integer"}},"description":"A person","$defs":{"com.IvanMurzak.McpPlugin.Tests.Golden.Person":{"type":"object","properties":{"Nick":{"type":"string"},"Name":{"type":"string","description":"Given name"},"Age":{"type":"integer","description":"Age in years"},"Favorite":{"type":"string","enum":["Red","Green","Blue"]},"Home":{"$ref":"#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Address"},"Tags":{"$ref":"#/$defs/System.Collections.Generic.List(System.String)"},"renamed_member":{"type":"boolean"},"ReadOnly":{"type":"string"},"Internal":{"type":"integer"},"Private":{"type":"integer"}},"description":"A person"},"com.IvanMurzak.McpPlugin.Tests.Golden.Address":{"type":"object","properties":{"Street":{"type":"string"},"Number":{"type":"integer"},"City":{"type":"string"}},"required":["Street","City"]},"System.Collections.Generic.List(System.String)":{"type":"array","items":{"type":"string"}}}},{"type":"integer","$defs":{"System.Int32":{"type":"integer"}}},{"type":"object","properties":{"x":{"type":"number"},"y":{"type":"number"},"z":{"type":"number"},"Length":{"type":"number"}},"$defs":{"com.IvanMurzak.McpPlugin.Tests.Golden.Vec3":{"type":"object","properties":{"x":{"type":"number"},"y":{"type":"number"},"z":{"type":"number"},"Length":{"type":"number"}}}}}],"Namespace":"com.IvanMurzak.McpPlugin.Tests.Golden","TypeName":"ToolJsonGoldenTests\u002BSignatures","MethodName":"Described","InputParameters":[{"typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","name":"who"},{"typeName":"System.Int32","name":"count"},{"typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Vec3","name":"at"}]}}
+  json {⏎  "IsPublic": true,⏎  "IsStatic": true,⏎  "ReturnType": "System.Void",⏎  "InputParametersSchema": [⏎    {⏎      "type": "object",⏎      "properties": {⏎        "Nick": {⏎          "type": "string"⏎        },⏎        "Name": {⏎          "type": "string",⏎          "description": "Given name"⏎        },⏎        "Age": {⏎          "type": "integer",⏎          "description": "Age in years"⏎        },⏎        "Favorite": {⏎          "type": "string",⏎          "enum": [⏎            "Red",⏎            "Green",⏎            "Blue"⏎          ]⏎        },⏎        "Home": {⏎          "$ref": "#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Address"⏎        },⏎        "Tags": {⏎          "$ref": "#/$defs/System.Collections.Generic.List(System.String)"⏎        },⏎        "renamed_member": {⏎          "type": "boolean"⏎        },⏎        "ReadOnly": {⏎          "type": "string"⏎        },⏎        "Internal": {⏎          "type": "integer"⏎        },⏎        "Private": {⏎          "type": "integer"⏎        }⏎      },⏎      "description": "A person",⏎      "$defs": {⏎        "com.IvanMurzak.McpPlugin.Tests.Golden.Person": {⏎          "type": "object",⏎          "properties": {⏎            "Nick": {⏎              "type": "string"⏎            },⏎            "Name": {⏎              "type": "string",⏎              "description": "Given name"⏎            },⏎            "Age": {⏎              "type": "integer",⏎              "description": "Age in years"⏎            },⏎            "Favorite": {⏎              "type": "string",⏎              "enum": [⏎                "Red",⏎                "Green",⏎                "Blue"⏎              ]⏎            },⏎            "Home": {⏎              "$ref": "#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Address"⏎            },⏎            "Tags": {⏎              "$ref": "#/$defs/System.Collections.Generic.List(System.String)"⏎            },⏎            "renamed_member": {⏎              "type": "boolean"⏎            },⏎            "ReadOnly": {⏎              "type": "string"⏎            },⏎            "Internal": {⏎              "type": "integer"⏎            },⏎            "Private": {⏎              "type": "integer"⏎            }⏎          },⏎          "description": "A person"⏎        },⏎        "com.IvanMurzak.McpPlugin.Tests.Golden.Address": {⏎          "type": "object",⏎          "properties": {⏎            "Street": {⏎              "type": "string"⏎            },⏎            "Number": {⏎              "type": "integer"⏎            },⏎            "City": {⏎              "type": "string"⏎            }⏎          },⏎          "required": [⏎            "Street",⏎            "City"⏎          ]⏎        },⏎        "System.Collections.Generic.List(System.String)": {⏎          "type": "array",⏎          "items": {⏎            "type": "string"⏎          }⏎        }⏎      }⏎    },⏎    {⏎      "type": "integer",⏎      "$defs": {⏎        "System.Int32": {⏎          "type": "integer"⏎        }⏎      }⏎    },⏎    {⏎      "type": "object",⏎      "properties": {⏎        "x": {⏎          "type": "number"⏎        },⏎        "y": {⏎          "type": "number"⏎        },⏎        "z": {⏎          "type": "number"⏎        },⏎        "Length": {⏎          "type": "number"⏎        }⏎      },⏎      "$defs": {⏎        "com.IvanMurzak.McpPlugin.Tests.Golden.Vec3": {⏎          "type": "object",⏎          "properties": {⏎            "x": {⏎              "type": "number"⏎            },⏎            "y": {⏎              "type": "number"⏎            },⏎            "z": {⏎              "type": "number"⏎            },⏎            "Length": {⏎              "type": "number"⏎            }⏎          }⏎        }⏎      }⏎    }⏎  ],⏎  "Namespace": "com.IvanMurzak.McpPlugin.Tests.Golden",⏎  "TypeName": "ToolJsonGoldenTests\u002BSignatures",⏎  "MethodName": "Described",⏎  "InputParameters": [⏎    {⏎      "typeName": "com.IvanMurzak.McpPlugin.Tests.Golden.Person",⏎      "name": "who"⏎    },⏎    {⏎      "typeName": "System.Int32",⏎      "name": "count"⏎    },⏎    {⏎      "typeName": "com.IvanMurzak.McpPlugin.Tests.Golden.Vec3",⏎      "name": "at"⏎    }⏎  ]⏎}
+  to   {⏎  "IsPublic": true,⏎  "IsStatic": true,⏎  "ReturnType": "System.Void",⏎  "InputParametersSchema": [⏎    {⏎      "type": "object",⏎      "properties": {⏎        "Nick": {⏎          "type": "string"⏎        },⏎        "Name": {⏎          "type": "string",⏎          "description": "Given name"⏎        },⏎        "Age": {⏎          "type": "integer",⏎          "description": "Age in years"⏎        },⏎        "Favorite": {⏎          "type": "string",⏎          "enum": [⏎            "Red",⏎            "Green",⏎            "Blue"⏎          ]⏎        },⏎        "Home": {⏎          "$ref": "#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Address"⏎        },⏎        "Tags": {⏎          "$ref": "#/$defs/System.Collections.Generic.List(System.String)"⏎        },⏎        "renamed_member": {⏎          "type": "boolean"⏎        },⏎        "ReadOnly": {⏎          "type": "string"⏎        },⏎        "Internal": {⏎          "type": "integer"⏎        },⏎        "Private": {⏎          "type": "integer"⏎        }⏎      },⏎      "description": "A person",⏎      "$defs": {⏎        "com.IvanMurzak.McpPlugin.Tests.Golden.Person": {⏎          "type": "object",⏎          "properties": {⏎            "Nick": {⏎              "type": "string"⏎            },⏎            "Name": {⏎              "type": "string",⏎              "description": "Given name"⏎            },⏎            "Age": {⏎              "type": "integer",⏎              "description": "Age in years"⏎            },⏎            "Favorite": {⏎              "type": "string",⏎              "enum": [⏎                "Red",⏎                "Green",⏎                "Blue"⏎              ]⏎            },⏎            "Home": {⏎              "$ref": "#/$defs/com.IvanMurzak.McpPlugin.Tests.Golden.Address"⏎            },⏎            "Tags": {⏎              "$ref": "#/$defs/System.Collections.Generic.List(System.String)"⏎            },⏎            "renamed_member": {⏎              "type": "boolean"⏎            },⏎            "ReadOnly": {⏎              "type": "string"⏎            },⏎            "Internal": {⏎              "type": "integer"⏎            },⏎            "Private": {⏎              "type": "integer"⏎            }⏎          },⏎          "description": "A person"⏎        },⏎        "com.IvanMurzak.McpPlugin.Tests.Golden.Address": {⏎          "type": "object",⏎          "properties": {⏎            "Street": {⏎              "type": "string"⏎            },⏎            "Number": {⏎              "type": "integer"⏎            },⏎            "City": {⏎              "type": "string"⏎            }⏎          },⏎          "required": [⏎            "Street",⏎            "City"⏎          ]⏎        },⏎        "System.Collections.Generic.List(System.String)": {⏎          "type": "array",⏎          "items": {⏎            "type": "string"⏎          }⏎        }⏎      }⏎    },⏎    {⏎      "type": "integer",⏎      "$defs": {⏎        "System.Int32": {⏎          "type": "integer"⏎        }⏎      }⏎    },⏎    {⏎      "type": "object",⏎      "properties": {⏎        "x": {⏎          "type": "number"⏎        },⏎        "y": {⏎          "type": "number"⏎        },⏎        "z": {⏎          "type": "number"⏎        },⏎        "Length": {⏎          "type": "number"⏎        }⏎      },⏎      "$defs": {⏎        "com.IvanMurzak.McpPlugin.Tests.Golden.Vec3": {⏎          "type": "object",⏎          "properties": {⏎            "x": {⏎              "type": "number"⏎            },⏎            "y": {⏎              "type": "number"⏎            },⏎            "z": {⏎              "type": "number"⏎            },⏎            "Length": {⏎              "type": "number"⏎            }⏎          }⏎        }⏎      }⏎    }⏎  ],⏎  "Namespace": "com.IvanMurzak.McpPlugin.Tests.Golden",⏎  "TypeName": "ToolJsonGoldenTests\u002BSignatures",⏎  "MethodName": "Described",⏎  "InputParameters": [⏎    {⏎      "typeName": "com.IvanMurzak.McpPlugin.Tests.Golden.Person",⏎      "name": "who"⏎    },⏎    {⏎      "typeName": "System.Int32",⏎      "name": "count"⏎    },⏎    {⏎      "typeName": "com.IvanMurzak.McpPlugin.Tests.Golden.Vec3",⏎      "name": "at"⏎    }⏎  ]⏎}
+LogEntry{Depth=Int32 1, Message="m", Type=LogType.Error} | Success None  {"result":{"Depth":1,"Message":"m","Type":"Error"}} {"result":{"Depth":1,"Message":"m","Type":"Error"}}
+  json {⏎  "Depth": 1,⏎  "Message": "m",⏎  "Type": "Error"⏎}
+  to   {⏎  "Depth": 1,⏎  "Message": "m",⏎  "Type": "Error"⏎}
+ResponseCallTool{Content=List<ContentBlock>[ContentBlock{Data=null, MimeType="text/plain", Resource=null, Text="raw", Type="text"}], ErrorKind=ResponseErrorKind.None, HttpStatusCode=null, RequestID="", Status=ResponseStatus.Success, StructuredContent=null} | Success None  null raw
+  json {⏎  "RequestID": "r",⏎  "Status": "Success",⏎  "Content": [⏎    {⏎      "Type": "text",⏎      "Text": "raw",⏎      "MimeType": "text/plain"⏎    }⏎  ],⏎  "ErrorKind": "None"⏎}
+  to   {⏎  "RequestID": "r",⏎  "Status": "Success",⏎  "Content": [⏎    {⏎      "Type": "text",⏎      "Text": "raw",⏎      "MimeType": "text/plain"⏎    }⏎  ],⏎  "ErrorKind": "None"⏎}
+ResponseCallTool{Content=List<ContentBlock>[ContentBlock{Data=null, MimeType="text/plain", Resource=null, Text="bad", Type="text"}], ErrorKind=ResponseErrorKind.BadRequest, HttpStatusCode=null, RequestID="", Status=ResponseStatus.Error, StructuredContent=null} | Error BadRequest  null bad
+  json {⏎  "RequestID": "r",⏎  "Status": "Error",⏎  "Content": [⏎    {⏎      "Type": "text",⏎      "Text": "bad",⏎      "MimeType": "text/plain"⏎    }⏎  ],⏎  "ErrorKind": "BadRequest"⏎}
+  to   {⏎  "RequestID": "r",⏎  "Status": "Error",⏎  "Content": [⏎    {⏎      "Type": "text",⏎      "Text": "bad",⏎      "MimeType": "text/plain"⏎    }⏎  ],⏎  "ErrorKind": "BadRequest"⏎}
+ResponseCallValueTool<Vec3>{Content=List<ContentBlock>[ContentBlock{Data=null, MimeType="text/plain", Resource=null, Text="typed", Type="text"}], ErrorKind=ResponseErrorKind.None, HttpStatusCode=null, RequestID="", Status=ResponseStatus.Error, StructuredContent=null} | Error None  null typed
+  json {⏎  "RequestID": "r",⏎  "Status": "Error",⏎  "Content": [⏎    {⏎      "Type": "text",⏎      "Text": "typed",⏎      "MimeType": "text/plain"⏎    }⏎  ],⏎  "ErrorKind": "None"⏎}
+  to   {⏎  "RequestID": "r",⏎  "Status": "Error",⏎  "Content": [⏎    {⏎      "Type": "text",⏎      "Text": "typed",⏎      "MimeType": "text/plain"⏎    }⏎  ],⏎  "ErrorKind": "None"⏎}

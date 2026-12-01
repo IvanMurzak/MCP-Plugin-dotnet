@@ -18,7 +18,8 @@ using Microsoft.Extensions.Logging;
 namespace com.IvanMurzak.McpPlugin
 {
     /// <summary>
-    /// The cancellation token of the tool or system tool call that runs on the current async flow: it fires when
+    /// The cancellation token of the tool or system tool call, prompt get or resource read that runs on the current
+    /// async flow: it fires when
     /// the server reports that the caller went away (the HTTP request was aborted, or the MCP client cancelled).
     /// <see cref="CancellationToken.None"/> outside a call, and with a server that does not send cancellations.
     /// <para>

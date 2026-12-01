@@ -21,8 +21,8 @@ using Microsoft.Extensions.Logging;
 namespace com.IvanMurzak.McpPlugin
 {
     /// <summary>
-    /// One cancellation token per running tool or system tool call, by request id, so the server's
-    /// <c>CancelCall</c> can stop it. The call sees it as <see cref="ToolCallCancellation.Token"/> and decides itself
+    /// One cancellation token per running request (tool or system tool call, prompt get, resource read), by request id,
+    /// so the server's <c>CancelCall</c> can stop it. The call sees it as <see cref="ToolCallCancellation.Token"/> and decides itself
     /// where it is safe to stop: nothing here abandons or aborts a running tool.
     /// A call that answered <see cref="ResponseStatus.Processing"/> keeps running after its answer, so its token stays
     /// cancellable until <see cref="Complete"/> (the plugin reported the result) or <see cref="ProcessingRetention"/>.
@@ -59,15 +59,18 @@ namespace com.IvanMurzak.McpPlugin
         /// arrive only after the tool had finished.
         /// </para>
         /// </summary>
-        public async Task<ResponseData<ResponseCallTool>> Run(string? requestId, CancellationToken callerToken,
-            Func<Task<ResponseData<ResponseCallTool>>> run)
+        public async Task<ResponseData<T>> Run<T>(string? requestId, CancellationToken callerToken,
+            Func<Task<ResponseData<T>>> run, bool cancelPrevious = false)
         {
             if (string.IsNullOrEmpty(requestId))
                 return await ToolCallCancellation.RunWith(callerToken, run).ConfigureAwait(false);
 
             RemoveExpired();
             var entry = new Entry(callerToken);
-            // A request id runs once (DuplicateRequestGuard), so a previous entry here is a stale Processing one.
+            // A tool call's request id runs once (DuplicateRequestGuard), so a previous entry here is a stale Processing one.
+            // A prompt or resource request comes again after the server gave up on its previous run (cancelPrevious).
+            if (cancelPrevious && _entries.TryGetValue(requestId!, out var previous))
+                CancelInBackground(requestId!, previous);
             _entries[requestId!] = entry;
             var keep = false;
             try
@@ -100,7 +103,11 @@ namespace com.IvanMurzak.McpPlugin
                 return;
             }
             _logger?.LogInformation("Request '{requestId}': the caller went away; cancelling the call.", requestId);
-            ThreadPool.QueueUserWorkItem(_ =>
+            CancelInBackground(requestId!, entry);
+        }
+
+        void CancelInBackground(string requestId, Entry entry)
+            => ThreadPool.QueueUserWorkItem(_ =>
             {
                 try
                 {
@@ -116,7 +123,6 @@ namespace com.IvanMurzak.McpPlugin
                     _logger?.LogWarning(ex, "Request '{requestId}': a cancellation callback failed.", requestId);
                 }
             });
-        }
 
         /// <summary>A call that answered Processing reported its result: it can no longer be cancelled.</summary>
         public void Complete(string? requestId)

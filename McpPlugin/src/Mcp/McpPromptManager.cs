@@ -113,9 +113,10 @@ namespace com.IvanMurzak.McpPlugin
         {
             if (!_prompts.TryGetValue(request.Name, out var runner))
             {
-                return ResponseData<ResponseGetPrompt>
-                    .Error(request.RequestID, $"Prompt with Name '{request.Name}' not found.")
-                    .Log(_logger);
+                return ResponseGetPrompt.Error($"Prompt with Name '{request.Name}' not found.", ResponseErrorKind.NotFound)
+                    .SetRequestID(request.RequestID)
+                    .Log(_logger)
+                    .Pack(request.RequestID);
             }
 
             // ConfigureAwait(true): keeps the previous behaviour for a host that calls this directly from its (engine) main thread,

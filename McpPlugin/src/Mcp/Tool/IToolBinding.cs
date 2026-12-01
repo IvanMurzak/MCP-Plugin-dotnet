@@ -17,18 +17,18 @@ using com.IvanMurzak.McpPlugin.Common.Model;
 namespace com.IvanMurzak.McpPlugin
 {
     /// <summary>
-    /// EXPERIMENTAL. Replaces ReflectorNet as the data layer of reflected tools (<see cref="RunTool"/>): what the agent
+    /// EXPERIMENTAL. Replaces the Reflector as the data layer of reflected tools (<see cref="RunTool"/>): what the agent
     /// sees (description, input / output schema), how each argument becomes the parameter's .NET value, and how a returned
     /// value becomes the response. The tool methods are unchanged. Set per tool manager
-    /// (<see cref="IToolManager.ToolBinding"/>, applied to every <see cref="RunTool"/> it holds); null = ReflectorNet.
+    /// (<see cref="IToolManager.ToolBinding"/>, applied to every <see cref="RunTool"/> it holds); null = the Reflector.
     /// </summary>
     public interface IToolBinding
     {
-        /// <summary>The agent-facing signature of <paramref name="method"/>; null keeps ReflectorNet's.</summary>
+        /// <summary>The agent-facing signature of <paramref name="method"/>; null keeps the reflected one.</summary>
         ToolSignature? Describe(string toolName, MethodInfo method, string? description);
 
         /// <summary>
-        /// Convert the argument the agent sent for <paramref name="parameter"/>. Return false to keep ReflectorNet's
+        /// Convert the argument the agent sent for <paramref name="parameter"/>. Return false to keep the Reflector's
         /// conversion; throw <see cref="System.ArgumentException"/> to reject the call with a message for the agent.
         /// </summary>
         bool TryConvert(MethodInfo method, ParameterInfo parameter, JsonElement value, out object? converted);

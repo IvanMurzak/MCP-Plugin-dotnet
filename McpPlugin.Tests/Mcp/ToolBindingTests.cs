@@ -114,6 +114,80 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
             plain.Description!.ShouldNotStartWith("bound: ");
         }
 
+        sealed class WaitingBinding : IToolBinding
+        {
+            public bool SecondFails;
+            public readonly System.Threading.ManualResetEventSlim Describing = new(), Finish = new();
+            private int _calls;
+
+            public ToolSignature? Describe(string toolName, MethodInfo method, string? description)
+            {
+                var call = System.Threading.Interlocked.Increment(ref _calls);
+                if (call == 1)
+                {
+                    Describing.Set();
+                    Finish.Wait(TimeSpan.FromSeconds(30));
+                }
+                if (call == 2 && SecondFails) throw new OperationCanceledException();
+                return new ToolSignature("bound " + call, new JsonObject());
+            }
+
+            public bool TryConvert(MethodInfo method, ParameterInfo parameter, JsonElement value, out object? converted) { converted = null; return false; }
+            public ResponseCallTool? Result(MethodInfo method, object? value) => null;
+        }
+
+        // Describe of a background thread may wait for the main thread while that one asks for the same signature.
+        [Fact]
+        public async Task ASignatureIsReadWhileAnotherThreadStillDescribesIt()
+        {
+            var binding = new WaitingBinding();
+            var manager = Manager(binding);
+            async Task<string> Listed() => (await manager.RunListTool(new RequestListTool())).Value!.Single().Description!;
+            var first = Task.Run(Listed);
+            binding.Describing.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue();
+            (await Task.Run(Listed).WaitAsync(TimeSpan.FromSeconds(30))).ShouldBe("bound 2");
+            binding.Finish.Set();
+            (await first).ShouldBe("bound 2"); // one signature from then on
+            (await Listed()).ShouldBe("bound 2");
+        }
+
+        // A description that fails meanwhile (a cancelled main-thread call) does not replace one that succeeds.
+        [Fact]
+        public async Task AFailedDescriptionDoesNotReplaceOneUnderWay()
+        {
+            var binding = new WaitingBinding { SecondFails = true };
+            var manager = Manager(binding);
+            async Task<string?> Listed() => (await manager.RunListTool(new RequestListTool())).Value!.Single().Description;
+            var first = Task.Run(Listed);
+            binding.Describing.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue();
+            (await Task.Run(Listed).WaitAsync(TimeSpan.FromSeconds(30)) ?? "").ShouldNotContain("bound");
+            binding.Finish.Set();
+            (await first).ShouldBe("bound 1");
+            (await Listed()).ShouldBe("bound 1");
+        }
+
+        sealed class SelfReadingBinding : IToolBinding
+        {
+            public IRunTool? Tool;
+            public int Calls;
+            public ToolSignature? Describe(string toolName, MethodInfo method, string? description) { Calls++; return new ToolSignature("own: " + Tool!.Description, new JsonObject()); }
+            public bool TryConvert(MethodInfo method, ParameterInfo parameter, JsonElement value, out object? converted) { converted = null; return false; }
+            public ResponseCallTool? Result(MethodInfo method, object? value) => null;
+        }
+
+        [Fact]
+        public void ABindingThatReadsTheToolItDescribesSeesItUnbound()
+        {
+            var binding = new SelfReadingBinding();
+            var tool = RunTool.CreateFromStaticMethod(new Reflector(), NullLogger.Instance, Tool, typeof(ScaleTool).GetMethod(nameof(ScaleTool.Scale))!);
+            var plain = tool.Description;
+            tool.Binding = binding;
+            binding.Tool = tool;
+            ((IRunTool)tool).Description.ShouldBe("own: " + plain);
+            ((IRunTool)tool).Description.ShouldBe("own: " + plain);
+            binding.Calls.ShouldBe(1);
+        }
+
         [Fact]
         public void SwitchingTheBindingAppliesToEveryToolAndTheTokenCount()
         {

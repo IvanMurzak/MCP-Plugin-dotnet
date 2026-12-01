@@ -48,12 +48,8 @@ namespace com.IvanMurzak.McpPlugin.Server
                 };
 
             if (response!.Blob != null)
-                return new BlobResourceContents()
-                {
-                    Uri = response.Uri,
-                    MimeType = response.MimeType,
-                    Blob = Convert.FromBase64String(response.Blob)
-                };
+                // Decoded and encoded again: what is not base64 is refused here, not sent to the client.
+                return BlobResourceContents.FromBytes(Convert.FromBase64String(response.Blob), response.Uri, response.MimeType);
 
             throw new InvalidOperationException("Resource contents is null");
         }

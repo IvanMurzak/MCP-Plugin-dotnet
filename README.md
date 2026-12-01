@@ -14,18 +14,19 @@ the bridge over SignalR and keeps working on its own lifecycle. It powers [Unity
 
 ## Packages
 
-All three share one version and are released together.
+All four share one version and are released together.
 
 | Package | Targets | Use it in |
 | --- | --- | --- |
 | [`com.IvanMurzak.McpPlugin`](https://www.nuget.org/packages/com.IvanMurzak.McpPlugin/) | netstandard2.1, net8.0, net9.0, net10.0 | Your app: declares tools, prompts and resources and connects to the server |
 | [`com.IvanMurzak.McpPlugin.Server`](https://www.nuget.org/packages/com.IvanMurzak.McpPlugin.Server/) | net8.0, net9.0, net10.0 | The bridge: an ASP.NET Core host for the SignalR hub and the MCP endpoints |
-| [`com.IvanMurzak.McpPlugin.Common`](https://www.nuget.org/packages/com.IvanMurzak.McpPlugin.Common/) | netstandard2.1 | Shared models and settings; referenced by the other two |
+| [`com.IvanMurzak.McpPlugin.Common`](https://www.nuget.org/packages/com.IvanMurzak.McpPlugin.Common/) | netstandard2.1 | Shared models and settings; referenced by the other packages |
+| [`com.IvanMurzak.McpPlugin.Rql`](https://www.nuget.org/packages/com.IvanMurzak.McpPlugin.Rql/) | netstandard2.1, net8.0, net9.0, net10.0 | An engine plugin: tool arguments and results as [RQL](https://www.nuget.org/packages/com.IvanMurzak.Rql/) values. The code is Apache-2.0; its dependency RQL is PolyForm Shield 1.0.0 |
 
 ## Features
 
 ✅ **Attributes** — `[AiTool]`, `[AiPrompt]`, `[AiResource]` on plain C# methods\
-✅ **Any .NET type** — ReflectorNet builds schemas and binds nested objects, lists, enums\
+✅ **Any .NET type** — schemas are built and arguments bound for nested objects, lists, enums\
 ✅ **Lives with your app** — SignalR link with auto-reconnect; catalog kept during reloads\
 ✅ **Two MCP transports** — `stdio` or streamable HTTP on `/mcp`\
 ✅ **REST** — `GET /api/tools` and `POST /api/tools/{name}` for scripts and tests\
@@ -164,6 +165,7 @@ curl -X POST http://localhost:8080/api/tools/add -H "Content-Type: application/j
 | [Configuration](https://github.com/IvanMurzak/MCP-Plugin-dotnet/blob/main/docs/configuration.md) | Server arguments and environment variables, plugin settings, webhooks, Docker |
 | [Tool errors](https://github.com/IvanMurzak/MCP-Plugin-dotnet/blob/main/docs/tool-errors.md) | How tool failures map to MCP results and HTTP status, by version |
 | [Transport and auth](https://github.com/IvanMurzak/MCP-Plugin-dotnet/blob/main/docs/architecture-transport-auth.md) | `stdio` / streamable HTTP and the `none` / `token` / `oauth` modes in depth |
+| [Moving from ReflectorNet](https://github.com/IvanMurzak/MCP-Plugin-dotnet/blob/main/docs/migration-reflectornet.md) | What moved into McpPlugin, what replaces the removed API, the log lines about it |
 | [Migrating to 8.0.0](https://github.com/IvanMurzak/MCP-Plugin-dotnet/blob/main/docs/migration-8.0.0.md) | The `CancellationToken` change in the prompt and resource hubs |
 | [NullEngine](https://github.com/IvanMurzak/MCP-Plugin-dotnet/blob/main/McpPlugin.NullEngine/README.md) | An engine-free test host with a fixed tool set |
 | [Chain fixtures](https://github.com/IvanMurzak/MCP-Plugin-dotnet/blob/main/docs/chain-fixtures.md) | Recording and replaying a plugin's catalog for downstream tests |

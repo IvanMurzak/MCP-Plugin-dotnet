@@ -11,6 +11,7 @@
 #nullable enable
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -23,8 +24,8 @@ using Microsoft.Extensions.Logging;
 namespace com.IvanMurzak.McpPlugin.Server
 {
     /// <summary>
-    /// Tells a plugin to stop a tool or system tool call whose caller went away: the HTTP request was aborted
-    /// (<c>HttpContext.RequestAborted</c>) or the MCP client sent <c>notifications/cancelled</c>. Without it the
+    /// Tells a plugin to stop a request (tool or system tool call, prompt get, resource read) whose caller went away: the
+    /// HTTP request was aborted (<c>HttpContext.RequestAborted</c>) or the MCP client sent <c>notifications/cancelled</c>. Without it the
     /// server only stopped waiting while the editor kept running the call. Sent as the one-way hub message
     /// <see cref="IClientCallCancellation.CancelCall"/>, only to the connection the call was sent to, and only when
     /// that connection's version handshake listed <see cref="Consts.MCP.Plugin.Capabilities.CancelCall"/>: an older
@@ -69,6 +70,27 @@ namespace com.IvanMurzak.McpPlugin.Server
             logger.LogInformation("Request '{requestId}': the caller went away; asking plugin connection '{connectionId}' to stop it.",
                 requestId, connectionId);
             _ = SendAsync(logger, hubContext, connectionId!, requestId);
+        }
+
+        /// <summary>
+        /// Runs <paramref name="send"/>, which notes every connection it sends the request to. When the caller cancels it,
+        /// each of them is asked to stop the request.
+        /// </summary>
+        internal static async Task<T> RunAsync<T, THub>(ILogger logger, IHubContext<THub> hubContext, string requestId, CancellationToken callerToken,
+            Func<Action<string>, Task<T>> send)
+            where THub : Hub
+        {
+            var sentTo = new HashSet<string>(StringComparer.Ordinal);
+            try
+            {
+                return await send(connectionId => sentTo.Add(connectionId));
+            }
+            catch (OperationCanceledException) when (callerToken.IsCancellationRequested)
+            {
+                foreach (var connectionId in sentTo)
+                    Send(logger, hubContext, connectionId, requestId);
+                throw;
+            }
         }
 
         static async Task SendAsync<THub>(ILogger logger, IHubContext<THub> hubContext, string connectionId, string requestId)

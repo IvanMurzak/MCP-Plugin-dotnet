@@ -34,6 +34,14 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Built, not referenced: assemblies with the names of McpPlugin and ReflectorNet, which OldPluginTests loads from their folders. -->
+    <ProjectReference Include="../McpPlugin.Tests.OldPlugin/OldExtension/OldExtension.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" UndefineProperties="TargetFramework" />
+    <ProjectReference Include="../McpPlugin.Tests.OldPlugin/ReflectorNetFacade/ReflectorNetFacade.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" UndefineProperties="TargetFramework" />
+    <AssemblyMetadata Include="OldPluginConfiguration" Value="$(Configuration)" />
+    <AssemblyMetadata Include="OldPluginDirectory" Value="$(MSBuildThisFileDirectory)../McpPlugin.Tests.OldPlugin" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- One copy of "where is the toolchain, and can we run python?", compiled into both test
          assemblies. McpPlugin.Server.Tests owns the file because the record/replay tests live
          there; duplicating it here would let the two projects drift into skipping for different

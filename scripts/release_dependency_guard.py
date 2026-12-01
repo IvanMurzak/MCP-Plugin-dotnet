@@ -2,15 +2,15 @@
 """
 Release dependency guard: refuse a release that would ship a dependency users cannot restore.
 
-Between test waves MCP-Plugin-dotnet's `main` may build against an UNRELEASED ReflectorNet
-(e.g. `com.IvanMurzak.ReflectorNet 5.5.1-dev.ec3702e`) restored from the committed
+Between test waves MCP-Plugin-dotnet's `main` may build against an UNRELEASED library
+(e.g. `com.IvanMurzak.Rql 0.5.1-dev.17f1fcd`) restored from the committed
 `prerelease-packages/` feed that `Directory.Build.props` adds to every restore. That is fine for CI,
 but a release cut in that state publishes NuGet packages whose dependencies nuget.org cannot
 satisfy. This guard runs as the FIRST step of `release.yml` and fails the run (dry runs included)
 before anything is built or published while any such pin or feed is left.
 
-What it checks (everything the release publishes: the three NuGet packages packed from
-`McpPlugin.Common`, `McpPlugin` and `McpPlugin.Server`; the GitHub Release ships no binaries):
+What it checks (everything the release publishes: the four NuGet packages packed from
+`McpPlugin.Common`, `McpPlugin`, `McpPlugin.Server` and `McpPlugin.Rql`; the GitHub Release ships no binaries):
   * every NuGet pin of those projects and the `Directory.Build.props` / `Directory.Packages.props` /
     `Directory.Build.targets` above them plus the `.props` / `.targets` / `.nuspec` files in their
     folders, MSBuild `$(Property)` versions resolved: a pre-release version (any `-` suffix), a
@@ -19,7 +19,8 @@ What it checks (everything the release publishes: the three NuGet packages packe
     `RestoreFallbackFolders` / `RestoreAdditionalProjectFallbackFolders` in those files, or a `nuget.config` package source / fallback folder above
     the projects;
   * a `ProjectReference` of a packed project to a project the release does not publish;
-  * a packable project the guard does not know about (the guard is then out of date).
+  * a packable project the guard does not know about (the guard is then out of date);
+  * a packed project that release.yml or deploy.yml does not pack (it would silently not be published).
 nuget.org being unreachable fails the run too (fail closed). Test, demo and harness projects ship
 nothing and are not scanned.
 
@@ -51,7 +52,10 @@ PACKED_PROJECTS = (
     "McpPlugin.Common/McpPlugin.Common.csproj",
     "McpPlugin/McpPlugin.csproj",
     "McpPlugin.Server/McpPlugin.Server.csproj",
+    "McpPlugin.Rql/McpPlugin.Rql.csproj",
 )
+# The workflows that pack them.
+RELEASE_WORKFLOWS = (".github/workflows/release.yml", ".github/workflows/deploy.yml")
 # MSBuild item types that pin a NuGet package version.
 PACKAGE_ITEMS = {"PackageReference", "PackageVersion", "GlobalPackageReference", "PackageDownload"}
 # MSBuild properties that add NuGet restore sources.
@@ -394,8 +398,21 @@ def unknown_packable_projects(root: Path) -> list[Problem]:
     return problems
 
 
+def unpacked_projects(root: Path) -> list[Problem]:
+    """A packed project without its `dotnet pack` step in a release workflow: the release would pass without publishing it."""
+    problems: list[Problem] = []
+    for workflow in RELEASE_WORKFLOWS:
+        path = root / workflow
+        text = path.read_text(encoding="utf-8-sig") if path.is_file() else ""
+        for project in PACKED_PROJECTS:
+            name = project.rsplit("/", 1)[-1]
+            if not re.search(r"dotnet pack \S*" + re.escape(name), text):
+                problems.append(Problem(path, 1, f"does not pack {name} (add its pack / check / push steps)"))
+    return problems
+
+
 def collect(root: Path) -> tuple[list[Pin], list[Problem]]:
-    """Every dependency pin and restore source the three published NuGet packages use."""
+    """Every dependency pin and restore source the four published NuGet packages use."""
     problems: list[Problem] = []
     pins: list[Pin] = []
     for relative in PACKED_PROJECTS:
@@ -409,6 +426,7 @@ def collect(root: Path) -> tuple[list[Pin], list[Problem]]:
         if not project_pins:
             problems.append(Problem(project, 1, "no NuGet pins found (update scripts/release_dependency_guard.py)"))
     problems += unknown_packable_projects(root)
+    problems += unpacked_projects(root)
     return pins, problems
 
 
@@ -439,7 +457,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         print(f"  {location}:{line}: {problem.message}")
         if annotate:
             print(f"::error file={location},line={line}::{problem.message}")
-    print("\nPin a published ReflectorNet (and every other dependency), delete prerelease-packages/ and the "
+    print("\nPin a published RQL (and every other dependency), delete prerelease-packages/ and the "
           "Directory.Build.props feed (plus its .gitignore exception and Dockerfile.local COPY lines) before releasing.")
     return 1
 

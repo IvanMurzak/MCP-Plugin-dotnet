@@ -8,6 +8,7 @@
 └────────────────────────────────────────────────────────────────────────┘
 */
 
+using System;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -38,7 +39,9 @@ namespace com.IvanMurzak.McpPlugin.Server
 
             var requestData = new RequestResourceContent(request.Params.Uri);
 
-            var response = await resourceRunner.RunResourceContent(requestData);
+            var response = await (resourceRunner is RemoteResourceRunner remote
+                ? remote.RunResourceContent(requestData, cancellationToken)
+                : resourceRunner.RunResourceContent(requestData));
             if (response == null)
                 return new ReadResourceResult().SetError(request.Params.Uri, "[Error] Resource is null");
 
@@ -48,14 +51,20 @@ namespace com.IvanMurzak.McpPlugin.Server
             if (response.Value == null)
                 return new ReadResourceResult().SetError(request.Params.Uri, "[Error] Resource value is null");
 
-            return new ReadResourceResult()
+            try
             {
-                Contents = response.Value
-                    .Where(x => x != null)
-                    .Where(x => x!.Text != null || x!.Blob != null)
-                    .Select(x => x!.ToResourceContents())
-                    .ToList()
-            };
+                return new ReadResourceResult()
+                {
+                    Contents = response.Value
+                        .Where(x => x?.Text != null || x?.Blob != null)
+                        .Select(x => x.ToResourceContents())
+                        .ToList()
+                };
+            }
+            catch (FormatException ex)
+            {
+                return new ReadResourceResult().SetError(request.Params.Uri, $"[Error] The resource's blob is not base64: {ex.Message}");
+            }
         }
     }
 }

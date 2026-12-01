@@ -8,12 +8,19 @@ On `/mcp` (and stdio) every tool error is an ordinary `tools/call` result with `
 tool's message. The table below only changes the HTTP status of the direct REST endpoint
 `POST /api/tools/{name}`.
 
+## Prompts
+
+A `prompts/get` that fails is a JSON-RPC error with the reason as its message: `-32602` when the prompt does not exist or its arguments are
+refused, else `-32603` (always, when the plugin is older than that rule: it sends no kind).
+An `ArgumentException` or `JsonException` that an `async` prompt method throws directly counts as refused arguments. Servers up to 8.26.1 answered with a prompt that
+has no messages and the reason as its description, which clients show as an empty prompt. `ResponseGetPrompt.ErrorKind` carries the kind.
+
 ## Status table (`POST /api/tools/{name}`)
 
 | The tool... | Kind | HTTP |
 | --- | --- | --- |
 | returns `ResponseCallTool.Error(message)` (or `Unprocessable(message)`) | `BadRequest` | 400 (422) |
-| receives arguments that cannot be bound (ReflectorNet throws `ArgumentException`; `JsonException` on the named-argument path) | `BadRequest` | 400 |
+| receives arguments that cannot be bound (`MethodWrapper` throws `ArgumentException`; `JsonException` on the named-argument path) | `BadRequest` | 400 |
 | **throws** a fault type: `NullReferenceException`, `IndexOutOfRangeException`, `InvalidCastException`, `NotImplementedException`, `ObjectDisposedException`, `OutOfMemoryException`, `TypeLoadException`, `MissingMemberException`, `TypeInitializationException`, `FileLoadException`, `BadImageFormatException`, `InvalidProgramException`, `TimeoutException`, `OperationCanceledException` (and subclasses) | `Internal` | 500 |
 | **throws** `ToolUnavailableException(message)`: the host cannot serve the call right now (starting, compiling, reloading) | `Unavailable` | 503 |
 | **throws** `ToolUnavailableException(message, notExecuted: true)`: the same, and the tool did nothing yet | `Unavailable` (`ResponseCallTool.NotExecuted`) | 503 |

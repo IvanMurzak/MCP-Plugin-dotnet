@@ -11,3 +11,6 @@
 *.jsonl text eol=lf
 *.py text eol=lf
 tests/chain-fixtures/** text eol=lf
+# Goldens are compared as text with LF.
+McpPlugin.Tests/Golden/files/** text eol=lf
+McpPlugin.Server.Tests/Golden/files/** text eol=lf

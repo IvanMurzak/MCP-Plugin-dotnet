@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The part of an old McpPlugin that OldPlugin was compiled against; at run time it meets the real one. -->
+  <PropertyGroup>
+    <AssemblyName>McpPlugin</AssemblyName>
+    <PackageId>McpPlugin.Tests.OldMcpPlugin</PackageId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../OldReflectorNet/OldReflectorNet.csproj" />
+  </ItemGroup>
+
+</Project>

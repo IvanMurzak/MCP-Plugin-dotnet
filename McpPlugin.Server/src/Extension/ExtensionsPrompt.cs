@@ -17,6 +17,7 @@ namespace com.IvanMurzak.McpPlugin.Server
 {
     public static class ExtensionsPrompt
     {
+        [Obsolete("A prompt result cannot say that it is an error: a failed prompts/get is a JSON-RPC error (McpProtocolException).")]
         public static GetPromptResult SetError(this GetPromptResult target, string message)
         {
             if (target == null)

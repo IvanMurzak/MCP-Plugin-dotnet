@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- An old ReflectorNet, with its own types: what OldPlugin was compiled against. -->
+  <PropertyGroup>
+    <AssemblyName>ReflectorNet</AssemblyName>
+    <PackageId>McpPlugin.Tests.OldReflectorNet</PackageId>
+  </PropertyGroup>
+
+</Project>

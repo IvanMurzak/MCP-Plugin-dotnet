@@ -1,7 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="McpPlugin" />
+    <InternalsVisibleTo Include="McpPlugin.Tests" />
+    <InternalsVisibleTo Include="McpPlugin.Common.Tests" />
+    <InternalsVisibleTo Include="McpPlugin.Server.Tests" />
+  </ItemGroup>
+
   <PropertyGroup>
-    <TargetFrameworks>netstandard2.1</TargetFrameworks>
+    <TargetFrameworks>netstandard2.1;net8.0;net9.0</TargetFrameworks>
+    <!-- net10.0 only when the building SDK is .NET 10+: chain consumers still build this repo from
+         source with SDK 9, where the other TFMs must keep building exactly as before. -->
+    <TargetFrameworks Condition="$([MSBuild]::VersionGreaterThanOrEquals('$(NETCoreSdkVersion)', '10.0'))">$(TargetFrameworks);net10.0</TargetFrameworks>
     <RootNamespace>com.IvanMurzak.McpPlugin.Common</RootNamespace>
     <LangVersion>9.0</LangVersion>
     <ImplicitUsings>disable</ImplicitUsings>
@@ -27,16 +37,28 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="com.IvanMurzak.ReflectorNet" Version="5.7.0" />
     <!-- >= 8.0.32: GHSA-334f-vvp4-7g6p / CVE-2026-70159 (SignalR.Common DoS). 8.0.x keeps netstandard2.1 (Unity) support. -->
     <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="8.0.33" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="8.0.1" />
     <PackageReference Include="R3" Version="1.3.1" />
+  </ItemGroup>
+
+  <!-- Below net10.0 System.Text.Json is a package dependency and package pruning (on for every TFM once net10.0 is targeted)
+       is off, so that it is not dropped from the net8.0/net9.0 groups. On net10.0 System.Text.Json is inbox (NU1510). -->
+  <PropertyGroup Condition="!$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net10.0'))">
+    <RestoreEnablePackagePruning>false</RestoreEnablePackagePruning>
+  </PropertyGroup>
+  <ItemGroup Condition="!$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net10.0'))">
+    <PackageReference Include="System.Text.Json" Version="8.0.6" />
   </ItemGroup>
 
   <!-- Include package files -->
   <ItemGroup>
     <None Include="./../LICENSE" Pack="true" PackagePath="" />
     <None Include="./../README.md" Pack="true" PackagePath="" />
+    <!-- MCPP001, also for a project that gets this package through McpPlugin or an extension (buildTransitive). In the folder of the
+         lowest framework: in the root, the package would restore on every framework, without an assembly. -->
+    <None Include="build/com.IvanMurzak.McpPlugin.Common.targets" Pack="true" PackagePath="build/netstandard2.1/;buildTransitive/netstandard2.1/" />
   </ItemGroup>
 
   <!-- Exclude the local publish output folder so successive publishes don't recursively include previous outputs -->

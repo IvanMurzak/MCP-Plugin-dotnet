@@ -25,7 +25,7 @@ namespace com.IvanMurzak.McpPlugin
 
         /// <summary>
         /// EXPERIMENTAL. The data layer of the reflected tools (<see cref="IToolBinding"/>): agent-facing schemas, argument
-        /// conversion and results; null = ReflectorNet. Managers that do not support bindings ignore it.
+        /// conversion and results; null = the Reflector. Managers that do not support bindings ignore it.
         /// </summary>
         IToolBinding? ToolBinding { get => null; set { } }
         

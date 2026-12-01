@@ -32,9 +32,9 @@ namespace com.IvanMurzak.McpPlugin
             foreach (var method in methods.Where(resource => !string.IsNullOrEmpty(resource.Attribute?.Name)))
             {
                 var attr = method.Attribute;
-                this[attr.Name!] = method.MethodInfo.IsStatic
+                Unloadable.Skip(_logger, attr.Name!, () => this[attr.Name!] = method.MethodInfo.IsStatic
                     ? RunPrompt.CreateFromStaticMethod(reflector, attr.Name, _logger, method.MethodInfo, enabled: attr.EnabledValue)
-                    : RunPrompt.CreateFromClassMethod(reflector, attr.Name, _logger, method.ClassType, method.MethodInfo, enabled: attr.EnabledValue);
+                    : RunPrompt.CreateFromClassMethod(reflector, attr.Name, _logger, method.ClassType, method.MethodInfo, enabled: attr.EnabledValue));
             }
             return this;
         }

@@ -130,7 +130,7 @@ namespace com.IvanMurzak.McpPlugin
             // Execute the resource with the parameters from Uri
             // ConfigureAwait(true): keeps the previous behaviour for a host that calls this directly from its (engine) main thread,
             // where the result processing after host code may need that thread. Hub calls arrive without a context.
-            var result = await runner.Run(parameters).ConfigureAwait(true);
+            var result = await WithToken(cancellationToken, () => runner.Run(parameters)).ConfigureAwait(true);
             return result.Pack(data.RequestID);
         }
         public Task<ResponseData<ResponseListResource[]>> RunListResources(RequestListResources data) => RunListResources(data, default);
@@ -139,14 +139,14 @@ namespace com.IvanMurzak.McpPlugin
             _logger.LogDebug("Listing resources. [{Count}]", _resources.Count);
             var tasks = _resources.Values
                 .Where(resource => resource.Enabled)
-                .Select(resource => resource.RunListContext.Run());
+                .Select(resource => WithToken(cancellationToken, () => resource.RunListContext.Run()));
 
             // ConfigureAwait(true): keeps the previous behaviour for a host that calls this directly from its (engine) main thread,
             // where the result processing after host code may need that thread. Hub calls arrive without a context.
-            await Task.WhenAll(tasks).ConfigureAwait(true);
+            var results = await Task.WhenAll(tasks).ConfigureAwait(true); // enumerated once: each list method runs once
 
-            return tasks
-                .SelectMany(x => x.Result)
+            return results
+                .SelectMany(x => x)
                 .ToArray()
                 .Pack(data.RequestID);
         }
@@ -168,6 +168,10 @@ namespace com.IvanMurzak.McpPlugin
         #endregion
 
         #region Utils
+        // The token of a host that calls this directly; a request of the server already runs with its own.
+        static T WithToken<T>(CancellationToken cancellationToken, Func<T> run)
+            => cancellationToken.CanBeCanceled ? ToolCallCancellation.RunWith(cancellationToken, run) : run();
+
         internal IRunResource? FindResourceContentRunner(string uri, IDictionary<string, IRunResource> resources, out string? uriTemplate)
         {
             foreach (var route in resources)
@@ -181,14 +185,48 @@ namespace com.IvanMurzak.McpPlugin
             uriTemplate = null;
             return null;
         }
-        internal bool IsMatch(string uriTemplate, string uri)
-        {
-            // Convert pattern to regex
-            var regexPattern = "^" + Regex.Replace(uriTemplate, @"\{(\w+)\}", @"(?<$1>[^/]+)") + "(?:/.*)?$";
+        internal bool IsMatch(string uriTemplate, string uri) => MatchUri(uriTemplate, uri, out _).Success;
 
-            return Regex.IsMatch(uri, regexPattern);
+        /// <summary>
+        /// The URI against the template: a <c>{name}</c> is a parameter, the rest is literal, and more segments may follow. Every
+        /// parameter needs a segment of its own (the look-ahead: what matches). Its value may take more of them: the first
+        /// parameter takes as much as leaves something for the next ones, so a last one holds a whole path (<c>scene://{path}</c>).
+        /// Values are groups 1.. in the order of <paramref name="names"/>.
+        /// </summary>
+        static Match MatchUri(string uriTemplate, string uri, out List<string> names)
+        {
+            names = new List<string>();
+            string segments = "", values = "";
+            var literal = 0;
+            foreach (Match parameter in Regex.Matches(uriTemplate, @"\{(\w+)\}"))
+            {
+                var text = Regex.Escape(uriTemplate.Substring(literal, parameter.Index - literal));
+                segments += text + "[^/]+";
+                values += text + "(.+)";
+                names.Add(parameter.Groups[1].Value);
+                literal = parameter.Index + parameter.Length;
+            }
+            var end = Regex.Escape(uriTemplate.Substring(literal)) + @"(?:/.*)?\z";
+            return Regex.Match(uri, $"^(?={segments}{end}){values}{end}", RegexOptions.Singleline | RegexOptions.CultureInvariant);
         }
 
+        /// <summary>
+        /// False for a URI with what no encoded one has: a space, a control character, one of &lt; &gt; " ` { }, a '%' that does not
+        /// start an escape. It was never encoded (an agent repeating a listed name as it is), so its values are used as they are.
+        /// </summary>
+        static bool IsEncoded(string uri)
+        {
+            for (var i = 0; i < uri.Length; i++)
+            {
+                if (char.IsWhiteSpace(uri[i]) || char.IsControl(uri[i]) || "<>\"`{}".IndexOf(uri[i]) >= 0)
+                    return false;
+                if (uri[i] == '%' && !Uri.IsHexEncoding(uri, i))
+                    return false;
+            }
+            return true;
+        }
+
+        /// <summary>The values of the template's parameters, decoded (%20 is a space), and the URI as it came ("uri").</summary>
         internal IDictionary<string, object?> ParseUriParameters(string pattern, string uri)
         {
             var parameters = new Dictionary<string, object?>()
@@ -196,20 +234,14 @@ namespace com.IvanMurzak.McpPlugin
                 { "uri", uri }
             };
 
-            // Convert pattern to regex
-            var regexPattern = "^" + Regex.Replace(pattern, @"\{(\w+)\}", @"(?<$1>.+)") + "(?:/.*)?$";
-
-            var regex = new Regex(regexPattern);
-            var match = regex.Match(uri);
-
+            var match = MatchUri(pattern, uri, out var names);
             if (match.Success)
             {
-                foreach (var groupName in regex.GetGroupNames())
+                var isEncoded = IsEncoded(uri);
+                for (var i = 0; i < names.Count; i++)
                 {
-                    if (groupName != "0") // Skip the entire match group
-                    {
-                        parameters[groupName] = match.Groups[groupName].Value;
-                    }
+                    var value = match.Groups[i + 1].Value;
+                    parameters[names[i]] = isEncoded ? Uri.UnescapeDataString(value) : value;
                 }
             }
 

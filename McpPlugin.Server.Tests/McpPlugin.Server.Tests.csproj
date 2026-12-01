@@ -29,4 +29,12 @@
     <ProjectReference Include="../McpPlugin/McpPlugin.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The types and values of McpPlugin.Tests' goldens (Golden/ToolJsonGoldenTests.cs). -->
+    <Compile Include="../McpPlugin.Tests/Golden/GoldenFile.cs" Link="Golden/GoldenFile.cs" />
+    <Compile Include="../McpPlugin.Tests/Golden/GoldenTypes.cs" Link="Golden/GoldenTypes.cs" />
+    <Compile Include="../McpPlugin.Tests/Golden/SignalRGolden.cs" Link="Golden/SignalRGolden.cs" />
+    <Compile Include="../McpPlugin.Tests/Golden/Dump.cs" Link="Golden/Dump.cs" />
+  </ItemGroup>
+
 </Project>

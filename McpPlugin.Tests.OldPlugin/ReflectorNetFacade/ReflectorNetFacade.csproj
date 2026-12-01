@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The ReflectorNet that replaces the old one: no types of its own, they are forwarded to McpPlugin.Common. -->
+  <PropertyGroup>
+    <AssemblyName>ReflectorNet</AssemblyName>
+    <PackageId>McpPlugin.Tests.ReflectorNetFacade</PackageId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../McpPlugin.Common/McpPlugin.Common.csproj" />
+  </ItemGroup>
+
+</Project>

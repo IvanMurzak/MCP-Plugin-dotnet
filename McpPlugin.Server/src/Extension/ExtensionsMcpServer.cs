@@ -20,6 +20,8 @@ using com.IvanMurzak.McpPlugin.Server.Strategy;
 using com.IvanMurzak.McpPlugin.Server.Transport;
 using com.IvanMurzak.McpPlugin.Server.Webhooks;
 using Microsoft.Extensions.DependencyInjection;
+using ModelContextProtocol;
+using ModelContextProtocol.Protocol;
 using NLog;
 
 namespace com.IvanMurzak.McpPlugin.Server
@@ -125,23 +127,28 @@ namespace com.IvanMurzak.McpPlugin.Server
                         options.Capabilities.Prompts.ListChanged = true;
                         options.Handlers.GetPromptHandler = async (request, ct) =>
                         {
-                            var result = await PromptRouter.Get(request, ct);
-
-                            var webhookOptions = request?.Services?.GetService<WebhookOptions>();
-                            if (webhookOptions?.IsPromptEnabled == true)
+                            void Collect(object response)
                             {
-                                var collector = request?.Services?.GetService<IWebhookEventCollector>();
-                                if (collector != null)
-                                {
-                                    var responseSize = MeasureSize(result);
-                                    collector.OnPromptRetrieved(
-                                        request!.Params?.Name ?? "unknown",
-                                        responseSize,
-                                        RequestBearerToken(request.User));
-                                }
+                                if (request?.Services?.GetService<WebhookOptions>()?.IsPromptEnabled != true)
+                                    return;
+
+                                request.Services.GetService<IWebhookEventCollector>()?.OnPromptRetrieved(
+                                    request.Params?.Name ?? "unknown",
+                                    MeasureSize(response),
+                                    RequestBearerToken(request.User));
                             }
 
-                            return result;
+                            try
+                            {
+                                var result = await PromptRouter.Get(request, ct);
+                                Collect(result);
+                                return result;
+                            }
+                            catch (McpProtocolException ex) // the answer is an error: an event all the same
+                            {
+                                Collect(new JsonRpcErrorDetail { Code = (int)ex.ErrorCode, Message = ex.Message });
+                                throw;
+                            }
                         };
                         options.Handlers.ListPromptsHandler = PromptRouter.List;
                     }

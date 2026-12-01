@@ -61,6 +61,10 @@ jobs:
         working-directory: ./McpPlugin.Server
         run: dotnet pack McpPlugin.Server.csproj --no-build --configuration Release --output ../nupkg
 
+      - name: Pack McpPlugin.Rql NuGet package
+        working-directory: ./McpPlugin.Rql
+        run: dotnet pack McpPlugin.Rql.csproj --no-build --configuration Release --output ../nupkg
+
       # net10.0 is built only on a .NET 10+ SDK (the csproj gate), so a lost 10.0.x setup would
       # silently drop lib/net10.0 instead of failing: check every lib folder before any push.
       - name: Verify package target frameworks
@@ -77,7 +81,19 @@ jobs:
           check_libs com.IvanMurzak.McpPlugin.Common netstandard2.1
           check_libs com.IvanMurzak.McpPlugin netstandard2.1 net8.0 net9.0 net10.0
           check_libs com.IvanMurzak.McpPlugin.Server net8.0 net9.0 net10.0
+          check_libs com.IvanMurzak.McpPlugin.Rql netstandard2.1 net8.0 net9.0 net10.0
           exit $fail
+
+      # First: a new id. If its Trusted Publishing is not set up, nothing else is published yet.
+      - name: Deploy McpPlugin.Rql NuGet package
+        run: |
+          nupkg_file="./nupkg/com.IvanMurzak.McpPlugin.Rql.${{ steps.version.outputs.version }}.nupkg"
+          if [ ! -f "$nupkg_file" ]; then
+            echo "Error: Expected .nupkg file not found: $nupkg_file"
+            exit 1
+          fi
+          echo "Deploying NuGet package: $nupkg_file (version: ${{ steps.version.outputs.version }})"
+          dotnet nuget push "$nupkg_file" --api-key ${{ steps.nuget_login.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
 
       - name: Deploy McpPlugin.Common NuGet package
         run: |

@@ -1,0 +1,156 @@
+
+## Person
+{"typeName":"System.Int32","value":5} | Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="none", Nick=null, Old=null, ReadOnly="none!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]}
+{"name":"n","typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","value":{"Name":"v"}} | Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="n", Nick=null, Old=null, ReadOnly="n!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]}
+{"typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","props":[{"name":"Age","typeName":"System.Int32","value":3}]} | Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="none", Nick=null, Old=null, ReadOnly="none!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]}
+{"typeName":"System.Int32[]","value":[{"typeName":"System.Int32","value":1}]} | Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="none", Nick=null, Old=null, ReadOnly="none!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]}
+{"fields":[{"name":"x","typeName":"System.Single","value":2}]} | Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="none", Nick=null, Old=null, ReadOnly="none!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]}
+{"value":{"x":1}} | Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="none", Nick=null, Old=null, ReadOnly="none!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]}
+{"value":"5"} | Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="none", Nick=null, Old=null, ReadOnly="none!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]}
+{"typeName":"No.Such.Type","value":1} | Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="none", Nick=null, Old=null, ReadOnly="none!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]}
+{"typeName":"System.String","value":"s"} | Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="none", Nick=null, Old=null, ReadOnly="none!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]}
+{"name":"n"} | Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="n", Nick=null, Old=null, ReadOnly="n!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]}
+{"typeName":"","value":null} | Person{Age=Int32 18, Favorite=Color.Red, Hidden="h", Home=null, Name="none", Nick=null, Old=null, ReadOnly="none!", Renamed=false, Skipped=Int32 0, Tags=List<String>[]}
+
+## Vec3
+{"typeName":"System.Int32","value":5} | Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0}
+{"name":"n","typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","value":{"Name":"v"}} | Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0}
+{"typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","props":[{"name":"Age","typeName":"System.Int32","value":3}]} | Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0}
+{"typeName":"System.Int32[]","value":[{"typeName":"System.Int32","value":1}]} | Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0}
+{"fields":[{"name":"x","typeName":"System.Single","value":2}]} | Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0}
+{"value":{"x":1}} | Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0}
+{"value":"5"} | Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0}
+{"typeName":"No.Such.Type","value":1} | Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0}
+{"typeName":"System.String","value":"s"} | Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0}
+{"name":"n"} | Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0}
+{"typeName":"","value":null} | Vec3{Length=Single 0, x=Single 0, y=Single 0, z=Single 0}
+
+## Int32
+{"typeName":"System.Int32","value":5} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got StartObject for type 'System.Int32'
+{"name":"n","typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","value":{"Name":"v"}} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got StartObject for type 'System.Int32'
+{"typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","props":[{"name":"Age","typeName":"System.Int32","value":3}]} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got StartObject for type 'System.Int32'
+{"typeName":"System.Int32[]","value":[{"typeName":"System.Int32","value":1}]} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got StartObject for type 'System.Int32'
+{"fields":[{"name":"x","typeName":"System.Single","value":2}]} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got StartObject for type 'System.Int32'
+{"value":{"x":1}} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got StartObject for type 'System.Int32'
+{"value":"5"} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got StartObject for type 'System.Int32'
+{"typeName":"No.Such.Type","value":1} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got StartObject for type 'System.Int32'
+{"typeName":"System.String","value":"s"} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got StartObject for type 'System.Int32'
+{"name":"n"} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got StartObject for type 'System.Int32'
+{"typeName":"","value":null} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got StartObject for type 'System.Int32'
+
+## String
+{"typeName":"System.Int32","value":5} | "{"typeName":"System.Int32","value":5}"
+{"name":"n","typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","value":{"Name":"v"}} | "{"name":"n","typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","value":{"Name":"v"}}"
+{"typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","props":[{"name":"Age","typeName":"System.Int32","value":3}]} | "{"typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","props":[{"name":"Age","typeName":"System.Int32","value":3}]}"
+{"typeName":"System.Int32[]","value":[{"typeName":"System.Int32","value":1}]} | "{"typeName":"System.Int32[]","value":[{"typeName":"System.Int32","value":1}]}"
+{"fields":[{"name":"x","typeName":"System.Single","value":2}]} | "{"fields":[{"name":"x","typeName":"System.Single","value":2}]}"
+{"value":{"x":1}} | "{"value":{"x":1}}"
+{"value":"5"} | "{"value":"5"}"
+{"typeName":"No.Such.Type","value":1} | "{"typeName":"No.Such.Type","value":1}"
+{"typeName":"System.String","value":"s"} | "{"typeName":"System.String","value":"s"}"
+{"name":"n"} | "{"name":"n"}"
+{"typeName":"","value":null} | "{"typeName":"","value":null}"
+
+## List<Int32>
+{"typeName":"System.Int32","value":5} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The JSON value could not be converted to System.Collections.Generic.List`1[System.Int32]. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+{"name":"n","typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","value":{"Name":"v"}} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The JSON value could not be converted to System.Collections.Generic.List`1[System.Int32]. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+{"typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","props":[{"name":"Age","typeName":"System.Int32","value":3}]} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The JSON value could not be converted to System.Collections.Generic.List`1[System.Int32]. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+{"typeName":"System.Int32[]","value":[{"typeName":"System.Int32","value":1}]} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The JSON value could not be converted to System.Collections.Generic.List`1[System.Int32]. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+{"fields":[{"name":"x","typeName":"System.Single","value":2}]} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The JSON value could not be converted to System.Collections.Generic.List`1[System.Int32]. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+{"value":{"x":1}} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The JSON value could not be converted to System.Collections.Generic.List`1[System.Int32]. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+{"value":"5"} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The JSON value could not be converted to System.Collections.Generic.List`1[System.Int32]. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+{"typeName":"No.Such.Type","value":1} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The JSON value could not be converted to System.Collections.Generic.List`1[System.Int32]. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+{"typeName":"System.String","value":"s"} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The JSON value could not be converted to System.Collections.Generic.List`1[System.Int32]. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+{"name":"n"} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The JSON value could not be converted to System.Collections.Generic.List`1[System.Int32]. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+{"typeName":"","value":null} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The JSON value could not be converted to System.Collections.Generic.List`1[System.Int32]. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+
+## Int32[]
+{"typeName":"System.Int32","value":5} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The JSON value could not be converted to System.Int32[]. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+{"name":"n","typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","value":{"Name":"v"}} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The JSON value could not be converted to System.Int32[]. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+{"typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","props":[{"name":"Age","typeName":"System.Int32","value":3}]} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The JSON value could not be converted to System.Int32[]. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+{"typeName":"System.Int32[]","value":[{"typeName":"System.Int32","value":1}]} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The JSON value could not be converted to System.Int32[]. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+{"fields":[{"name":"x","typeName":"System.Single","value":2}]} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The JSON value could not be converted to System.Int32[]. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+{"value":{"x":1}} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The JSON value could not be converted to System.Int32[]. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+{"value":"5"} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The JSON value could not be converted to System.Int32[]. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+{"typeName":"No.Such.Type","value":1} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The JSON value could not be converted to System.Int32[]. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+{"typeName":"System.String","value":"s"} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The JSON value could not be converted to System.Int32[]. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+{"name":"n"} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The JSON value could not be converted to System.Int32[]. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+{"typeName":"","value":null} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': The JSON value could not be converted to System.Int32[]. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+
+## Color
+{"typeName":"System.Int32","value":5} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got StartObject for enum type 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'
+{"name":"n","typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","value":{"Name":"v"}} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got StartObject for enum type 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'
+{"typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","props":[{"name":"Age","typeName":"System.Int32","value":3}]} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got StartObject for enum type 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'
+{"typeName":"System.Int32[]","value":[{"typeName":"System.Int32","value":1}]} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got StartObject for enum type 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'
+{"fields":[{"name":"x","typeName":"System.Single","value":2}]} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got StartObject for enum type 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'
+{"value":{"x":1}} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got StartObject for enum type 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'
+{"value":"5"} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got StartObject for enum type 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'
+{"typeName":"No.Such.Type","value":1} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got StartObject for enum type 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'
+{"typeName":"System.String","value":"s"} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got StartObject for enum type 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'
+{"name":"n"} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got StartObject for enum type 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'
+{"typeName":"","value":null} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got StartObject for enum type 'com.IvanMurzak.McpPlugin.Tests.Golden.Color'
+
+## DateTime
+{"typeName":"System.Int32","value":5} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got StartObject for type 'System.DateTime'
+{"name":"n","typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","value":{"Name":"v"}} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got StartObject for type 'System.DateTime'
+{"typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","props":[{"name":"Age","typeName":"System.Int32","value":3}]} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got StartObject for type 'System.DateTime'
+{"typeName":"System.Int32[]","value":[{"typeName":"System.Int32","value":1}]} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got StartObject for type 'System.DateTime'
+{"fields":[{"name":"x","typeName":"System.Single","value":2}]} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got StartObject for type 'System.DateTime'
+{"value":{"x":1}} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got StartObject for type 'System.DateTime'
+{"value":"5"} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got StartObject for type 'System.DateTime'
+{"typeName":"No.Such.Type","value":1} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got StartObject for type 'System.DateTime'
+{"typeName":"System.String","value":"s"} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got StartObject for type 'System.DateTime'
+{"name":"n"} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got StartObject for type 'System.DateTime'
+{"typeName":"","value":null} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got StartObject for type 'System.DateTime'
+
+## IShape
+{"typeName":"System.Int32","value":5} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Deserialization of interface or abstract types is not supported. Type 'com.IvanMurzak.McpPlugin.Tests.Golden.IShape'. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+{"name":"n","typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","value":{"Name":"v"}} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Deserialization of interface or abstract types is not supported. Type 'com.IvanMurzak.McpPlugin.Tests.Golden.IShape'. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+{"typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","props":[{"name":"Age","typeName":"System.Int32","value":3}]} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Deserialization of interface or abstract types is not supported. Type 'com.IvanMurzak.McpPlugin.Tests.Golden.IShape'. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+{"typeName":"System.Int32[]","value":[{"typeName":"System.Int32","value":1}]} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Deserialization of interface or abstract types is not supported. Type 'com.IvanMurzak.McpPlugin.Tests.Golden.IShape'. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+{"fields":[{"name":"x","typeName":"System.Single","value":2}]} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Deserialization of interface or abstract types is not supported. Type 'com.IvanMurzak.McpPlugin.Tests.Golden.IShape'. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+{"value":{"x":1}} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Deserialization of interface or abstract types is not supported. Type 'com.IvanMurzak.McpPlugin.Tests.Golden.IShape'. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+{"value":"5"} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Deserialization of interface or abstract types is not supported. Type 'com.IvanMurzak.McpPlugin.Tests.Golden.IShape'. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+{"typeName":"No.Such.Type","value":1} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Deserialization of interface or abstract types is not supported. Type 'com.IvanMurzak.McpPlugin.Tests.Golden.IShape'. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+{"typeName":"System.String","value":"s"} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Deserialization of interface or abstract types is not supported. Type 'com.IvanMurzak.McpPlugin.Tests.Golden.IShape'. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+{"name":"n"} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Deserialization of interface or abstract types is not supported. Type 'com.IvanMurzak.McpPlugin.Tests.Golden.IShape'. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+{"typeName":"","value":null} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Deserialization of interface or abstract types is not supported. Type 'com.IvanMurzak.McpPlugin.Tests.Golden.IShape'. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+
+## Object
+{"typeName":"System.Int32","value":5} | json(Object) {"typeName":"System.Int32","value":5}
+{"name":"n","typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","value":{"Name":"v"}} | json(Object) {"name":"n","typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","value":{"Name":"v"}}
+{"typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","props":[{"name":"Age","typeName":"System.Int32","value":3}]} | json(Object) {"typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","props":[{"name":"Age","typeName":"System.Int32","value":3}]}
+{"typeName":"System.Int32[]","value":[{"typeName":"System.Int32","value":1}]} | json(Object) {"typeName":"System.Int32[]","value":[{"typeName":"System.Int32","value":1}]}
+{"fields":[{"name":"x","typeName":"System.Single","value":2}]} | json(Object) {"fields":[{"name":"x","typeName":"System.Single","value":2}]}
+{"value":{"x":1}} | json(Object) {"value":{"x":1}}
+{"value":"5"} | json(Object) {"value":"5"}
+{"typeName":"No.Such.Type","value":1} | json(Object) {"typeName":"No.Such.Type","value":1}
+{"typeName":"System.String","value":"s"} | json(Object) {"typeName":"System.String","value":"s"}
+{"name":"n"} | json(Object) {"name":"n"}
+{"typeName":"","value":null} | json(Object) {"typeName":"","value":null}
+
+## Dictionary<String,Int32>
+{"typeName":"System.Int32","value":5} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'System.Int32' to System.Int32.
+{"name":"n","typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","value":{"Name":"v"}} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'n' to System.Int32.
+{"typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","props":[{"name":"Age","typeName":"System.Int32","value":3}]} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'com.IvanMurzak.McpPlugin.Tests.Golden.Person' to System.Int32.
+{"typeName":"System.Int32[]","value":[{"typeName":"System.Int32","value":1}]} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'System.Int32[]' to System.Int32.
+{"fields":[{"name":"x","typeName":"System.Single","value":2}]} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got StartArray for type 'System.Int32'
+{"value":{"x":1}} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Expected string or number token but got StartObject for type 'System.Int32'
+{"value":"5"} | Dictionary<String,Int32>[KeyValuePair<String,Int32>{Key="value", Value=Int32 5}]
+{"typeName":"No.Such.Type","value":1} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'No.Such.Type' to System.Int32.
+{"typeName":"System.String","value":"s"} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'System.String' to System.Int32.
+{"name":"n"} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert 'n' to System.Int32.
+{"typeName":"","value":null} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': Unable to convert '' to System.Int32.
+
+## Address
+{"typeName":"System.Int32","value":5} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': JSON deserialization for type 'com.IvanMurzak.McpPlugin.Tests.Golden.Address' was missing required properties including: 'City'.
+{"name":"n","typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","value":{"Name":"v"}} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': JSON deserialization for type 'com.IvanMurzak.McpPlugin.Tests.Golden.Address' was missing required properties including: 'City'.
+{"typeName":"com.IvanMurzak.McpPlugin.Tests.Golden.Person","props":[{"name":"Age","typeName":"System.Int32","value":3}]} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': JSON deserialization for type 'com.IvanMurzak.McpPlugin.Tests.Golden.Address' was missing required properties including: 'City'.
+{"typeName":"System.Int32[]","value":[{"typeName":"System.Int32","value":1}]} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': JSON deserialization for type 'com.IvanMurzak.McpPlugin.Tests.Golden.Address' was missing required properties including: 'City'.
+{"fields":[{"name":"x","typeName":"System.Single","value":2}]} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': JSON deserialization for type 'com.IvanMurzak.McpPlugin.Tests.Golden.Address' was missing required properties including: 'City'.
+{"value":{"x":1}} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': JSON deserialization for type 'com.IvanMurzak.McpPlugin.Tests.Golden.Address' was missing required properties including: 'City'.
+{"value":"5"} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': JSON deserialization for type 'com.IvanMurzak.McpPlugin.Tests.Golden.Address' was missing required properties including: 'City'.
+{"typeName":"No.Such.Type","value":1} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': JSON deserialization for type 'com.IvanMurzak.McpPlugin.Tests.Golden.Address' was missing required properties including: 'City'.
+{"typeName":"System.String","value":"s"} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': JSON deserialization for type 'com.IvanMurzak.McpPlugin.Tests.Golden.Address' was missing required properties including: 'City'.
+{"name":"n"} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': JSON deserialization for type 'com.IvanMurzak.McpPlugin.Tests.Golden.Address' was missing required properties including: 'City'.
+{"typeName":"","value":null} | !BadRequest/: Parameter validation failed for tool 'Take': Invalid value for parameter 'value': JSON deserialization for type 'com.IvanMurzak.McpPlugin.Tests.Golden.Address' was missing required properties including: 'City'.

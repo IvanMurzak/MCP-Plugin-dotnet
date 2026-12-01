@@ -30,7 +30,7 @@ namespace com.IvanMurzak.McpPlugin.Common.Model
         public static ResponseData<ResponseGetPrompt> Pack(this ResponseGetPrompt target, string requestId, string? message = null)
         {
             if (target.Status == ResponseStatus.Error)
-                return ResponseData<ResponseGetPrompt>.Error(requestId, message ?? target.GetMessage() ?? "Prompt execution error.")
+                return ResponseData<ResponseGetPrompt>.Error(requestId, message ?? target.GetMessage() ?? "Prompt execution error.", target.ErrorKind)
                     .SetData(target);
             else if (target.Status == ResponseStatus.Success)
                 return ResponseData<ResponseGetPrompt>.Success(requestId, message ?? target.GetMessage() ?? "Prompt executed successfully.")

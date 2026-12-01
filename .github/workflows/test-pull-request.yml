@@ -2,7 +2,7 @@ name: test-pull-request
 
 # Chain leg (node `mcp-plugin-dotnet`): the SAME jobs also run under `workflow_dispatch` with a
 # chain lock as their single input. `.github/scripts/chain_feed.py` (vendored, byte-identical to
-# ai-game-dev-software `.scripts/chain/leg/chain_feed.py`) then self-builds ReflectorNet from the
+# ai-game-dev-software `.scripts/chain/leg/chain_feed.py`) then self-builds RQL from the
 # lock's sha into a local feed and forces it with an exact-version NuGet override
 # (`[<version>-ws.g<sha8>]`) before restore. On an ordinary pull_request only the interpreter
 # resolver runs; the chain feed/record steps are no-ops ("chain: no lock (ordinary run)").
@@ -145,7 +145,7 @@ jobs:
           path: TestResults/**/*.trx
 
       # Identity proof, read from each consumer's obj/project.assets.json (not inferred from a restore
-      # exit code): it must resolve the lock's ws ReflectorNet. Exits 3 on any mismatch => this job is
+      # exit code): it must resolve the lock's ws RQL. Exits 3 on any mismatch => this job is
       # RED even if tests passed. `--job-status` makes a failed/cancelled test run record `result: red`.
       - name: chain leg record
         id: chain_record
@@ -153,7 +153,6 @@ jobs:
         run: >-
           ${{ env.CHAIN_PY }} .github/scripts/chain_feed.py record --node mcp-plugin-dotnet --job test
           --job-status ${{ job.status }}
-          --warn "pin drift: the csprojs pin com.IvanMurzak.ReflectorNet 5.4.0; under a lock this leg resolves the lock's 5.4.0-ws.g<sha8> override instead"
           --out chain-leg.json
 
       - name: chain leg artifact
@@ -216,11 +215,11 @@ jobs:
           }
           [Console]::Error.WriteLine('chain: no Python 3.9+ on PATH that runs and reports an absolute, space-free sys.executable (tried python, python3; never py)'); exit 2
 
-      # This job restores only McpPlugin.Tests (=> McpPlugin + McpPlugin.Common), never
-      # McpPlugin.Server, so it scopes apply AND record to exactly those two consumer projects.
+      # This job restores only McpPlugin.Tests (=> McpPlugin + McpPlugin.Common), which consume
+      # nothing from the chain (only McpPlugin.Rql does): the sha assertion and a record, no override.
       - name: chain feed
         id: chain
-        run: ${{ env.CHAIN_PY }} .github/scripts/chain_feed.py apply --node mcp-plugin-dotnet --job golden-vector-parity --edges McpPlugin/McpPlugin.csproj --edges McpPlugin.Common/McpPlugin.Common.csproj
+        run: ${{ env.CHAIN_PY }} .github/scripts/chain_feed.py apply --node mcp-plugin-dotnet --job golden-vector-parity --edges none
 
       - name: Restore
         run: dotnet restore McpPlugin.Tests/McpPlugin.Tests.csproj
@@ -240,9 +239,8 @@ jobs:
         if: always()
         run: >-
           ${{ env.CHAIN_PY }} .github/scripts/chain_feed.py record --node mcp-plugin-dotnet --job golden-vector-parity
-          --edges McpPlugin/McpPlugin.csproj --edges McpPlugin.Common/McpPlugin.Common.csproj
+          --edges none
           --job-status ${{ job.status }}
-          --warn "pin drift: the csprojs pin com.IvanMurzak.ReflectorNet 5.4.0; under a lock this leg resolves the lock's 5.4.0-ws.g<sha8> override instead"
           --out chain-leg.json
 
       - name: chain leg artifact

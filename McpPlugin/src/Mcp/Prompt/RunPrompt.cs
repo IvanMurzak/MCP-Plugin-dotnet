@@ -34,7 +34,10 @@ namespace com.IvanMurzak.McpPlugin
         public Role Role { get; protected set; }
         public MethodInfo Method => _methodInfo;
 
-        protected string? RequestID { get; set; }
+        private readonly AsyncLocal<string?> _requestId = new AsyncLocal<string?>();
+
+        /// <summary>The id of the request that runs on the current async flow (one runner runs several at once).</summary>
+        protected string? RequestID { get => _requestId.Value; set => _requestId.Value = value; }
 
         /// <summary>
         /// Initializes the Prompt with the target method information.
@@ -124,6 +127,24 @@ namespace com.IvanMurzak.McpPlugin
             return FixEnumConversion(methodParameter, base.GetDefaultParameterValue(reflector, methodParameter));
         }
 
+        // What was sent for the parameters, told from an ArgumentException of the method itself, which an async one throws unwrapped.
+        private sealed class InvalidArgumentsException : ArgumentException
+        {
+            public InvalidArgumentsException(ArgumentException refusal) : base(refusal.Message, refusal) { }
+        }
+
+        protected override object?[]? BuildParameters(object?[]? parameters)
+        {
+            try { return base.BuildParameters(parameters); }
+            catch (ArgumentException ex) { throw new InvalidArgumentsException(ex); }
+        }
+
+        protected override object?[]? BuildParameters(Reflector reflector, IReadOnlyDictionary<string, object?>? namedParameters)
+        {
+            try { return base.BuildParameters(reflector, namedParameters); }
+            catch (ArgumentException ex) { throw new InvalidArgumentsException(ex); }
+        }
+
         private object? FixEnumConversion(ParameterInfo paramInfo, object? value)
         {
             if (value != null)
@@ -172,23 +193,27 @@ namespace com.IvanMurzak.McpPlugin
                     role: Role.Assistant,
                     description: description).SetRequestID(requestId);
             }
-            catch (ArgumentException ex)
+            catch (InvalidArgumentsException ex)
             {
                 var errorMessage = $"Parameter validation failed for prompt '{Name ?? Method?.Name}': {ex.Message}";
                 _logger?.LogError(ex, errorMessage);
-                return ResponseGetPrompt.Error(errorMessage).SetRequestID(requestId);
+                return ResponseGetPrompt.Error(errorMessage, ResponseErrorKind.BadRequest).SetRequestID(requestId);
             }
             catch (TargetParameterCountException ex)
             {
                 var errorMessage = $"Parameter count mismatch for prompt '{Name ?? Method?.Name}'. Expected {Method?.GetParameters().Length} parameters, but received {parameters?.Length}";
                 _logger?.LogError(ex, errorMessage);
-                return ResponseGetPrompt.Error(errorMessage).SetRequestID(requestId);
+                return ResponseGetPrompt.Error(errorMessage, ResponseErrorKind.BadRequest).SetRequestID(requestId);
+            }
+            catch (Exception ex) when (ToolCallCancellation.IsCallCancelled(ex))
+            {
+                return Cancelled(requestId);
             }
             catch (Exception ex)
             {
                 var errorMessage = $"Prompt execution failed for '{Name ?? Method?.Name}': {(ex.InnerException ?? ex).Message}";
                 _logger?.LogError(ex, $"{errorMessage}\n{ex.StackTrace}");
-                return ResponseGetPrompt.Error(errorMessage).SetRequestID(requestId);
+                return ResponseGetPrompt.Error(errorMessage, ResponseErrorKind.Internal).SetRequestID(requestId);
             }
         }
 
@@ -228,24 +253,28 @@ namespace com.IvanMurzak.McpPlugin
                         description: description)
                     .SetRequestID(requestId);
             }
-            catch (ArgumentException ex)
+            catch (InvalidArgumentsException ex)
             {
                 var errorMessage = $"Parameter validation failed for prompt '{Name ?? Method?.Name}': {ex.Message}";
                 _logger?.LogError(ex, errorMessage);
-                return ResponseGetPrompt.Error(errorMessage).SetRequestID(requestId);
+                return ResponseGetPrompt.Error(errorMessage, ResponseErrorKind.BadRequest).SetRequestID(requestId);
             }
-            catch (JsonException ex)
+            catch (Exception ex) when (ToolCallCancellation.IsCallCancelled(ex))
             {
-                var errorMessage = $"JSON parameter parsing failed for prompt '{Name ?? Method?.Name}': {ex.Message}";
-                _logger?.LogError(ex, errorMessage);
-                return ResponseGetPrompt.Error(errorMessage).SetRequestID(requestId);
+                return Cancelled(requestId);
             }
             catch (Exception ex)
             {
                 var errorMessage = $"Prompt execution failed for '{Name ?? Method?.Name}': {(ex.InnerException ?? ex).Message}";
                 _logger?.LogError(ex, $"{errorMessage}\n{ex.StackTrace}");
-                return ResponseGetPrompt.Error(errorMessage).SetRequestID(requestId);
+                return ResponseGetPrompt.Error(errorMessage, ResponseErrorKind.Internal).SetRequestID(requestId);
             }
+        }
+
+        private ResponseGetPrompt Cancelled(string requestId)
+        {
+            _logger?.LogInformation("Prompt '{prompt}' stopped: its caller cancelled the request.", Name);
+            return ResponseGetPrompt.Error($"Prompt '{Name}' was cancelled: the caller went away.").SetRequestID(requestId);
         }
 
         /// <summary>
@@ -299,7 +328,7 @@ namespace com.IvanMurzak.McpPlugin
             }
             catch (Exception ex)
             {
-                throw new ArgumentException($"Failed to convert named parameters: {ex.Message}", ex);
+                throw new InvalidArgumentsException(new ArgumentException($"Failed to convert named parameters: {ex.Message}", ex));
             }
         }
     }

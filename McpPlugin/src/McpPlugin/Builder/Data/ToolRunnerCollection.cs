@@ -30,7 +30,7 @@ namespace com.IvanMurzak.McpPlugin
         public ToolRunnerCollection Add(IEnumerable<ToolMethodData> methods)
         {
             foreach (var method in methods.Where(resource => !string.IsNullOrEmpty(resource.Attribute?.Name)))
-                this[method.Attribute.Name] = RunToolFactory.Create(method, reflector, _logger);
+                Unloadable.Skip(_logger, method.Attribute.Name, () => this[method.Attribute.Name] = RunToolFactory.Create(method, reflector, _logger));
 
             return this;
         }

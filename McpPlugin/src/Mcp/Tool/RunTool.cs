@@ -84,18 +84,40 @@ namespace com.IvanMurzak.McpPlugin
         // from it. One immutable holder swapped as a whole, so a reader never sees a binding with another binding's signature.
         private sealed class Bound
         {
+            [System.ThreadStatic] private static List<Bound>? _describing;
+
+            private readonly System.Func<ToolSignature?> _describe;
+            private ToolSignature? _signature;
+            private volatile bool _failed;
+
             public Bound(IToolBinding binding, System.Func<ToolSignature?> describe)
             {
                 Binding = binding;
-                Signature = new System.Lazy<ToolSignature?>(describe, System.Threading.LazyThreadSafetyMode.ExecutionAndPublication);
+                _describe = describe;
             }
+
             public readonly IToolBinding Binding;
-            public readonly System.Lazy<ToolSignature?> Signature;
+
+            // No lock while describing: a binding may wait for the main thread, which may be asking for this signature. The first
+            // success stays; a failure (null) stays unless a description that was under way succeeds.
+            public ToolSignature? Signature()
+            {
+                if (System.Threading.Volatile.Read(ref _signature) is { } known) return known;
+                var describing = _describing ??= new List<Bound>();
+                if (_failed || describing.Contains(this)) return null; // a binding that reads the tool it describes
+                describing.Add(this);
+                ToolSignature? described;
+                try { described = _describe(); }
+                finally { describing.Remove(this); }
+                if (described != null) return System.Threading.Interlocked.CompareExchange(ref _signature, described, null) ?? described;
+                _failed = true;
+                return System.Threading.Volatile.Read(ref _signature);
+            }
         }
 
         private volatile Bound? _bound;
 
-        /// <summary>EXPERIMENTAL. The data layer of this tool; null = ReflectorNet. Usually set through <see cref="IToolManager.ToolBinding"/>.</summary>
+        /// <summary>EXPERIMENTAL. The data layer of this tool; null = the Reflector. Usually set through <see cref="IToolManager.ToolBinding"/>.</summary>
         public IToolBinding? Binding
         {
             get => _bound?.Binding;
@@ -108,8 +130,8 @@ namespace com.IvanMurzak.McpPlugin
             }
         }
 
-        // A throwing Describe must not break tools/list for every tool (RunListTool fails as a whole) nor stay cached as an
-        // exception in the Lazy: log it and keep ReflectorNet's signature for this tool.
+        // A throwing Describe must not break tools/list for every tool (RunListTool fails as a whole) nor be tried at every
+        // list: log it and keep the reflected signature for this tool.
         private ToolSignature? Describe(IToolBinding binding)
         {
             try
@@ -118,17 +140,17 @@ namespace com.IvanMurzak.McpPlugin
             }
             catch (Exception ex)
             {
-                _logger?.LogError(ex, "Tool binding failed to describe tool '{0}'. Keeping the ReflectorNet signature.", Name);
+                _logger?.LogError(ex, "Tool binding failed to describe tool '{0}'. Keeping the reflected signature.", Name);
                 return null;
             }
         }
 
-        private ToolSignature? BoundSignature() => _bound?.Signature.Value;
+        private ToolSignature? BoundSignature() => _bound?.Signature();
 
         private bool TryBindingConvert(ParameterInfo paramInfo, object? raw, out object? converted)
         {
             converted = null;
-            if (_bound?.Binding is not IToolBinding binding || !TryGetJson(paramInfo, raw, out var element))
+            if (_bound?.Binding is not IToolBinding binding || IsNotGiven(paramInfo, raw) || !TryGetJson(paramInfo, raw, out var element))
                 return false;
             if (!binding.TryConvert(Method, paramInfo, element, out var value))
                 return false;
@@ -164,7 +186,10 @@ namespace com.IvanMurzak.McpPlugin
         JsonNode? IRunTool.InputSchema => BoundSignature() is { } s ? s.InputSchema : InputSchema;
         JsonNode? IRunTool.OutputSchema => BoundSignature() is { } s ? s.OutputSchema : OutputSchema;
 
-        protected string? RequestID { get; set; }
+        private readonly AsyncLocal<string?> _requestId = new AsyncLocal<string?>();
+
+        /// <summary>The id of the request that runs on the current async flow (one runner runs several at once).</summary>
+        protected string? RequestID { get => _requestId.Value; set => _requestId.Value = value; }
 
         /// <summary>
         /// Cached lookup dictionary for case-insensitive parameter name matching.
