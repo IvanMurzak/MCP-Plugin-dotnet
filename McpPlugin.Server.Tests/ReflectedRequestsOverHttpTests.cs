@@ -14,6 +14,7 @@ using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading;
@@ -21,6 +22,8 @@ using System.Threading.Tasks;
 using com.IvanMurzak.McpPlugin.Common;
 using com.IvanMurzak.McpPlugin.Common.Hub.Client;
 using com.IvanMurzak.McpPlugin.Common.Model;
+using com.IvanMurzak.McpPlugin.Server.Strategy;
+using com.IvanMurzak.McpPlugin.Server.Tools;
 using com.IvanMurzak.McpPlugin.Server.Tests.Infrastructure;
 using com.IvanMurzak.ReflectorNet;
 using Microsoft.Extensions.DependencyInjection;
@@ -54,6 +57,9 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             public static string Json(JsonNode node, JsonValue? value = null, JsonElement element = default)
                 => $"{node?.ToJsonString() ?? "null"}|{value?.ToJsonString() ?? "null"}|{element.ValueKind}";
 
+            [AiTool("system-json", "Any JSON", ToolType = McpToolType.System)]
+            public static string SystemJson(JsonNode node) => node.ToJsonString();
+
             [AiTool("waits", "Waits")]
             public static async Task<string> Waits(int a = 1, CancellationToken cancellationToken = default) => await Until(cancellationToken) + a;
 
@@ -67,6 +73,10 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             [AiPrompt(Name = "prompt", Role = Role.User)]
             [Description("Optional arguments")]
             public static string Optional(int count = 7, string? note = null) => $"{count}|{note ?? "null"}";
+
+            [AiPrompt(Name = "json", Role = Role.User)]
+            [Description("Any JSON")]
+            public static string Json(JsonNode node) => node.ToJsonString();
 
             [AiPrompt(Name = "waits", Role = Role.User)]
             [Description("Waits")]
@@ -216,6 +226,49 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             response["error"]!["code"]!.GetValue<int>().ShouldBe(code);
             response["error"]!["message"]!.GetValue<string>().ShouldStartWith(message);
             response["error"]!["message"]!.GetValue<string>().ShouldContain(also);
+        });
+
+        /// <summary>One level more would break the plugin's SignalR reader, which drops the connection.</summary>
+        [Fact]
+        public Task ArgumentsNestedToTheLimit_Arrive_AndDeeperOnesAreRefusedUnsent() => Run(async (host, send) =>
+        {
+            const int max = JsonDepthValidation.MaxArgumentLevels;
+            static string Nested(int levels) => new string('[', levels) + new string(']', levels);
+            static JsonNode Call(int levels) => JsonNode.Parse($"{{\"name\":\"json\",\"arguments\":{{\"node\":{Nested(levels)}}}}}")!;
+            string? Connection() => host.Services.GetRequiredService<IMcpConnectionStrategy>().ResolveConnectionId(null, 0);
+            using var http = new HttpClient();
+            async Task<(int Status, string Body)> Rest(string path, int levels)
+            {
+                using var response = await http.PostAsync(host.BaseUrl + path, new StringContent($"{{\"node\":{Nested(levels)}}}", Encoding.UTF8, "application/json"));
+                return ((int)response.StatusCode, await response.Content.ReadAsStringAsync());
+            }
+            var connection = Connection().ShouldNotBeNull();
+
+            Text(await send("tools/call", Call(max))).ShouldContain(Nested(max));
+            var refused = await send("tools/call", Call(max + 1));
+            refused["result"]!["isError"]!.GetValue<bool>().ShouldBeTrue();
+            Text(refused).ShouldStartWith($"[invalid_params] Invalid params for tool 'json': argument 'node' is nested deeper than {max} levels");
+
+            (await send("prompts/get", Call(max)))["result"]!["messages"]![0]!["content"]!["text"]!.GetValue<string>().ShouldBe(Nested(max));
+            var error = (await send("prompts/get", Call(max + 1)))["error"]!;
+            error["code"]!.GetValue<int>().ShouldBe(-32602);
+            error["message"]!.GetValue<string>().ShouldContain($"prompt 'json': argument 'node' is nested deeper than {max} levels");
+
+            foreach (var path in new[] { "/api/tools/json", "/api/system-tools/system-json" })
+            {
+                var (status, body) = await Rest(path, max);
+                status.ShouldBe(200, body);
+                body.ShouldContain(Nested(max));
+                // A REST body holds a deeper value than an MCP message does.
+                foreach (var levels in new[] { max + 1, max + 3 })
+                {
+                    (status, body) = await Rest(path, levels);
+                    status.ShouldBe(400, body);
+                    body.ShouldContain("[invalid_params]");
+                }
+            }
+
+            Connection().ShouldBe(connection, "the plugin must not have reconnected");
         });
 
         /// <summary>The server's own "not found" (no plugin of the pinned project) says nothing about the params.</summary>

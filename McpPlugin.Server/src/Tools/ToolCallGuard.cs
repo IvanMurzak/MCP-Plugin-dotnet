@@ -30,7 +30,7 @@ namespace com.IvanMurzak.McpPlugin.Server.Tools
     /// </summary>
     public static class ToolCallErrors
     {
-        /// <summary>A required argument is missing or an argument has the wrong JSON type (HTTP 400).</summary>
+        /// <summary>A required argument is missing, or an argument has the wrong JSON type or is nested too deep (HTTP 400).</summary>
         public const string InvalidParams = "[invalid_params]";
 
         /// <summary>An argument holds a lone UTF-16 surrogate (HTTP 400; JSON-RPC -32602 over MCP).</summary>

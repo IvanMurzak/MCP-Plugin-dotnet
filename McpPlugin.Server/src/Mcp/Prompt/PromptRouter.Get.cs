@@ -70,7 +70,7 @@ namespace com.IvanMurzak.McpPlugin.Server
                 logger.Trace("Get prompt response:\n{0}", response.ToPrettyJson());
 
             if (response.Status == ResponseStatus.Error)
-                throw Failed(string.IsNullOrWhiteSpace(response.Message) ? "[Error] Got an error during getting the prompt" : response.Message, response.Value?.ErrorKind);
+                throw Failed(string.IsNullOrWhiteSpace(response.Message) ? "[Error] Got an error during getting the prompt" : response.Message, response.Value?.ErrorKind ?? (response.ErrorKind == ResponseErrorKind.BadRequest ? response.ErrorKind : null));
 
             if (response.Value == null)
                 throw Failed("[Error] Prompt returned null value");
@@ -85,7 +85,8 @@ namespace com.IvanMurzak.McpPlugin.Server
             }
         }
 
-        // errorKind: the prompt's own. That of the response may be the server's (no plugin of the pinned project: NotFound).
+        // errorKind: the prompt's own, or the server's BadRequest (arguments nested too deep). Another kind of the response
+        // may be the server's and says nothing about the params (no plugin of the pinned project: NotFound).
         static McpProtocolException Failed(string message, ResponseErrorKind? errorKind = null)
             => new McpProtocolException(message, errorKind is ResponseErrorKind.BadRequest or ResponseErrorKind.NotFound
                 ? McpErrorCode.InvalidParams
