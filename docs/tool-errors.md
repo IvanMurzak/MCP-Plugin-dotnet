@@ -77,5 +77,6 @@ is not built yet.
   UTF-16 surrogate; an argument nested too deep, below) is refused with a clear error.
 - **After 9.0.0**: an argument of a tool, system tool or prompt nested deeper than 60 levels of objects and arrays is refused
   before it is sent (`[invalid_params]`, HTTP 400; `-32602` for a prompt). The SignalR JSON reader of every plugin stops
-  at 64 levels, 4 of them the message around an argument, and a deeper message made the plugin reconnect
-  (`[plugin_reconnected]`).
+  at 64 levels, 4 of them the message around an argument, and a deeper message made the plugin reconnect (a tool call
+  ended with `[plugin_reconnected]` or HTTP 502). A request whose own body is deeper than 64 levels is refused as invalid JSON:
+  an argument of 62 levels over MCP HTTP (`-32600`), of 64 levels over REST (400).

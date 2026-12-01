@@ -116,8 +116,9 @@ namespace com.IvanMurzak.McpPlugin.Server.Tools
         {
             // A connected plugin built before McpPlugin 8.14.0 (no or an older mcpPluginVersion) gets its calls
             // forwarded exactly as server 9.2.x forwarded them: no argument validation, no whole-call deadline,
-            // no reload/re-send rewriting. Only text no plugin can receive (a lone UTF-16 surrogate, which the
-            // SignalR JSON writer cannot serialize) is refused with a clear error. With no plugin connected the
+            // no reload/re-send rewriting. Only what no plugin can receive is refused with a clear error: a lone UTF-16
+            // surrogate, which the SignalR JSON writer cannot serialize (here), and an argument nested too deep for the
+            // plugin's SignalR JSON reader (in send, see JsonDepthValidation). With no plugin connected the
             // call is guarded: the reconnecting plugin's version is not known yet.
             if (CurrentTarget() is { } connected && !PluginArgumentPolicy.IsEnforced(connected))
             {
