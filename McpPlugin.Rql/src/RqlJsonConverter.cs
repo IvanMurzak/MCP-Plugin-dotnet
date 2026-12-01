@@ -46,7 +46,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
         public override bool CanConvert(Type typeToConvert)
         {
             var type = Nullable.GetUnderlyingType(typeToConvert) ?? typeToConvert;
-            return _host.IsEngineType(type) && !type.IsDefined(typeof(JsonConverterAttribute), inherit: false); // the type says how
+            return _host.IsEngineType(type) && !LoadedAttributes.Has<JsonConverterAttribute>(type, inherit: false); // the type says how
         }
 
         public override JsonConverter CreateConverter(Type typeToConvert, JsonSerializerOptions options)

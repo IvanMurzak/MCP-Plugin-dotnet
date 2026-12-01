@@ -119,6 +119,7 @@ namespace com.IvanMurzak.ReflectorNet.Utils
         private const string RequiredMemberAttributeName = "System.Runtime.CompilerServices.RequiredMemberAttribute";
         private const string DataAnnotationsRequiredAttributeName = "System.ComponentModel.DataAnnotations.RequiredAttribute";
         private const string JsonRequiredAttributeName = "System.Text.Json.Serialization.JsonRequiredAttribute";
+        private const string SetsRequiredMembersAttributeName = "System.Diagnostics.CodeAnalysis.SetsRequiredMembersAttribute";
         private const string JsonIncludeAttributeName = "System.Text.Json.Serialization.JsonIncludeAttribute";
         private const string JsonConstructorAttributeName = "System.Text.Json.Serialization.JsonConstructorAttribute";
 
@@ -138,6 +139,13 @@ namespace com.IvanMurzak.ReflectorNet.Utils
 
             return HasAttributeNamed(member, RequiredMemberAttributeName, DataAnnotationsRequiredAttributeName, JsonRequiredAttributeName);
         }
+
+        /// <summary>Whether System.Text.Json requires the member: <c>required</c> or <c>[JsonRequired]</c>.</summary>
+        internal static bool IsRequiredInJson(MemberInfo member) => HasAttributeNamed(member, RequiredMemberAttributeName, JsonRequiredAttributeName);
+
+        /// <summary>Whether the constructor sets the <c>required</c> members itself.</summary>
+        internal static bool SetsRequiredMembers(ConstructorInfo? constructor)
+            => constructor != null && HasAttributeNamed(constructor, SetsRequiredMembersAttributeName);
 
         /// <summary>
         /// Whether System.Text.Json can set the member when it deserializes: a field that is not <c>readonly</c> or
@@ -187,9 +195,9 @@ namespace com.IvanMurzak.ReflectorNet.Utils
         {
             for (var current = member; current != null; current = OverriddenProperty(current))
             {
-                foreach (var attribute in current.GetCustomAttributesData())
+                foreach (var (attribute, _) in LoadedAttributes.Data(current))
                 {
-                    for (var type = attribute.AttributeType; type != null; type = type.BaseType)
+                    for (var type = attribute; type != null; type = type.BaseType)
                     {
                         if (Array.IndexOf(names, type.FullName) >= 0)
                             return true;

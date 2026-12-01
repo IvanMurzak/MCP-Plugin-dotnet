@@ -10,6 +10,7 @@
 
 using System;
 using System.Linq;
+using com.IvanMurzak.ReflectorNet.Utils;
 
 namespace com.IvanMurzak.ReflectorNet
 {
@@ -33,9 +34,9 @@ namespace com.IvanMurzak.ReflectorNet
 
             if (type.IsEnum)
             {
-                var enumValues = Enum.GetValues(type);
-                return enumValues.Length > 0
-                    ? enumValues.GetValue(0)
+                var enumValues = EnumUtils.Values(type);
+                return enumValues.Count > 0
+                    ? enumValues[0]
                     : Activator.CreateInstance(type);
             }
 

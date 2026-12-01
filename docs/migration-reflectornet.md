@@ -131,7 +131,7 @@ replace what `Missing` names ([Removed API](#removed-api)) and rebuild. `Missing
 
 ### `'{Name}' is not registered: it needs '{Missing}', which cannot be loaded.`
 
-Warning. One tool, prompt or resource has a parameter, result or attribute of a missing type. Change its signature and rebuild.
+Warning. One tool, prompt or resource has a parameter or result of a missing type. Change its signature and rebuild.
 
 ### `Reflector modules found: {Modules}. They still run, but value converters (Reflector.Converters) are no longer used for tools.`
 

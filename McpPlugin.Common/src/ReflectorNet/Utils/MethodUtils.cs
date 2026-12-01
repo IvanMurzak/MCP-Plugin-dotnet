@@ -9,8 +9,8 @@
 */
 
 using System;
+using System.Collections;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
@@ -72,9 +72,11 @@ namespace com.IvanMurzak.ReflectorNet.Utils
                         return true;
                     }
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
-                    // If we can't determine nullability, continue with other checks
+                    if (LoadedAttributes.IsUnreadable(ex) && NullableFlag(methodInfo.ReturnParameter) == NullableContextNullable)
+                        return true;
+                    // Otherwise we can't determine nullability, continue with other checks
                 }
             }
 #endif
@@ -127,13 +129,12 @@ namespace com.IvanMurzak.ReflectorNet.Utils
                         var nullableContextValue = NullableContextNotNull; // Default to non-nullable
 
                         // Check method-level NullableContextAttribute
-                        var methodAttrs = methodToInspect.GetCustomAttributesData();
-                        foreach (var attr in methodAttrs)
+                        foreach (var (attribute, argument) in LoadedAttributes.Data(methodToInspect))
                         {
-                            if (NullableContextAttributeType != null && attr.AttributeType == NullableContextAttributeType)
+                            if (NullableContextAttributeType != null && attribute == NullableContextAttributeType)
                             {
                                 hasNullableContextAttr = true;
-                                if (attr.ConstructorArguments.Count > 0 && attr.ConstructorArguments[0].Value is byte value)
+                                if (argument() is byte value)
                                     nullableContextValue = value;
                                 break;
                             }
@@ -142,12 +143,11 @@ namespace com.IvanMurzak.ReflectorNet.Utils
                         // If no method-level attribute, check the declaring type
                         if (!hasNullableContextAttr && methodToInspect.DeclaringType != null)
                         {
-                            var typeAttrs = methodToInspect.DeclaringType.GetCustomAttributesData();
-                            foreach (var attr in typeAttrs)
+                            foreach (var (attribute, argument) in LoadedAttributes.Data(methodToInspect.DeclaringType))
                             {
-                                if (NullableContextAttributeType != null && attr.AttributeType == NullableContextAttributeType)
+                                if (NullableContextAttributeType != null && attribute == NullableContextAttributeType)
                                 {
-                                    if (attr.ConstructorArguments.Count > 0 && attr.ConstructorArguments[0].Value is byte value)
+                                    if (argument() is byte value)
                                         nullableContextValue = value;
                                     break;
                                 }
@@ -198,10 +198,11 @@ namespace com.IvanMurzak.ReflectorNet.Utils
                             isNullable |= nullabilityInfo.GenericTypeArguments[0].ReadState == NullabilityState.Nullable;
                     }
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
                     // If we can't determine nullability, assume not nullable
-                    isNullable = false;
+                    isNullable = LoadedAttributes.IsUnreadable(ex)
+                        && NullableFlag(methodInfo.ReturnParameter, isAsyncWrapper ? 1 : 0) == NullableContextNullable;
                 }
 #else
                 // For .NET Standard 2.1 and earlier, we cannot determine reference type nullability
@@ -232,12 +233,17 @@ namespace com.IvanMurzak.ReflectorNet.Utils
             if (type.IsValueType)
                 return false;
 
-            // The parameter's own [Nullable] wins; without one it inherits [NullableContext] from the method, then
-            // from the declaring type and the types that enclose it.
-            var flag = ReadNullableFlag(parameter.GetCustomAttributesData(), NullableAttributeName);
+            return NullableFlag(parameter) == NullableContextNullable;
+        }
+
+        // The parameter's own [Nullable] wins; without one it inherits [NullableContext] from the method, then
+        // from the declaring type and the types that enclose it.
+        private static byte? NullableFlag(ParameterInfo parameter, int index = 0)
+        {
+            var flag = ReadNullableFlag(parameter, NullableAttributeName, index);
             for (var member = parameter.Member; flag == null && member != null; member = member.DeclaringType)
-                flag = ReadNullableFlag(member.GetCustomAttributesData(), NullableContextAttributeName);
-            return flag == NullableContextNullable;
+                flag = ReadNullableFlag(member, NullableContextAttributeName);
+            return flag;
         }
 
         /// <summary>Whether the plugin fills this parameter with the request's token: it is no argument of the agent.</summary>
@@ -253,22 +259,22 @@ namespace com.IvanMurzak.ReflectorNet.Utils
         private const string NullableContextAttributeName = "System.Runtime.CompilerServices.NullableContextAttribute";
 
         /// <summary>
-        /// The top-level nullable flag of the named compiler attribute (its <c>byte</c> argument, or the first
-        /// element of its <c>byte[]</c>), or null when the attribute is absent. Matched by name: each assembly may
+        /// The nullable flag of the named compiler attribute (its <c>byte</c> argument, or the element of its <c>byte[]</c>; 0:
+        /// the type itself, then its type arguments), or null when the attribute is absent. Matched by name: each assembly may
         /// embed its own copy of these attributes.
         /// </summary>
-        private static byte? ReadNullableFlag(IList<CustomAttributeData> attributes, string attributeName)
+        private static byte? ReadNullableFlag(ICustomAttributeProvider element, string attributeName, int index = 0)
         {
-            foreach (var attribute in attributes)
+            foreach (var (attribute, argument) in LoadedAttributes.Data(element))
             {
-                if (attribute.AttributeType.FullName != attributeName || attribute.ConstructorArguments.Count == 0)
+                if (attribute.FullName != attributeName)
                     continue;
-                var argument = attribute.ConstructorArguments[0].Value;
-                if (argument is byte flag)
-                    return flag;
-                if (argument is ReadOnlyCollection<CustomAttributeTypedArgument> flags && flags.Count > 0 && flags[0].Value is byte first)
-                    return first;
-                return null;
+                return argument() switch
+                {
+                    byte flag => flag,
+                    IList flags when index < flags.Count && flags[index] is byte flag => flag,
+                    _ => (byte?)null
+                };
             }
             return null;
         }

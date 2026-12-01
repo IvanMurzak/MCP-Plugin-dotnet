@@ -112,7 +112,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
             var required = new JsonArray();
             foreach (var p in AgentParameters(method))
             {
-                var text = (p.GetCustomAttribute<RqlArgumentAttribute>()?.Description ?? p.GetCustomAttribute<DescriptionAttribute>()?.Description)?.Trim();
+                var text = (LoadedAttributes.Get<RqlArgumentAttribute>(p)?.Description ?? LoadedAttributes.Get<DescriptionAttribute>(p)?.Description)?.Trim();
                 var schema = Scalars.Schema(p.ParameterType, engine);
                 if (schema == null)
                 {
@@ -123,7 +123,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
                 properties[p.Name!] = schema;
                 // Required = no default, not [Optional] and not nullable (int? or an NRT-annotated string? / NodeRef?), the same
                 // rule as the reflected schema's; an omitted nullable argument reaches the method as null.
-                if (!p.HasDefaultValue && !p.IsOptional && !MethodUtils.IsParameterNullable(p)) required.Add(p.Name);
+                if (!LoadedAttributes.HasDefaultValue(p) && !p.IsOptional && !MethodUtils.IsParameterNullable(p)) required.Add(p.Name);
             }
             var block = writer.Block();
             foreach (var (schema, text) in described) schema["description"] = writer.Resolve(text);
@@ -134,7 +134,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
         }
 
         private static IEnumerable<ParameterInfo> AgentParameters(MethodInfo method) =>
-            method.GetParameters().Where(p => p.GetCustomAttribute<RequestIDAttribute>() == null && !MethodUtils.IsCancellationToken(p));
+            method.GetParameters().Where(p => !LoadedAttributes.Has<RequestIDAttribute>(p) && !MethodUtils.IsCancellationToken(p));
 
         // ------------------------------------------------------------ arguments
 

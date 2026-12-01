@@ -54,7 +54,7 @@ namespace com.IvanMurzak.McpPlugin
             CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
             try
             {
-                return value.ToString()!;
+                return value is Enum ? EnumUtils.Text(value) : value.ToString()!;
             }
             finally
             {
@@ -92,8 +92,8 @@ namespace com.IvanMurzak.McpPlugin
         private static bool ListsMembers(Type type, MethodInfo toString)
             => IsTuple(type)
             || (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(KeyValuePair<,>))
-            || type.IsDefined(typeof(CompilerGeneratedAttribute), inherit: false)      // an anonymous type
-            || (toString.IsDefined(typeof(CompilerGeneratedAttribute), inherit: false) && !PrintsItself(type)); // a record
+            || LoadedAttributes.Has<CompilerGeneratedAttribute>(type, inherit: false)      // an anonymous type
+            || (LoadedAttributes.Has<CompilerGeneratedAttribute>(toString, inherit: false) && !PrintsItself(type)); // a record
 
         private static bool IsTuple(Type type)
             => typeof(ITuple).IsAssignableFrom(type) && type.IsGenericType && type.Namespace == nameof(System);
@@ -105,7 +105,7 @@ namespace com.IvanMurzak.McpPlugin
             {
                 var print = t.GetMethod("PrintMembers", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.DeclaredOnly,
                     binder: null, new[] { typeof(StringBuilder) }, modifiers: null);
-                if (print != null && !print.IsDefined(typeof(CompilerGeneratedAttribute), inherit: false))
+                if (print != null && !LoadedAttributes.Has<CompilerGeneratedAttribute>(print, inherit: false))
                     return true;
             }
             return false;

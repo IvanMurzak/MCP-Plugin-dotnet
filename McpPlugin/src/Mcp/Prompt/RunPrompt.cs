@@ -18,6 +18,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using com.IvanMurzak.McpPlugin.Common.Model;
 using com.IvanMurzak.ReflectorNet;
+using com.IvanMurzak.ReflectorNet.Utils;
 using Microsoft.Extensions.Logging;
 
 namespace com.IvanMurzak.McpPlugin
@@ -95,13 +96,11 @@ namespace com.IvanMurzak.McpPlugin
         // Plural overload: tolerates methods carrying BOTH [AiPrompt] and the legacy [McpPluginPrompt]
         // subclass alias without raising AmbiguousMatchException, returning the first instance found.
         private static AiPromptAttribute? GetFirstAiPromptAttribute(MethodInfo methodInfo)
-            => methodInfo.GetCustomAttributes(typeof(AiPromptAttribute), inherit: false)
-                .Cast<AiPromptAttribute>()
-                .FirstOrDefault();
+            => LoadedAttributes.Get<AiPromptAttribute>(methodInfo, inherit: false);
 
         protected override object? GetParameterValue(Reflector reflector, ParameterInfo paramInfo, object? value)
         {
-            if (paramInfo.GetCustomAttribute<RequestIDAttribute>() != null)
+            if (LoadedAttributes.Has<RequestIDAttribute>(paramInfo))
             {
                 _logger?.LogTrace("Injecting RequestID parameter: {RequestID}", RequestID);
                 return RequestID;
@@ -110,7 +109,7 @@ namespace com.IvanMurzak.McpPlugin
         }
         protected override object? GetParameterValue(Reflector reflector, ParameterInfo paramInfo, IReadOnlyDictionary<string, object?>? namedParameters)
         {
-            if (paramInfo.GetCustomAttribute<RequestIDAttribute>() != null)
+            if (LoadedAttributes.Has<RequestIDAttribute>(paramInfo))
             {
                 _logger?.LogTrace("Injecting RequestID parameter: {RequestID}", RequestID);
                 return RequestID;
@@ -119,7 +118,7 @@ namespace com.IvanMurzak.McpPlugin
         }
         protected override object? GetDefaultParameterValue(Reflector reflector, ParameterInfo methodParameter)
         {
-            if (methodParameter.GetCustomAttribute<RequestIDAttribute>() != null)
+            if (LoadedAttributes.Has<RequestIDAttribute>(methodParameter))
             {
                 _logger?.LogTrace("Injecting RequestID parameter: {RequestID}", RequestID);
                 return RequestID;
@@ -176,7 +175,7 @@ namespace com.IvanMurzak.McpPlugin
             RequestID = requestId;
             try
             {
-                var description = Method.GetCustomAttribute<DescriptionAttribute>()?.Description;
+                var description = LoadedAttributes.Get<DescriptionAttribute>(Method)?.Description;
 
                 // Invoke the method (static or instance)
                 // ConfigureAwait(true): keeps the previous behaviour for a host that calls this directly from its (engine) main thread,
@@ -235,7 +234,7 @@ namespace com.IvanMurzak.McpPlugin
             try
             {
                 var finalParameters = ConvertNamedParameters(namedParameters);
-                var description = Method.GetCustomAttribute<DescriptionAttribute>()?.Description;
+                var description = LoadedAttributes.Get<DescriptionAttribute>(Method)?.Description;
 
                 // Invoke the method (static or instance)
                 // ConfigureAwait(true): keeps the previous behaviour for a host that calls this directly from its (engine) main thread,

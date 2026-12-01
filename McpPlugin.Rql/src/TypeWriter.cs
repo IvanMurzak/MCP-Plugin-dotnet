@@ -17,6 +17,7 @@ using System.Reflection;
 using System.Text;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using com.IvanMurzak.ReflectorNet.Utils;
 using global::Rql.Execution;
 using TypeInfo = global::Rql.Execution.TypeInfo;
 
@@ -98,8 +99,8 @@ namespace com.IvanMurzak.McpPlugin.Rql
         }
 
         private static string? Description(MemberAccessor? member, ParameterInfo? parameter) => member?.Description
-            ?? member?.Member?.GetCustomAttribute<DescriptionAttribute>()?.Description
-            ?? parameter?.GetCustomAttribute<DescriptionAttribute>()?.Description;
+            ?? (member?.Member is { } info ? LoadedAttributes.Get<DescriptionAttribute>(info)?.Description : null)
+            ?? (parameter != null ? LoadedAttributes.Get<DescriptionAttribute>(parameter)?.Description : null);
 
         public string Block()
         {
@@ -123,7 +124,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
                     else // the keys of its literals
                         sb.Append(' ').Append(string.Join(" or ", Shapes(t, info).Select(keys => "{" + string.Join(", ", keys.Select(k =>
                         k.name + " " + (k.any ? "any" : Ref(k.type, 1)) + (k.description.Length == 0 ? "" : " (" + k.description + ")"))) + "}").Distinct()));
-                    var typeDescription = t.GetCustomAttribute<DescriptionAttribute>()?.Description;
+                    var typeDescription = LoadedAttributes.Get<DescriptionAttribute>(t)?.Description;
                     if (!string.IsNullOrWhiteSpace(typeDescription)) sb.Append(own != null ? "; " : " — ").Append(typeDescription!.Trim());
                 }
                 sb.Append('\n');
@@ -172,7 +173,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
         public static bool IsWideInteger(Type t) => t == typeof(System.Numerics.BigInteger) || t.FullName == "System.Int128" || t.FullName == "System.UInt128";
 
         /// <summary>What an enum is given as: what its converter writes, else the names of its entries.</summary>
-        public static IEnumerable<string> Names(Type t, RqlEngine engine) => engine.Types.Info(t).EnumTexts ?? (IEnumerable<string>)Enum.GetNames(t);
+        public static IEnumerable<string> Names(Type t, RqlEngine engine) => engine.Types.Info(t).EnumTexts ?? (IEnumerable<string>)EnumUtils.Names(t);
 
         /// <summary>Plain JSON schema for text, numbers, bools, enums and lists of those; null for anything else.</summary>
         public static JsonObject? Schema(Type t, RqlEngine engine)

@@ -133,7 +133,7 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
             return line;
         }
 
-        static readonly string[] LoadableTools = { "old-beside-attribute", "old-clean", "old-removed-body", "old-removed-member", "old-static" };
+        static readonly string[] LoadableTools = { "old-beside-attribute", "old-clean", "old-removed-attribute", "old-removed-body", "old-removed-member", "old-static" };
 
         [Fact]
         public async Task WithTheFacade_TheToolsThatLoadAreRegisteredAndWork()
@@ -228,7 +228,7 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
             var assembly = LoadPlugin(Facade);
             using var plugin = Build(out var logger, builder => builder.WithTools(assembly.GetType("Old.Tools")!));
 
-            Tools(plugin).ShouldBe(LoadableTools.Where(x => x != "old-beside-attribute"));
+            Tools(plugin).ShouldBe(LoadableTools.Where(x => !x.EndsWith("attribute")));
             ShouldBeOne(logger, LogLevel.Warning, "cannot be loaded completely").ShouldContain("Old.Tools.RemovedParameter");
         }
 
@@ -253,14 +253,29 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
             line.ShouldNotContain("Everything else");
         }
 
+        [Theory]
+        [InlineData(Facade)]
+        [InlineData(None)]
+        public async Task AToolBesideARemovedAttribute_IsRegisteredAndWorks(string reflectorNet)
+        {
+            var assembly = LoadPlugin(reflectorNet);
+            using var plugin = Build(out _, out var runners, builder => builder.WithTools(assembly.GetType("Old.AttributeTools")!));
+
+            Tools(plugin).ShouldBe(new[] { "old-beside-attribute", "old-removed-attribute" });
+            (await Call(plugin, "old-removed-attribute", new { a = 5 })).ShouldContain("a");
+            runners.Warnings.ShouldBeEmpty();
+        }
+
         [Fact]
         public void AToolThatNeedsARemovedTypeOnlyToBeCreated_IsSkipped()
         {
-            var assembly = LoadPlugin(Facade);
-            using var plugin = Build(out _, out var runners, builder => builder.WithTools(assembly.GetType("Old.AttributeTools")!));
+            var tools = LoadPlugin(Facade).GetType("Old.Tools")!;
+            using var plugin = Build(out _, out var runners, builder => builder
+                .WithTool(tools, tools.GetMethod("Clean")!)
+                .WithTool(tools, tools.GetMethod("RemovedParameter")!));
 
-            Tools(plugin).ShouldBe(new[] { "old-beside-attribute" });
-            runners.Warnings.ShouldHaveSingleItem().ShouldBe("'old-removed-attribute' is not registered: it needs 'com.IvanMurzak.ReflectorNet.Model.MarkAttribute', which cannot be loaded.");
+            Tools(plugin).ShouldBe(new[] { "old-clean" });
+            runners.Warnings.ShouldHaveSingleItem().ShouldBe("'old-removed-parameter' is not registered: it needs 'com.IvanMurzak.ReflectorNet.Model.SerializedMember', which cannot be loaded.");
         }
 
         [Fact]

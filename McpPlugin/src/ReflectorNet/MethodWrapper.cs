@@ -87,7 +87,7 @@ namespace com.IvanMurzak.ReflectorNet
 
         protected virtual string? CreateDescription(Reflector reflector, MethodInfo methodInfo)
         {
-            return methodInfo.GetCustomAttribute<DescriptionAttribute>()?.Description;
+            return LoadedAttributes.Get<DescriptionAttribute>(methodInfo)?.Description;
         }
 
         protected virtual JsonNode? CreateInputSchema(Reflector reflector, MethodInfo methodInfo)
@@ -279,14 +279,14 @@ namespace com.IvanMurzak.ReflectorNet
         // The default of a nullable enum is reported as its underlying number.
         private static object? DefaultValue(ParameterInfo parameter)
         {
-            var value = parameter.DefaultValue;
+            var value = LoadedAttributes.DefaultValue(parameter);
             var type = Nullable.GetUnderlyingType(parameter.ParameterType);
             return value != null && type is { IsEnum: true } && !type.IsInstanceOfType(value) ? Enum.ToObject(type, value) : value;
         }
 
         protected virtual object? GetDefaultParameterValue(Reflector reflector, ParameterInfo methodParameter)
         {
-            if (methodParameter.HasDefaultValue)
+            if (LoadedAttributes.HasDefaultValue(methodParameter))
             {
                 // Use the default value if no value is provided
                 return DefaultValue(methodParameter);
@@ -323,7 +323,7 @@ namespace com.IvanMurzak.ReflectorNet
             return value is JsonElement { ValueKind: var kind }
                 && (kind == JsonValueKind.Undefined
                     || kind == JsonValueKind.Null
-                        && (parameter.HasDefaultValue || parameter.IsOptional)
+                        && (LoadedAttributes.HasDefaultValue(parameter) || parameter.IsOptional)
                         && parameter.ParameterType != typeof(JsonElement));
         }
 
@@ -429,7 +429,7 @@ namespace com.IvanMurzak.ReflectorNet
             {
                 return ConvertParameterValue(parameter, value);
             }
-            else if (parameter.HasDefaultValue)
+            else if (LoadedAttributes.HasDefaultValue(parameter))
             {
                 // Use the default value if no value is provided
                 return DefaultValue(parameter);
@@ -460,7 +460,7 @@ namespace com.IvanMurzak.ReflectorNet
             {
                 var parameterType = i < methodParameters.Length ? methodParameters[i].ParameterType.ToString() : StringUtils.NA;
                 var parameterName = i < methodParameters.Length ? methodParameters[i].Name : StringUtils.NA;
-                var parameterValue = i < (parameters?.Length ?? 0) ? parameters?[i]?.ToString().ValueOrNull() : StringUtils.Null;
+                var parameterValue = i < (parameters?.Length ?? 0) ? (parameters?[i] is Enum value ? EnumUtils.Text(value) : parameters?[i]?.ToString()).ValueOrNull() : StringUtils.Null;
 
                 result[i] = $"{parameterType} {parameterName} = {parameterValue}";
             }

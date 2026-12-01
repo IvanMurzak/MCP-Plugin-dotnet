@@ -196,12 +196,12 @@ namespace com.IvanMurzak.ReflectorNet.Utils
             {
                 foreach (var field in fields)
                 {
-                    if (field.GetCustomAttribute<JsonIgnoreAttribute>() != null)
+                    if (LoadedAttributes.Has<JsonIgnoreAttribute>(field))
                         continue;
 
                     var underlyingType = Nullable.GetUnderlyingType(field.FieldType);
                     var isPrimitive = TypeUtils.IsPrimitive(underlyingType ?? field.FieldType);
-                    var fieldName = field.GetCustomAttribute<JsonPropertyNameAttribute>()?.Name ?? field.Name;
+                    var fieldName = LoadedAttributes.Get<JsonPropertyNameAttribute>(field)?.Name ?? field.Name;
                     var schemaRef = isPrimitive
                         ? GetSchema(reflector, field.FieldType, defines: defines)
                         : GetSchemaRef(reflector, field.FieldType);
@@ -234,12 +234,12 @@ namespace com.IvanMurzak.ReflectorNet.Utils
             {
                 foreach (var prop in props)
                 {
-                    if (prop.GetCustomAttribute<JsonIgnoreAttribute>() != null)
+                    if (LoadedAttributes.Has<JsonIgnoreAttribute>(prop))
                         continue;
 
                     var underlyingType = Nullable.GetUnderlyingType(prop.PropertyType);
                     var isPrimitive = TypeUtils.IsPrimitive(underlyingType ?? prop.PropertyType);
-                    var propName = prop.GetCustomAttribute<JsonPropertyNameAttribute>()?.Name ?? prop.Name;
+                    var propName = LoadedAttributes.Get<JsonPropertyNameAttribute>(prop)?.Name ?? prop.Name;
                     var schemaRef = isPrimitive
                         ? GetSchema(reflector, prop.PropertyType, defines: defines)
                         : GetSchemaRef(reflector, prop.PropertyType);
@@ -307,9 +307,9 @@ namespace com.IvanMurzak.ReflectorNet.Utils
             if (underlyingType.IsEnum)
             {
                 var enumValues = new JsonArray();
-                foreach (var enumValue in System.Enum.GetValues(underlyingType))
+                foreach (var enumValue in EnumUtils.Values(underlyingType))
                 {
-                    enumValues.Add(JsonValue.Create(enumValue.ToString()));
+                    enumValues.Add(JsonValue.Create(EnumUtils.Text(enumValue)));
                 }
 
                 return new JsonObject

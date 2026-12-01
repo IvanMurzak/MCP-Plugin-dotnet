@@ -381,7 +381,7 @@ namespace com.IvanMurzak.ReflectorNet.Utils
                     name: p.Name ?? throw new InvalidOperationException($"Parameter in method '{method.Name}' has no name."),
                     description: TypeUtils.GetDescription(p),
                     // A nullable parameter without a default is optional too: the binder passes null when it is missing.
-                    required: !p.HasDefaultValue && !MethodUtils.IsParameterNullable(p),
+                    required: !LoadedAttributes.HasDefaultValue(p) && !MethodUtils.IsParameterNullable(p),
                     attributeProvider: (ICustomAttributeProvider?)p));
 
             // Members the deserializer cannot write are never required in an input schema (see IsMemberRequired).
@@ -537,9 +537,7 @@ namespace com.IvanMurzak.ReflectorNet.Utils
                     // string + object so callers can pass either a JSON string or a raw JSON object.
                     if ((Nullable.GetUnderlyingType(parameter.type) ?? parameter.type) == typeof(string) &&
                         parameter.attributeProvider != null &&
-                        parameter.attributeProvider
-                            .GetCustomAttributes(typeof(com.IvanMurzak.ReflectorNet.Json.JsonStringOrObjectAttribute), inherit: true)
-                            .Length > 0)
+                        LoadedAttributes.Has<com.IvanMurzak.ReflectorNet.Json.JsonStringOrObjectAttribute>(parameter.attributeProvider))
                     {
                         parameterSchema = com.IvanMurzak.ReflectorNet.Json.JsonStringOrObjectAttribute.Schema;
                     }

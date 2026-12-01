@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- What MissingAttributePlugin was compiled against and what is not there when it is loaded. -->
+  <PropertyGroup>
+    <AssemblyName>MissingAttributes</AssemblyName>
+    <PackageId>McpPlugin.Tests.MissingAttributes</PackageId>
+  </PropertyGroup>
+
+</Project>

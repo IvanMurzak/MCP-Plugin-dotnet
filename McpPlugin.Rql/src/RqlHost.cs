@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using com.IvanMurzak.McpPlugin.Common.Model;
+using com.IvanMurzak.ReflectorNet.Utils;
 using Microsoft.Extensions.Logging;
 using global::Rql.Execution;
 using TypeInfo = global::Rql.Execution.TypeInfo;
@@ -172,7 +173,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
         protected IReadOnlyList<KeyValuePair<string, MemberAccessor>>? LiteralMembers(TypeInfo info)
         {
             if (info.WritesThrough) return null;
-            var members = info.ImplicitMembers.Where(m => m.Member?.IsDefined(typeof(ObsoleteAttribute), true) != true)
+            var members = info.ImplicitMembers.Where(m => m.Member == null || !LoadedAttributes.Has<ObsoleteAttribute>(m.Member))
                 .Where(m => m.InLiterals || IsEngineObject(m.Type)).ToList();
             return members.Any(m => m.InLiterals) ? members.Select(m => new KeyValuePair<string, MemberAccessor>(m.Name, m)).ToList() : null;
         }

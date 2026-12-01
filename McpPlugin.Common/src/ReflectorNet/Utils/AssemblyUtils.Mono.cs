@@ -29,7 +29,7 @@ namespace com.IvanMurzak.ReflectorNet.Utils
     // (Mono of Unity reports such types with ReflectionTypeLoadException, as CoreCLR does.)
     public static partial class AssemblyUtils
     {
-        static readonly bool IsMono = Type.GetType("Mono.RuntimeStructs") != null;
+        internal static readonly bool IsMono = Type.GetType("Mono.RuntimeStructs") != null;
 
         static readonly object _loadableTypesLock = new();
         static readonly ConditionalWeakTable<Assembly, LoadableTypes> _loadableTypes = new();

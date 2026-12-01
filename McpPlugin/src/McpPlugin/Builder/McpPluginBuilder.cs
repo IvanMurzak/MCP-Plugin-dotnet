@@ -17,6 +17,7 @@ using com.IvanMurzak.McpPlugin.Common.Hub.Client;
 using com.IvanMurzak.McpPlugin.Common.Model;
 using com.IvanMurzak.McpPlugin.Skills;
 using com.IvanMurzak.ReflectorNet;
+using com.IvanMurzak.ReflectorNet.Utils;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -157,9 +158,7 @@ namespace com.IvanMurzak.McpPlugin
 
             // Plural overload: tolerates methods carrying BOTH [AiPrompt] and the legacy [McpPluginPrompt]
             // subclass alias without raising AmbiguousMatchException.
-            var attribute = methodInfo.GetCustomAttributes(typeof(AiPromptAttribute), inherit: false)
-                .Cast<AiPromptAttribute>()
-                .FirstOrDefault();
+            var attribute = LoadedAttributes.Get<AiPromptAttribute>(methodInfo, inherit: false);
             if (attribute == null)
             {
                 _logger?.LogWarning($"Method {classType.FullName}{methodInfo.Name} does not have a '{nameof(AiPromptAttribute)}'.");
@@ -196,9 +195,7 @@ namespace com.IvanMurzak.McpPlugin
 
             // Plural overload: tolerates methods carrying BOTH [AiResource] and the legacy [McpPluginResource]
             // subclass alias without raising AmbiguousMatchException.
-            var attribute = getContentMethod.GetCustomAttributes(typeof(AiResourceAttribute), inherit: false)
-                .Cast<AiResourceAttribute>()
-                .FirstOrDefault();
+            var attribute = LoadedAttributes.Get<AiResourceAttribute>(getContentMethod, inherit: false);
             if (attribute == null)
             {
                 _logger?.LogWarning($"Method {classType.FullName}{getContentMethod.Name} does not have a '{nameof(AiResourceAttribute)}'.");

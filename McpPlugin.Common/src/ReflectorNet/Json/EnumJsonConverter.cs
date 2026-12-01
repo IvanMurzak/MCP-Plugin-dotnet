@@ -12,6 +12,7 @@ using System;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using com.IvanMurzak.ReflectorNet.Utils;
 
 namespace com.IvanMurzak.ReflectorNet.Json
 {
@@ -49,7 +50,7 @@ namespace com.IvanMurzak.ReflectorNet.Json
                     return value;
 
                 var shown = isDecimal ? (IFormattable)exact : number;
-                throw new JsonException(FormattableString.Invariant($"Value '{shown}' is not defined for enum {underlyingType.Name}. Valid values are: {string.Join(", ", Enum.GetNames(underlyingType))}"));
+                throw new JsonException(FormattableString.Invariant($"Value '{shown}' is not defined for enum {underlyingType.Name}. Valid values are: {string.Join(", ", EnumUtils.Names(underlyingType))}"));
             }
 
             // Handle string tokens
@@ -64,13 +65,13 @@ namespace com.IvanMurzak.ReflectorNet.Json
                     throw new JsonException($"Cannot convert null string to non-nullable type '{typeToConvert.GetTypeId()}'.");
                 }
 
-                if (!Enum.TryParse(underlyingType, stringValue, ignoreCase: true, out var enumValue))
-                    throw new JsonException($"Unable to convert '{stringValue}' to enum {underlyingType.Name}. Valid values are: {string.Join(", ", Enum.GetNames(underlyingType))}");
+                if (!EnumUtils.TryParse(underlyingType, stringValue, out var enumValue))
+                    throw new JsonException($"Unable to convert '{stringValue}' to enum {underlyingType.Name}. Valid values are: {string.Join(", ", EnumUtils.Names(underlyingType))}");
 
                 if (IsValid(underlyingType, enumValue!))
                     return enumValue!;
 
-                throw new JsonException($"Unable to convert '{stringValue}' to enum {underlyingType.Name}. Valid values are: {string.Join(", ", Enum.GetNames(underlyingType))}");
+                throw new JsonException($"Unable to convert '{stringValue}' to enum {underlyingType.Name}. Valid values are: {string.Join(", ", EnumUtils.Names(underlyingType))}");
             }
 
             throw new JsonException($"Expected string or number token but got {reader.TokenType} for enum type '{typeToConvert.GetTypeId()}'");
@@ -89,19 +90,16 @@ namespace com.IvanMurzak.ReflectorNet.Json
         /// </summary>
         internal static bool IsValid(Type enumType, object value)
         {
-            if (Enum.IsDefined(enumType, value))
+            if (EnumUtils.IsDefined(enumType, value))
                 return true;
-            if (!enumType.IsDefined(typeof(FlagsAttribute), inherit: false))
+            if (!LoadedAttributes.Has<FlagsAttribute>(enumType, inherit: false))
                 return false;
 
-            var isUnsigned = Enum.GetUnderlyingType(enumType) == typeof(ulong);
             ulong definedBits = 0;
-            foreach (var member in Enum.GetValues(enumType))
-                definedBits |= Bits(member);
+            foreach (var member in EnumUtils.Values(enumType))
+                definedBits |= EnumUtils.Bits(member);
 
-            return (Bits(value) & ~definedBits) == 0;
-
-            ulong Bits(object member) => isUnsigned ? Convert.ToUInt64(member) : unchecked((ulong)Convert.ToInt64(member));
+            return (EnumUtils.Bits(value) & ~definedBits) == 0;
         }
 
         public override void Write(Utf8JsonWriter writer, object? value, JsonSerializerOptions options)
@@ -112,10 +110,10 @@ namespace com.IvanMurzak.ReflectorNet.Json
                 return;
             }
 
-            var text = value.ToString()!;
+            var text = EnumUtils.Text(value);
 
             // A value without a name is its number, in which ToString writes the minus sign of the current culture.
-            var number = (IFormattable)Convert.ChangeType(value, Enum.GetUnderlyingType(value.GetType()), CultureInfo.InvariantCulture);
+            var number = EnumUtils.Number(value);
             writer.WriteStringValue(text == number.ToString() ? number.ToString(null, CultureInfo.InvariantCulture) : text);
         }
     }

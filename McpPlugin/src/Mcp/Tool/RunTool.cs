@@ -20,6 +20,7 @@ using System.Threading.Tasks;
 using com.IvanMurzak.McpPlugin.Common.Model;
 using com.IvanMurzak.McpPlugin.Utils;
 using com.IvanMurzak.ReflectorNet;
+using com.IvanMurzak.ReflectorNet.Utils;
 using Microsoft.Extensions.Logging;
 
 namespace com.IvanMurzak.McpPlugin
@@ -58,9 +59,7 @@ namespace com.IvanMurzak.McpPlugin
         /// <see cref="System.Reflection.AmbiguousMatchException"/>.
         /// </remarks>
         public string? SkillDescription
-            => Method?.GetCustomAttributes(typeof(AiSkillDescriptionAttribute), inherit: true)
-                .Cast<AiSkillDescriptionAttribute>()
-                .FirstOrDefault()?.Description;
+            => Method == null ? null : LoadedAttributes.Get<AiSkillDescriptionAttribute>(Method)?.Description;
 
         /// <summary>
         /// Reads <see cref="AiSkillBodyAttribute"/> from the underlying method, if present.
@@ -74,9 +73,7 @@ namespace com.IvanMurzak.McpPlugin
         /// subclass alias does not throw <see cref="System.Reflection.AmbiguousMatchException"/>.
         /// </remarks>
         public string? SkillBody
-            => Method?.GetCustomAttributes(typeof(AiSkillBodyAttribute), inherit: true)
-                .Cast<AiSkillBodyAttribute>()
-                .FirstOrDefault()?.Body;
+            => Method == null ? null : LoadedAttributes.Get<AiSkillBodyAttribute>(Method)?.Body;
 
         public MethodInfo Method => _methodInfo;
 
@@ -217,7 +214,7 @@ namespace com.IvanMurzak.McpPlugin
 
         protected override object? GetParameterValue(Reflector reflector, ParameterInfo paramInfo, object? value)
         {
-            if (paramInfo.GetCustomAttribute<RequestIDAttribute>() != null)
+            if (LoadedAttributes.Has<RequestIDAttribute>(paramInfo))
             {
                 _logger?.LogTrace("Injecting RequestID parameter: {RequestID}", RequestID);
                 return RequestID;
@@ -228,7 +225,7 @@ namespace com.IvanMurzak.McpPlugin
         }
         protected override object? GetParameterValue(Reflector reflector, ParameterInfo paramInfo, IReadOnlyDictionary<string, object?>? namedParameters)
         {
-            if (paramInfo.GetCustomAttribute<RequestIDAttribute>() != null)
+            if (LoadedAttributes.Has<RequestIDAttribute>(paramInfo))
             {
                 _logger?.LogTrace("Injecting RequestID parameter: {RequestID}", RequestID);
                 return RequestID;
@@ -244,7 +241,7 @@ namespace com.IvanMurzak.McpPlugin
         }
         protected override object? GetDefaultParameterValue(Reflector reflector, ParameterInfo methodParameter)
         {
-            if (methodParameter.GetCustomAttribute<RequestIDAttribute>() != null)
+            if (LoadedAttributes.Has<RequestIDAttribute>(methodParameter))
             {
                 _logger?.LogTrace("Injecting RequestID parameter: {RequestID}", RequestID);
                 return RequestID;

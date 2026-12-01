@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A plugin that is loaded without MissingAttributes (MissingAttributeTests). -->
+  <PropertyGroup>
+    <AssemblyName>MissingAttributePlugin</AssemblyName>
+    <PackageId>McpPlugin.Tests.MissingAttributePlugin</PackageId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Attributes/Attributes.csproj" Private="false" />
+    <ProjectReference Include="../../McpPlugin/McpPlugin.csproj" Private="false" />
+  </ItemGroup>
+
+</Project>

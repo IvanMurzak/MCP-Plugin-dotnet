@@ -62,10 +62,10 @@ namespace com.IvanMurzak.McpPlugin
                             continue;
 
                         // Use IsDefined for fast check before GetCustomAttribute
-                        var hasToolTypeAttr = isToolAssembly && Attribute.IsDefined(type, typeof(AiToolTypeAttribute));
-                        var hasPromptTypeAttr = isPromptAssembly && Attribute.IsDefined(type, typeof(AiPromptTypeAttribute));
-                        var hasResourceTypeAttr = isResourceAssembly && Attribute.IsDefined(type, typeof(AiResourceTypeAttribute));
-                        var hasSkillTypeAttr = isSkillAssembly && Attribute.IsDefined(type, typeof(AiSkillTypeAttribute));
+                        var hasToolTypeAttr = isToolAssembly && LoadedAttributes.Has<AiToolTypeAttribute>(type);
+                        var hasPromptTypeAttr = isPromptAssembly && LoadedAttributes.Has<AiPromptTypeAttribute>(type);
+                        var hasResourceTypeAttr = isResourceAssembly && LoadedAttributes.Has<AiResourceTypeAttribute>(type);
+                        var hasSkillTypeAttr = isSkillAssembly && LoadedAttributes.Has<AiSkillTypeAttribute>(type);
 
                         if (!hasToolTypeAttr && !hasPromptTypeAttr && !hasResourceTypeAttr && !hasSkillTypeAttr)
                             continue;
@@ -135,9 +135,7 @@ namespace com.IvanMurzak.McpPlugin
 
         /// <summary>The method's tool attribute (at most one, see <see cref="ProcessTypeMethods"/>), or null.</summary>
         internal static AiToolAttribute? GetToolAttribute(MethodInfo method)
-            => method.GetCustomAttributes(typeof(AiToolAttribute), inherit: false)
-                .Cast<AiToolAttribute>()
-                .FirstOrDefault();
+            => LoadedAttributes.Get<AiToolAttribute>(method, inherit: false);
 
         private void ProcessType(Type type, bool processTool, bool processPrompt, bool processResource, bool processSkill)
         {
@@ -196,9 +194,7 @@ namespace com.IvanMurzak.McpPlugin
 
             if (processPrompt)
             {
-                var promptAttr = method.GetCustomAttributes(typeof(AiPromptAttribute), inherit: false)
-                    .Cast<AiPromptAttribute>()
-                    .FirstOrDefault();
+                var promptAttr = LoadedAttributes.Get<AiPromptAttribute>(method, inherit: false);
                 if (promptAttr != null)
                 {
                     if (string.IsNullOrEmpty(promptAttr.Name))
@@ -210,9 +206,7 @@ namespace com.IvanMurzak.McpPlugin
 
             if (processResource)
             {
-                var resourceAttr = method.GetCustomAttributes(typeof(AiResourceAttribute), inherit: false)
-                    .Cast<AiResourceAttribute>()
-                    .FirstOrDefault();
+                var resourceAttr = LoadedAttributes.Get<AiResourceAttribute>(method, inherit: false);
                 if (resourceAttr != null)
                 {
                     EnsureSignatureLoads(method);
@@ -235,9 +229,7 @@ namespace com.IvanMurzak.McpPlugin
             {
                 // Plural overload: tolerates members carrying BOTH [AiSkill] and the legacy
                 // [McpPluginSkill] subclass alias without raising AmbiguousMatchException.
-                var skillAttr = field.GetCustomAttributes(typeof(AiSkillAttribute), inherit: true)
-                    .Cast<AiSkillAttribute>()
-                    .FirstOrDefault();
+                var skillAttr = LoadedAttributes.Get<AiSkillAttribute>(field, inherit: true);
                 if (skillAttr == null)
                     continue;
 
@@ -269,9 +261,7 @@ namespace com.IvanMurzak.McpPlugin
             foreach (var property in type.GetProperties(FieldBindingFlags))
             {
                 // Plural overload: see field-scan comment above.
-                var skillAttr = property.GetCustomAttributes(typeof(AiSkillAttribute), inherit: true)
-                    .Cast<AiSkillAttribute>()
-                    .FirstOrDefault();
+                var skillAttr = LoadedAttributes.Get<AiSkillAttribute>(property, inherit: true);
                 if (skillAttr == null)
                     continue;
 
