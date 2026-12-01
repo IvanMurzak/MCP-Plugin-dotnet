@@ -145,7 +145,11 @@ namespace com.IvanMurzak.ReflectorNet.Utils
                     throw new NotSupportedException($"'{type.GetTypeId()}' has no constructor to read it from JSON with.");
 
                 Dictionary<MemberInfo, object?> values;
-                try { values = System.Text.Json.JsonSerializer.Deserialize(ref reader, _contract)!.Values; }
+                try
+                {
+                    values = System.Text.Json.JsonSerializer.Deserialize(ref reader, _contract)?.Values // null: for a struct System.Text.Json asks about null, too
+                        ?? throw new JsonException($"The JSON value could not be converted to {type}.");
+                }
                 catch (JsonException ex) when (ex.Message.Contains(typeof(Content).ToString()))
                 {
                     throw new JsonException(ex.Message.Replace(typeof(Content).ToString(), type.ToString()), ex.Path, ex.LineNumber, ex.BytePositionInLine, ex);

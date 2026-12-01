@@ -175,6 +175,7 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
         [InlineData("Ordered", """{"D1":1,"F2":2,"B1":3,"F1":4}""", """{"D1":1,"F2":2,"B1":3,"Secret":9,"F1":4}""")]
         [InlineData("Told", """{"Log":"0"}""", "\"0bc\"")]
         [InlineData("Overriding", """{"over":1,"Value":2}""", """{"Value":2}""")]
+        [InlineData("OnStruct", "null", "could not be converted to Missing.OnStruct")]
         [InlineData("WithMissingMember", "{}", "MissingAttributes")]
         public void ReadAndWritten(string type, string json, string expected)
         {
