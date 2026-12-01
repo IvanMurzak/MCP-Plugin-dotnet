@@ -95,7 +95,7 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
         [JsonConverter(typeof(OptionalConverter))] public struct Optional { public bool Is; }
         public sealed class ExactConverter : JsonConverter<Exact>
         {
-            public override Exact Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options) => new() { Text = JsonElement.ParseValue(ref reader).GetRawText().Replace("\n", "").Replace(" ", "") };
+            public override Exact Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options) => new() { Text = JsonElement.ParseValue(ref reader).GetRawText().Replace("\r", "").Replace("\n", "").Replace(" ", "") };
             public override void Write(Utf8JsonWriter writer, Exact value, JsonSerializerOptions options) => writer.WriteStringValue(value.Text);
         }
         [JsonConverter(typeof(ExactConverter))] public class Exact { public string Text { get; set; } = ""; }

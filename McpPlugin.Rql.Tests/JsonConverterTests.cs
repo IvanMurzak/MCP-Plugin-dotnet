@@ -311,6 +311,9 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
             var keyed = new Dictionary<Vec3, int> { [new Vec3(1, 2, 3)] = 4 };
             Write(keyed, allowed).ShouldBe("{\"(1, 2, 3)\":4}");
             JsonSerializer.Deserialize<Dictionary<Vec3, int>>("{\"(1, 2, 3)\":4}", allowed).ShouldBe(keyed);
+            var maybe = new Dictionary<Vec3?, int> { [new Vec3(1, 2, 3)] = 4 };
+            Write(maybe, allowed).ShouldBe("{\"(1, 2, 3)\":4}");
+            JsonSerializer.Deserialize<Dictionary<Vec3?, int>>("{\"(1, 2, 3)\":4}", allowed).ShouldBe(maybe);
             host.MainCalls.ShouldBe(0);
 
             var nodes = new NodeKeyHost();
@@ -321,6 +324,19 @@ namespace com.IvanMurzak.McpPlugin.Rql.Tests
             Should.Throw<NotSupportedException>(() => Write(keyed, refused)).Message.ShouldContain("A Vec3 cannot be the key of a JSON object");
             Should.Throw<NotSupportedException>(() => JsonSerializer.Deserialize<Dictionary<Vec3, int>>("{\"(1, 2, 3)\":4}", refused)).Message.ShouldContain("A Vec3 cannot be the key of a JSON object");
             Should.Throw<NotSupportedException>(() => Write(new Dictionary<FakeNode, int> { [FakeHost.Lamp] = 1 }, allowed)).Message.ShouldContain("A FakeNode cannot be the key of a JSON object");
+        }
+
+        // .NET 11 asks a converter over object for no key; that runtime runs what was built for net8.0 too.
+        [Fact]
+        public void TheConverterOfATypeIsOneOfThatType()
+        {
+            var options = Options(new TextsHost());
+            options.GetConverter(typeof(Vec3)).ShouldBeAssignableTo<JsonConverter<Vec3>>();
+            options.GetConverter(typeof(Vec3?)).ShouldBeAssignableTo<JsonConverter<Vec3?>>();
+            options.GetConverter(typeof(FakeNode)).ShouldBeAssignableTo<JsonConverter<FakeNode>>();
+            Options(new FakeHost()).GetConverter(typeof(Vec3?)).ShouldBeAssignableTo<JsonConverter<Vec3?>>(); // described
+            Options(new FakeHost(), new XConverter()).GetConverter(typeof(Vec3?)).ShouldBeAssignableTo<JsonConverter<Vec3?>>();
+            new RqlJsonConverter(new FakeHost()).CreateObjectConverter(typeof(Vec3)).CanConvert(typeof(Vec3)).ShouldBeTrue();
         }
 
         sealed class NodeKeyHost : FakeHost { protected internal override bool IsJsonKey(Type type) => true; }

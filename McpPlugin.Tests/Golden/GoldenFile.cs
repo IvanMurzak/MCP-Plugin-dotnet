@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Net.Sockets;
 using System.Text;
 using System.Text.RegularExpressions;
 using Xunit;
@@ -58,8 +59,14 @@ namespace com.IvanMurzak.McpPlugin.Tests.Golden
             text = Regex.Replace(text, @"(\n|\\n)   at [^\n]*?(?=\n|\\n|""|$)", "");
             text = Regex.Replace(text, @"Version=\d+\.0\.0\.0, Culture=neutral, PublicKeyToken=[0-9a-f]+", "…");
             text = Regex.Replace(text, @"(""RequestID"": "")[0-9a-f]{8}-[0-9a-f-]{27}", "$1<new>");
+            // What the operating system decides, as on Linux: SafeWaitHandle.OwnsHandle is there on Windows only, and an error's text is the system's.
+            text = text.Replace(WaitHandle + OwnsHandle, WaitHandle).Replace(NotSupported, "Operation not supported");
             return text.Replace("\n", "⏎");
         }
+
+        const string WaitHandle = @"""Microsoft.Win32.SafeHandles.SafeWaitHandle"":{""type"":""object"",""properties"":{""IsInvalid"":{""type"":""boolean""},";
+        const string OwnsHandle = @"""OwnsHandle"":{""type"":""boolean""},";
+        static readonly string NotSupported = new SocketException((int)SocketError.OperationNotSupported).Message;
 
         static string Read(string path) => File.ReadAllText(path).Replace("\r\n", "\n");
 

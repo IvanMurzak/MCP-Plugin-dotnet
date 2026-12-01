@@ -32,7 +32,8 @@ namespace com.IvanMurzak.McpPlugin.Rql
     /// never its graph. Add it before the Reflector's first use: <c>reflector.JsonSerializer.AddConverter(…)</c>. Another
     /// converter of the options that claims a type wins wherever it stands, and so does <c>[JsonConverter]</c> on the type.
     /// Lists and classes that hold such values are converted as usual and reach this per value. Every converter is one over
-    /// object (as the Reflector's own): no generic instantiation per type for IL2CPP.
+    /// object (as the Reflector's own), where it can be through <see cref="TypedJsonConverter"/>: no generic instantiation per
+    /// type for IL2CPP.
     /// </summary>
     public sealed class RqlJsonConverter : JsonConverterFactory
     {
@@ -58,11 +59,15 @@ namespace com.IvanMurzak.McpPlugin.Rql
             var type = Nullable.GetUnderlyingType(typeToConvert) ?? typeToConvert;
             if (type != typeToConvert) // the other converter's value, or null
                 foreach (var other in options.Converters)
-                    if (!(other is RqlJsonConverter) && other.CanConvert(type)) return new NullableValue(typeToConvert, type);
-            return _host.JsonSchemaDescription(type) is string description
+                    if (!(other is RqlJsonConverter) && other.CanConvert(type)) return TypedJsonConverter.Of(typeToConvert, new NullableValue(typeToConvert, type));
+            return TypedJsonConverter.Of(typeToConvert, CreateObjectConverter(typeToConvert));
+        }
+
+        /// <summary>RQL's own converter of the type, whatever the options have, over object: for a converter that wraps it.</summary>
+        public JsonConverter<object?> CreateObjectConverter(Type typeToConvert) =>
+            _host.JsonSchemaDescription(Nullable.GetUnderlyingType(typeToConvert) ?? typeToConvert) is string description
                 ? new DescribedValue(this, typeToConvert, description)
                 : new Value(this, typeToConvert);
-        }
 
         private string ToKey(object value)
         {

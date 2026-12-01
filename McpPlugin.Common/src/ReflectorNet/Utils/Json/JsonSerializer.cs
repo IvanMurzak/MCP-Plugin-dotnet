@@ -108,6 +108,10 @@ namespace com.IvanMurzak.ReflectorNet.Utils
                     new MethodDataConverter()
                 }
             };
+            var converters = jsonSerializerOptions.Converters;
+            for (var i = 0; i < converters.Count; i++)
+                if (converters[i] is ScalarJsonConverter scalar)
+                    converters[i] = new TypedScalarJsonConverter(scalar);
         }
 
         /// <summary>

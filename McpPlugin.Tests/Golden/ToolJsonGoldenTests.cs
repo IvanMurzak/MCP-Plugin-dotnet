@@ -351,7 +351,7 @@ namespace com.IvanMurzak.McpPlugin.Tests.Golden
             var golden = new GoldenFile();
             var options = new Microsoft.AspNetCore.SignalR.JsonHubProtocolOptions();
             SignalR_JsonConfiguration.ConfigureJsonSerializer(new Reflector(), options);
-            golden.Line("converters " + string.Join(",", options.PayloadSerializerOptions.Converters.Select(c => c.GetType().Name)));
+            golden.Line("converters " + string.Join(",", options.PayloadSerializerOptions.Converters.Select(c => (c is TypedScalarJsonConverter typed ? typed.Scalar : c).GetType().Name)));
             SignalRGolden.Write(golden, options.PayloadSerializerOptions);
             foreach (var result in Results())
                 golden.Line($"{Dump.Of(result)} | {Try(() => JsonSerializer.Serialize(result, result?.GetType() ?? typeof(object), options.PayloadSerializerOptions))}");

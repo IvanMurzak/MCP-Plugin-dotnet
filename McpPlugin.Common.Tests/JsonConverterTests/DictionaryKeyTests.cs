@@ -12,6 +12,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using JsonSerializer = System.Text.Json.JsonSerializer;
 using Xunit;
 using Xunit.Abstractions;
@@ -58,6 +59,28 @@ namespace com.IvanMurzak.ReflectorNet.Tests.JsonConverterTests
             var back = JsonSerializer.Deserialize<Dictionary<T, string>>(json, options)!;
             Assert.True(back.ContainsKey(key), json);
             Assert.Contains("\"v\"", JsonSerializer.Serialize(new Dictionary<object, string> { [key] = "v" }, options));
+        }
+
+        // .NET 11 asks a converter over object for no key; that runtime runs what was built for net8.0 too.
+        [Theory, MemberData(nameof(Keys))]
+        public void TheConverterOfAKey_IsOneOfItsType(object key)
+        {
+            var type = key.GetType();
+            var options = new Reflector().JsonSerializerOptions;
+            Assert.IsAssignableFrom(typeof(JsonConverter<>).MakeGenericType(type), options.GetConverter(type));
+            if (!type.IsValueType) return;
+            var nullable = typeof(Nullable<>).MakeGenericType(type);
+            Assert.IsAssignableFrom(typeof(JsonConverter<>).MakeGenericType(nullable), options.GetConverter(nullable));
+        }
+
+        [Fact]
+        public void ANullableKey_IsWrittenAndRead()
+        {
+            var options = new JsonSerializerOptions(new Reflector().JsonSerializerOptions) { WriteIndented = false };
+            Assert.Equal("{\"Monday\":1}", JsonSerializer.Serialize(new Dictionary<DayOfWeek?, int> { [DayOfWeek.Monday] = 1 }, options));
+            Assert.Equal(1, JsonSerializer.Deserialize<Dictionary<DayOfWeek?, int>>("{\"monday\":1}", options)![DayOfWeek.Monday]);
+            Assert.Equal(1, JsonSerializer.Deserialize<Dictionary<IntPtr?, int>>("{\"5\":1}", options)![(IntPtr)5]);
+            Assert.Equal("{\"5\":1}", JsonSerializer.Serialize(new Dictionary<int?, int> { [5] = 1 }, options));
         }
 
         [Fact]
