@@ -60,29 +60,25 @@ namespace com.IvanMurzak.McpPlugin.Server.Tools
 
         static bool IsDeeperThan(JsonElement value, int levels)
         {
-            switch (value.ValueKind)
+            if (value.ValueKind is not (JsonValueKind.Object or JsonValueKind.Array))
+                return false;
+            if (levels == 0)
+                return true;
+            if (value.ValueKind == JsonValueKind.Array)
             {
-                case JsonValueKind.Object:
-                    if (levels == 0)
+                foreach (var item in value.EnumerateArray())
+                {
+                    if (IsDeeperThan(item, levels - 1))
                         return true;
-                    foreach (var property in value.EnumerateObject())
-                    {
-                        if (IsDeeperThan(property.Value, levels - 1))
-                            return true;
-                    }
-                    return false;
-                case JsonValueKind.Array:
-                    if (levels == 0)
-                        return true;
-                    foreach (var item in value.EnumerateArray())
-                    {
-                        if (IsDeeperThan(item, levels - 1))
-                            return true;
-                    }
-                    return false;
-                default:
-                    return false;
+                }
+                return false;
             }
+            foreach (var property in value.EnumerateObject())
+            {
+                if (IsDeeperThan(property.Value, levels - 1))
+                    return true;
+            }
+            return false;
         }
     }
 }

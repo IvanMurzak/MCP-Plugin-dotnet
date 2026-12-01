@@ -70,7 +70,8 @@ namespace com.IvanMurzak.McpPlugin.Server
                 logger.Trace("Get prompt response:\n{0}", response.ToPrettyJson());
 
             if (response.Status == ResponseStatus.Error)
-                throw Failed(string.IsNullOrWhiteSpace(response.Message) ? "[Error] Got an error during getting the prompt" : response.Message, response.Value?.ErrorKind ?? (response.ErrorKind == ResponseErrorKind.BadRequest ? response.ErrorKind : null));
+                throw Failed(string.IsNullOrWhiteSpace(response.Message) ? "[Error] Got an error during getting the prompt" : response.Message,
+                    response.Value?.ErrorKind ?? (response.ErrorKind == ResponseErrorKind.BadRequest ? response.ErrorKind : null));
 
             if (response.Value == null)
                 throw Failed("[Error] Prompt returned null value");
