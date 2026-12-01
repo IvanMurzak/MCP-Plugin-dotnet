@@ -73,5 +73,10 @@ is not built yet.
   `mcpPluginVersion` in its handshake) gets server-side tool-argument validation (required arguments and types)
   and the call guard (one whole-call deadline, reload and re-send handling). An older plugin, or one that
   reports no version, has its calls forwarded as servers before 8.14.0 forwarded them: no argument validation, no
-  whole-call deadline, no rewriting of its errors. Only a call carrying a lone UTF-16 surrogate, which cannot be
-  delivered to any plugin, is refused with a clear error.
+  whole-call deadline, no rewriting of its errors. Only a call that cannot be delivered to any plugin (a lone
+  UTF-16 surrogate; an argument nested too deep, below) is refused with a clear error.
+- **After 9.0.0**: an argument of a tool, system tool or prompt nested deeper than 60 levels of objects and arrays is refused
+  before it is sent (`[invalid_params]`, HTTP 400; `-32602` for a prompt). The SignalR JSON reader of every plugin stops
+  at 64 levels, 4 of them the message around an argument, and a deeper message made the plugin reconnect (a tool call
+  ended with `[plugin_reconnected]` or HTTP 502). A request whose own body is deeper than 64 levels is refused as invalid JSON:
+  an argument of 62 levels over MCP HTTP (`-32600`), of 64 levels over REST (400).

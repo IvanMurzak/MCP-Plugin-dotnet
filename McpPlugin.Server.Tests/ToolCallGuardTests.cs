@@ -16,6 +16,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using com.IvanMurzak.McpPlugin.Common.Model;
 using com.IvanMurzak.McpPlugin.Server.Tests.Infrastructure;
+using com.IvanMurzak.McpPlugin.Server.Tools;
 using Shouldly;
 using Xunit;
 
@@ -169,6 +170,26 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             status.ShouldBe(400);
             body!["error"]!.GetValue<string>().ShouldStartWith("[invalid_utf16]");
             editor.Calls.ShouldBeEmpty();
+        }
+
+        [Fact]
+        public async Task OldPluginConnection_ArgumentNestedTooDeep_IsStillRefused()
+        {
+            await using var host = await NoneAuthMcpHost.StartAsync();
+            using var client = new ToolCallClient(host);
+            await using var editor = client.Plugin("editor", "Godot 4.5");
+            editor.McpPluginVersion = null;
+            await editor.StartAsync();
+
+            static string Body(int levels) => "{\"query\":" + new string('[', levels) + new string(']', levels) + "}";
+            var (status, body) = await client.RestAsync("rql-query", Body(JsonDepthValidation.MaxArgumentLevels + 1));
+            status.ShouldBe(400);
+            body!["error"]!.GetValue<string>().ShouldStartWith("[invalid_params]");
+            editor.Calls.ShouldBeEmpty();
+
+            (status, _) = await client.RestAsync("rql-query", Body(JsonDepthValidation.MaxArgumentLevels));
+            status.ShouldBe(200);
+            editor.Calls.Count.ShouldBe(1);
         }
 
         [Fact]
