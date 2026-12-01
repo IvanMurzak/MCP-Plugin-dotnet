@@ -23,7 +23,7 @@
     <!-- NuGet Package Information -->
     <IsPackable>true</IsPackable>
     <PackageId>com.IvanMurzak.McpPlugin.Rql</PackageId>
-    <Version>8.26.1</Version>
+    <Version>9.0.0</Version>
     <Authors>Ivan Murzak</Authors>
     <Company>Ivan Murzak</Company>
     <Copyright>Copyright © Ivan Murzak 2026</Copyright>
@@ -43,8 +43,7 @@
 
   <ItemGroup>
     <ProjectReference Include="./../McpPlugin/McpPlugin.csproj" />
-    <!-- RqlEngine.LiteralShapes and the serializer attributes need the release after 0.5.0: until then the -dev package of prerelease-packages/ (Directory.Build.props). -->
-    <PackageReference Include="com.IvanMurzak.Rql" Version="0.5.1-dev.693e3df" />
+    <PackageReference Include="com.IvanMurzak.Rql" Version="0.6.0" />
   </ItemGroup>
 
 </Project>
