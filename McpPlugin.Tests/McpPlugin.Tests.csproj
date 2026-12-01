@@ -67,12 +67,6 @@
     <None Include="../McpPlugin/src/AgentConfig/DeadFamilyMemo.GoldenVectors.json" Link="DeadFamilyMemo.GoldenVectors.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
-  <ItemGroup>
-    <!-- Built, not referenced: it is loaded where the assembly of its attributes is missing. -->
-    <ProjectReference Include="../McpPlugin.Tests.MissingAttribute/Plugin/Plugin.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" UndefineProperties="TargetFramework" />
-    <Compile Include="../McpPlugin.Tests.MissingAttribute/MissingAttributePlugin.cs" Link="MissingAttributePlugin.cs" />
-    <AssemblyMetadata Include="MissingAttributePluginConfiguration" Value="$(Configuration)" />
-    <AssemblyMetadata Include="MissingAttributePluginDirectory" Value="$(MSBuildThisFileDirectory)../McpPlugin.Tests.MissingAttribute" />
-  </ItemGroup>
+  <Import Project="../McpPlugin.Tests.MissingAttribute/Use.props" />
 
 </Project>

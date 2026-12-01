@@ -141,9 +141,7 @@ namespace com.IvanMurzak.ReflectorNet.Utils
             {
                 Type type => type.BaseType,
                 MethodInfo method => Overridden(method),
-                PropertyInfo property => (property.GetMethod ?? property.SetMethod) is { } accessor && Overridden(accessor) is { } overridden
-                    ? overridden.DeclaringType!.GetProperties(Declared).FirstOrDefault(x => x.GetMethod == overridden || x.SetMethod == overridden)
-                    : null,
+                PropertyInfo property => TypeMemberUtils.OverriddenProperty(property),
                 ParameterInfo { Member: MethodInfo method, Position: var position } => Overridden(method) is { } overridden
                     ? position < 0 ? overridden.ReturnParameter : overridden.GetParameters()[position]
                     : null,

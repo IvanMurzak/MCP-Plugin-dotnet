@@ -195,15 +195,7 @@ namespace com.IvanMurzak.ReflectorNet.Utils
 
             // As System.Text.Json chooses it.
             static ConstructorInfo? ConstructorOf(Type type)
-            {
-                if (type.IsAbstract)
-                    return null;
-                var all = type.GetConstructors(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-                var isPublic = all.Where(x => x.IsPublic).ToArray();
-                return all.FirstOrDefault(x => LoadedAttributes.Has<JsonConstructorAttribute>(x, inherit: false))
-                    ?? isPublic.FirstOrDefault(x => x.GetParameters().Length == 0)
-                    ?? (isPublic.Length == 1 && !type.IsValueType ? isPublic[0] : null);
-            }
+                => type.IsAbstract ? null : TypeMemberUtils.JsonConstructor(type) ?? type.GetConstructor(Type.EmptyTypes);
 
             static bool IsOf(ParameterInfo parameter, MemberInfo member) => string.Equals(parameter.Name, member.Name, StringComparison.OrdinalIgnoreCase);
 

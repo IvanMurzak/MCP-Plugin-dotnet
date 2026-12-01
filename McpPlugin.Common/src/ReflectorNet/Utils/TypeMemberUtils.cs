@@ -175,6 +175,13 @@ namespace com.IvanMurzak.ReflectorNet.Utils
             if (type == null)
                 return false;
 
+            return JsonConstructor(type) is { } constructor
+                && constructor.GetParameters().Any(p => string.Equals(p.Name, member.Name, StringComparison.OrdinalIgnoreCase));
+        }
+
+        /// <summary><c>[JsonConstructor]</c>, or the only public constructor of a class where it has parameters.</summary>
+        internal static ConstructorInfo? JsonConstructor(Type type)
+        {
             var constructors = type.GetConstructors(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
             var constructor = constructors.FirstOrDefault(c => HasAttributeNamed(c, JsonConstructorAttributeName));
             if (constructor == null && !type.IsValueType)
@@ -183,8 +190,7 @@ namespace com.IvanMurzak.ReflectorNet.Utils
                 if (publicConstructors.Length == 1 && publicConstructors[0].GetParameters().Length > 0)
                     constructor = publicConstructors[0];
             }
-            return constructor != null
-                && constructor.GetParameters().Any(p => string.Equals(p.Name, member.Name, StringComparison.OrdinalIgnoreCase));
+            return constructor;
         }
 
         /// <summary>
@@ -208,7 +214,7 @@ namespace com.IvanMurzak.ReflectorNet.Utils
         }
 
         /// <summary>The base property <paramref name="member"/> overrides, or null (not a property, or not an override).</summary>
-        static MemberInfo? OverriddenProperty(MemberInfo member)
+        internal static MemberInfo? OverriddenProperty(MemberInfo member)
         {
             if (member is not PropertyInfo property)
                 return null;
