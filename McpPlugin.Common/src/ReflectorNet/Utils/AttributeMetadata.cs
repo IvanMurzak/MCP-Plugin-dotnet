@@ -103,29 +103,33 @@ namespace com.IvanMurzak.ReflectorNet.Utils
         internal int Count => _attributes.Count;
 
         /// <summary>The attributes of the element itself whose types load; none when there is no metadata to read.</summary>
+        /// <exception cref="Exception">A load failure: the element itself needs what is missing (Mono refuses its module then).</exception>
         public static IReadOnlyList<Record> Read(ICustomAttributeProvider element)
         {
             var result = new List<Record>();
+            Module module;
+            int token;
             try
             {
                 var member = element is ParameterInfo parameter ? parameter.Member : (MemberInfo)element;
-                var module = member.Module;
-                var metadata = _modules.GetValue(module, Load);
-                var token = element is ParameterInfo p ? p.MetadataToken : member.MetadataToken;
-                if (!metadata._attributes.TryGetValue(token, out var attributes))
-                    return result;
-
-                foreach (var (constructor, blob) in attributes)
-                {
-                    try
-                    {
-                        if (module.ResolveMethod(constructor) is ConstructorInfo loaded)
-                            result.Add(new Record(loaded, metadata, module, blob));
-                    }
-                    catch (Exception ex) when (!(ex is OutOfMemoryException)) { } // this one does not load, others do
-                }
+                module = member.Module;
+                token = element is ParameterInfo p ? p.MetadataToken : member.MetadataToken;
             }
-            catch (Exception ex) when (!(ex is OutOfMemoryException)) { }
+            catch (Exception ex) when (ex is NotSupportedException || ex is InvalidOperationException) { return result; } // not of a file
+
+            var metadata = _modules.GetValue(module, Load);
+            if (!metadata._attributes.TryGetValue(token, out var attributes))
+                return result;
+
+            foreach (var (constructor, blob) in attributes)
+            {
+                try
+                {
+                    if (module.ResolveMethod(constructor) is ConstructorInfo loaded)
+                        result.Add(new Record(loaded, metadata, module, blob));
+                }
+                catch (Exception ex) when (!(ex is OutOfMemoryException)) { } // this one does not load, others do
+            }
             return result;
         }
 

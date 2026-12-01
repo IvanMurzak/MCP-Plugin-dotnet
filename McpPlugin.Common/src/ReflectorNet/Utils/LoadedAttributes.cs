@@ -25,6 +25,19 @@ namespace com.IvanMurzak.ReflectorNet.Utils
     {
         const BindingFlags Declared = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
 
+        // Asked once only: each refusal is an exception, and in Mono a line in the log of the process.
+        static readonly ConditionalWeakTable<object, object> _unreadable = new();
+
+        static bool IsReadable(object element) => !_unreadable.TryGetValue(element, out _);
+
+        static bool IsRefused(object element, Exception error)
+        {
+            if (!IsUnreadable(error))
+                return false;
+            _unreadable.GetOrCreateValue(element);
+            return true;
+        }
+
         public static T? Get<T>(ICustomAttributeProvider element, bool inherit = true) where T : Attribute
             => All<T>(element, inherit).FirstOrDefault();
 
@@ -32,36 +45,36 @@ namespace com.IvanMurzak.ReflectorNet.Utils
         {
             try
             {
-                return (element switch
-                {
-                    MemberInfo member => Attribute.GetCustomAttributes(member, typeof(T), inherit),
-                    ParameterInfo parameter => Attribute.GetCustomAttributes(parameter, typeof(T), inherit),
-                    _ => element.GetCustomAttributes(typeof(T), inherit)
-                }).Cast<T>().ToArray();
+                if (IsReadable(element))
+                    return (element switch
+                    {
+                        MemberInfo member => Attribute.GetCustomAttributes(member, typeof(T), inherit),
+                        ParameterInfo parameter => Attribute.GetCustomAttributes(parameter, typeof(T), inherit),
+                        _ => element.GetCustomAttributes(typeof(T), inherit)
+                    }).Cast<T>().ToArray();
             }
-            catch (Exception ex) when (IsUnreadable(ex))
-            {
-                var own = AttributeMetadata.Read(element).Where(x => typeof(T).IsAssignableFrom(x.Type)).Select(x => x.Create()).OfType<T>();
-                return (Base<T>(element, inherit) is { } overridden ? own.Concat(All<T>(overridden, inherit)) : own).ToArray();
-            }
+            catch (Exception ex) when (IsRefused(element, ex)) { }
+
+            var own = AttributeMetadata.Read(element).Where(x => typeof(T).IsAssignableFrom(x.Type)).Select(x => x.Create()).OfType<T>();
+            return (Base<T>(element, inherit) is { } overridden ? own.Concat(All<T>(overridden, inherit)) : own).ToArray();
         }
 
         public static bool Has<T>(ICustomAttributeProvider element, bool inherit = true) where T : Attribute
         {
             try
             {
-                return element switch
-                {
-                    MemberInfo member => Attribute.IsDefined(member, typeof(T), inherit),
-                    ParameterInfo parameter => Attribute.IsDefined(parameter, typeof(T), inherit),
-                    _ => element.IsDefined(typeof(T), inherit)
-                };
+                if (IsReadable(element))
+                    return element switch
+                    {
+                        MemberInfo member => Attribute.IsDefined(member, typeof(T), inherit),
+                        ParameterInfo parameter => Attribute.IsDefined(parameter, typeof(T), inherit),
+                        _ => element.IsDefined(typeof(T), inherit)
+                    };
             }
-            catch (Exception ex) when (IsUnreadable(ex))
-            {
-                return AttributeMetadata.Read(element).Any(x => typeof(T).IsAssignableFrom(x.Type))
-                    || (Base<T>(element, inherit) is { } overridden && Has<T>(overridden, inherit));
-            }
+            catch (Exception ex) when (IsRefused(element, ex)) { }
+
+            return AttributeMetadata.Read(element).Any(x => typeof(T).IsAssignableFrom(x.Type))
+                || (Base<T>(element, inherit) is { } overridden && Has<T>(overridden, inherit));
         }
 
         /// <summary>The types of its own attributes, none of them constructed, each with its first argument (an array as any list).</summary>
@@ -69,15 +82,15 @@ namespace com.IvanMurzak.ReflectorNet.Utils
         {
             try
             {
-                var data = element is ParameterInfo parameter ? parameter.GetCustomAttributesData() : ((MemberInfo)element).GetCustomAttributesData();
-                return data.Select(x => (x.AttributeType, (Func<object?>)(() => x.ConstructorArguments.Count == 0 ? null
-                    : x.ConstructorArguments[0].Value is IEnumerable<CustomAttributeTypedArgument> list ? list.Select(item => item.Value).ToArray()
-                    : x.ConstructorArguments[0].Value))).ToArray();
+                if (IsReadable(element))
+                    return (element is ParameterInfo parameter ? parameter.GetCustomAttributesData() : ((MemberInfo)element).GetCustomAttributesData())
+                        .Select(x => (x.AttributeType, (Func<object?>)(() => x.ConstructorArguments.Count == 0 ? null
+                            : x.ConstructorArguments[0].Value is IEnumerable<CustomAttributeTypedArgument> list ? list.Select(item => item.Value).ToArray()
+                            : x.ConstructorArguments[0].Value))).ToArray();
             }
-            catch (Exception ex) when (IsUnreadable(ex))
-            {
-                return AttributeMetadata.Read(element).Select(x => (x.Type, (Func<object?>)x.FirstArgument)).ToArray();
-            }
+            catch (Exception ex) when (IsRefused(element, ex)) { }
+
+            return AttributeMetadata.Read(element).Select(x => (x.Type, (Func<object?>)x.FirstArgument)).ToArray();
         }
 
         /// <summary><see cref="ParameterInfo.HasDefaultValue"/>, which looks for the attribute of a decimal or a date.</summary>
