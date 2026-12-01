@@ -38,4 +38,6 @@
     <ProjectReference Include="../McpPlugin.Common.Tests.OuterAssembly/McpPlugin.Common.Tests.OuterAssembly.csproj" />
   </ItemGroup>
 
+  <Import Project="../McpPlugin.Tests.MissingAttribute/Use.props" />
+
 </Project>

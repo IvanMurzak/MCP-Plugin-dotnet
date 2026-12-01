@@ -67,4 +67,6 @@
     <None Include="../McpPlugin/src/AgentConfig/DeadFamilyMemo.GoldenVectors.json" Link="DeadFamilyMemo.GoldenVectors.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <Import Project="../McpPlugin.Tests.MissingAttribute/Use.props" />
+
 </Project>

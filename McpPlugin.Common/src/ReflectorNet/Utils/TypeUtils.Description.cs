@@ -23,9 +23,7 @@ namespace com.IvanMurzak.ReflectorNet.Utils
         /// <returns>The description of the type, or the description of its base type if defined; otherwise, <see langword="null"/>.</returns>
         public static string? GetDescription(Type type)
         {
-            return type
-                .GetCustomAttribute<DescriptionAttribute>(true)
-                ?.Description
+            return LoadedAttributes.Get<DescriptionAttribute>(type)?.Description
                 ?? (type.BaseType != null
                     ? GetDescription(type.BaseType!)
                     : null);
@@ -38,12 +36,11 @@ namespace com.IvanMurzak.ReflectorNet.Utils
         /// <returns>The description of the parameter, or the description of its parameter type if defined; otherwise, <see langword="null"/>.</returns>
         public static string? GetDescription(ParameterInfo? parameterInfo)
         {
-            return parameterInfo
-                ?.GetCustomAttribute<DescriptionAttribute>(true)
-                ?.Description
-                ?? (parameterInfo != null
-                    ? GetDescription(parameterInfo.ParameterType)
-                    : null);
+            if (parameterInfo == null)
+                return null;
+
+            return LoadedAttributes.Get<DescriptionAttribute>(parameterInfo)?.Description
+                ?? GetDescription(parameterInfo.ParameterType);
         }
 
         /// <summary>
@@ -56,9 +53,7 @@ namespace com.IvanMurzak.ReflectorNet.Utils
             if (memberInfo == null)
                 return null;
 
-            var description = memberInfo
-                .GetCustomAttribute<DescriptionAttribute>(true)
-                ?.Description;
+            var description = LoadedAttributes.Get<DescriptionAttribute>(memberInfo)?.Description;
 
             if (description != null)
                 return description;
@@ -81,9 +76,7 @@ namespace com.IvanMurzak.ReflectorNet.Utils
             if (fieldInfo == null)
                 return null;
 
-            return fieldInfo
-                .GetCustomAttribute<DescriptionAttribute>(true)
-                ?.Description
+            return LoadedAttributes.Get<DescriptionAttribute>(fieldInfo)?.Description
                 ?? (fieldInfo.FieldType != null
                     ? GetDescription(fieldInfo.FieldType)
                     : null);
@@ -99,9 +92,7 @@ namespace com.IvanMurzak.ReflectorNet.Utils
             if (propertyInfo == null)
                 return null;
 
-            return propertyInfo
-                .GetCustomAttribute<DescriptionAttribute>(true)
-                ?.Description
+            return LoadedAttributes.Get<DescriptionAttribute>(propertyInfo)?.Description
                 ?? (propertyInfo.PropertyType != null
                     ? GetDescription(propertyInfo.PropertyType)
                     : null);

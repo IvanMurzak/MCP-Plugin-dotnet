@@ -1,0 +1,11 @@
+<Project>
+
+  <ItemGroup>
+    <!-- Built, not referenced: it is loaded where the assembly of its attributes is missing. -->
+    <ProjectReference Include="$(MSBuildThisFileDirectory)Plugin/Plugin.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" UndefineProperties="TargetFramework" />
+    <Compile Include="$(MSBuildThisFileDirectory)MissingAttributePlugin.cs" Link="MissingAttributePlugin.cs" />
+    <AssemblyMetadata Include="MissingAttributePluginConfiguration" Value="$(Configuration)" />
+    <AssemblyMetadata Include="MissingAttributePluginDirectory" Value="$(MSBuildThisFileDirectory)" />
+  </ItemGroup>
+
+</Project>

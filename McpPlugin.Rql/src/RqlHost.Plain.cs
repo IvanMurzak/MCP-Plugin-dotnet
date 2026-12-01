@@ -16,6 +16,7 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
+using com.IvanMurzak.ReflectorNet.Utils;
 using global::Rql;
 using global::Rql.Execution;
 using TypeInfo = global::Rql.Execution.TypeInfo;
@@ -97,7 +98,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
                 if (Marked(t)) return true;
             return type.GetInterfaces().Any(Marked);
 
-            static bool Marked(Type t) => t.GetCustomAttributesData().Any(a => IsConverter(a.AttributeType));
+            static bool Marked(Type t) => LoadedAttributes.Data(t).Any(a => IsConverter(a.type));
             static bool IsConverter(Type? a)
             {
                 for (; a != null; a = a.BaseType) if (a.Name == "JsonConverterAttribute") return true;
@@ -167,7 +168,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
                 return type.IsGenericType && (type.FullName!.StartsWith("System.ValueTuple`", StringComparison.Ordinal) || type.FullName.StartsWith("System.Tuple`", StringComparison.Ordinal) || type.GetGenericTypeDefinition() == typeof(KeyValuePair<,>));
             var anonymous = type.Name.StartsWith("<>f__AnonymousType", StringComparison.Ordinal) || type.Name.StartsWith("VB$AnonymousType", StringComparison.Ordinal);
             return anonymous || type.GetProperties(BindingFlags.Instance | BindingFlags.Public)
-                .All(p => p.GetMethod == null || p.GetIndexParameters().Length > 0 || p.GetMethod.IsDefined(typeof(CompilerGeneratedAttribute), false));
+                .All(p => p.GetMethod == null || p.GetIndexParameters().Length > 0 || LoadedAttributes.Has<CompilerGeneratedAttribute>(p.GetMethod, inherit: false));
         }
 
         private sealed class PlainWalk

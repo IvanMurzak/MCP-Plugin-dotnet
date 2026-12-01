@@ -91,7 +91,7 @@ namespace com.IvanMurzak.McpPlugin
 
             return ValidateTypes(assemblies
                 .SelectMany(AssemblyUtils.GetAssemblyTypes)
-                .Where(type => Attribute.IsDefined(type, typeof(AiToolTypeAttribute))));
+                .Where(type => LoadedAttributes.Has<AiToolTypeAttribute>(type)));
         }
 
         /// <summary>

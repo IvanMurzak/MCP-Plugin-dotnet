@@ -119,6 +119,7 @@ namespace com.IvanMurzak.ReflectorNet.Utils
         private const string RequiredMemberAttributeName = "System.Runtime.CompilerServices.RequiredMemberAttribute";
         private const string DataAnnotationsRequiredAttributeName = "System.ComponentModel.DataAnnotations.RequiredAttribute";
         private const string JsonRequiredAttributeName = "System.Text.Json.Serialization.JsonRequiredAttribute";
+        private const string SetsRequiredMembersAttributeName = "System.Diagnostics.CodeAnalysis.SetsRequiredMembersAttribute";
         private const string JsonIncludeAttributeName = "System.Text.Json.Serialization.JsonIncludeAttribute";
         private const string JsonConstructorAttributeName = "System.Text.Json.Serialization.JsonConstructorAttribute";
 
@@ -138,6 +139,13 @@ namespace com.IvanMurzak.ReflectorNet.Utils
 
             return HasAttributeNamed(member, RequiredMemberAttributeName, DataAnnotationsRequiredAttributeName, JsonRequiredAttributeName);
         }
+
+        /// <summary>Whether System.Text.Json requires the member: <c>required</c> or <c>[JsonRequired]</c>.</summary>
+        internal static bool IsRequiredInJson(MemberInfo member) => HasAttributeNamed(member, RequiredMemberAttributeName, JsonRequiredAttributeName);
+
+        /// <summary>Whether the constructor sets the <c>required</c> members itself.</summary>
+        internal static bool SetsRequiredMembers(ConstructorInfo? constructor)
+            => constructor != null && HasAttributeNamed(constructor, SetsRequiredMembersAttributeName);
 
         /// <summary>
         /// Whether System.Text.Json can set the member when it deserializes: a field that is not <c>readonly</c> or
@@ -167,6 +175,13 @@ namespace com.IvanMurzak.ReflectorNet.Utils
             if (type == null)
                 return false;
 
+            return JsonConstructor(type) is { } constructor
+                && constructor.GetParameters().Any(p => string.Equals(p.Name, member.Name, StringComparison.OrdinalIgnoreCase));
+        }
+
+        /// <summary><c>[JsonConstructor]</c>, or the only public constructor of a class where it has parameters.</summary>
+        internal static ConstructorInfo? JsonConstructor(Type type)
+        {
             var constructors = type.GetConstructors(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
             var constructor = constructors.FirstOrDefault(c => HasAttributeNamed(c, JsonConstructorAttributeName));
             if (constructor == null && !type.IsValueType)
@@ -175,8 +190,7 @@ namespace com.IvanMurzak.ReflectorNet.Utils
                 if (publicConstructors.Length == 1 && publicConstructors[0].GetParameters().Length > 0)
                     constructor = publicConstructors[0];
             }
-            return constructor != null
-                && constructor.GetParameters().Any(p => string.Equals(p.Name, member.Name, StringComparison.OrdinalIgnoreCase));
+            return constructor;
         }
 
         /// <summary>
@@ -187,9 +201,9 @@ namespace com.IvanMurzak.ReflectorNet.Utils
         {
             for (var current = member; current != null; current = OverriddenProperty(current))
             {
-                foreach (var attribute in current.GetCustomAttributesData())
+                foreach (var (attribute, _) in LoadedAttributes.Data(current))
                 {
-                    for (var type = attribute.AttributeType; type != null; type = type.BaseType)
+                    for (var type = attribute; type != null; type = type.BaseType)
                     {
                         if (Array.IndexOf(names, type.FullName) >= 0)
                             return true;
@@ -200,7 +214,7 @@ namespace com.IvanMurzak.ReflectorNet.Utils
         }
 
         /// <summary>The base property <paramref name="member"/> overrides, or null (not a property, or not an override).</summary>
-        static MemberInfo? OverriddenProperty(MemberInfo member)
+        internal static MemberInfo? OverriddenProperty(MemberInfo member)
         {
             if (member is not PropertyInfo property)
                 return null;

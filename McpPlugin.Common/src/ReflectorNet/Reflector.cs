@@ -45,8 +45,8 @@ namespace com.IvanMurzak.ReflectorNet
 
             var result = fields.GetOrAdd((type, flags), key => key.Item1.GetFields(key.Item2)
                 .Where(field => field.IsPublic
-                    && field.GetCustomAttribute<ObsoleteAttribute>() == null
-                    && field.GetCustomAttribute<NonSerializedAttribute>() == null)
+                    && ((int)field.Attributes & 0x80) == 0 // NotSerialized, whose name is obsolete
+                    && !LoadedAttributes.Has<ObsoleteAttribute>(field))
                 .ToArray());
             return result.Length > 0 ? result : null;
         }
@@ -62,7 +62,7 @@ namespace com.IvanMurzak.ReflectorNet
 
             var result = properties.GetOrAdd((type, flags), key => key.Item1.GetProperties(key.Item2)
                 .Where(property => property.CanRead
-                    && property.GetCustomAttribute<ObsoleteAttribute>() == null
+                    && !LoadedAttributes.Has<ObsoleteAttribute>(property)
                     && property.GetIndexParameters().Length == 0)
                 .ToArray());
             return result.Length > 0 ? result : null;

@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="McpPlugin" />
+    <InternalsVisibleTo Include="McpPlugin.Rql" />
     <InternalsVisibleTo Include="McpPlugin.Tests" />
     <InternalsVisibleTo Include="McpPlugin.Common.Tests" />
     <InternalsVisibleTo Include="McpPlugin.Server.Tests" />
@@ -17,6 +18,8 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <OutputType>Library</OutputType>
+    <!-- Assembly.TryGetRawMetadata gives a pointer (AttributeMetadata). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <!-- netstandard2.1 does not run the SDK analyzers by default; .editorconfig enforces CA2007/CA2008 (DEV-240). -->
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
 

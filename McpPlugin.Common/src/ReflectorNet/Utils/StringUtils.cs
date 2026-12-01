@@ -99,7 +99,7 @@ namespace com.IvanMurzak.ReflectorNet.Utils
         {
             if (value is string stringValue && enumType.IsEnum)
             {
-                if (Enum.TryParse(enumType, stringValue, ignoreCase: true, out var result))
+                if (EnumUtils.TryParse(enumType, stringValue, out var result))
                 {
                     if (Json.EnumJsonConverter.IsValid(enumType, result!))
                     {
@@ -108,13 +108,13 @@ namespace com.IvanMurzak.ReflectorNet.Utils
                     else
                     {
                         throw new ArgumentException(
-                            $"Value '{stringValue}' for parameter '{parameterName}' was parsed but is not a defined member of '{enumType.GetTypeId()}'. Valid values are: {string.Join(", ", Enum.GetNames(enumType))}");
+                            $"Value '{stringValue}' for parameter '{parameterName}' was parsed but is not a defined member of '{enumType.GetTypeId()}'. Valid values are: {string.Join(", ", EnumUtils.Names(enumType))}");
                     }
                 }
                 else
                 {
                     throw new ArgumentException(
-                        $"Value '{stringValue}' for parameter '{parameterName}' could not be parsed as '{enumType.GetTypeId()}'. Valid values are: {string.Join(", ", Enum.GetNames(enumType))}");
+                        $"Value '{stringValue}' for parameter '{parameterName}' could not be parsed as '{enumType.GetTypeId()}'. Valid values are: {string.Join(", ", EnumUtils.Names(enumType))}");
                 }
             }
             throw new ArgumentException($"Parameter '{parameterName}' type mismatch. Expected '{enumType.GetTypeId()}', but got '{value?.GetType()}'.");

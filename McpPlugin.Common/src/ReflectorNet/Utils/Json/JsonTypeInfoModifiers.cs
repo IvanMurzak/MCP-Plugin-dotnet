@@ -50,12 +50,12 @@ namespace com.IvanMurzak.ReflectorNet.Utils
             if (ap is null)
                 return false;
 
-            if (ap.IsDefined(typeof(ObsoleteAttribute), inherit: true))
+            if (LoadedAttributes.Has<ObsoleteAttribute>(ap))
                 return true;
 
             if (ap is PropertyInfo p)
-                return (p.GetMethod?.IsDefined(typeof(ObsoleteAttribute), inherit: true) ?? false)
-                    || (p.SetMethod?.IsDefined(typeof(ObsoleteAttribute), inherit: true) ?? false);
+                return (p.GetMethod != null && LoadedAttributes.Has<ObsoleteAttribute>(p.GetMethod))
+                    || (p.SetMethod != null && LoadedAttributes.Has<ObsoleteAttribute>(p.SetMethod));
 
             return false;
         }

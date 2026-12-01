@@ -52,8 +52,8 @@ Details:
 Tool calls in more detail: a call is sent once, and sent again only when the plugin answered
 `ResponseCallTool.NotExecuted`. If the connection drops after sending, the server waits up to
 `plugin-reconnect-wait-seconds` and answers `[plugin_reconnected]` or `[plugin_disconnected]` (HTTP 502: the tool
-may have run). Arguments are checked against the tool's input schema first (`[invalid_params]`, HTTP 400), and a
-lone UTF-16 surrogate is refused (`[invalid_utf16]`). See [tool-errors.md](tool-errors.md).
+may have run). Arguments are checked against the tool's input schema first (`[invalid_params]`, HTTP 400; also an argument nested
+deeper than 60 levels), and a lone UTF-16 surrogate is refused (`[invalid_utf16]`). See [tool-errors.md](tool-errors.md).
 
 Endpoints the server maps:
 

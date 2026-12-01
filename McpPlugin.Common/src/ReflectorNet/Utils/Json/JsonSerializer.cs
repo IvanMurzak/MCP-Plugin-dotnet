@@ -33,6 +33,8 @@ namespace com.IvanMurzak.ReflectorNet.Utils
             if (reflector == null)
                 throw new ArgumentNullException(nameof(reflector));
 
+            var resolver = new LoadedTypeInfoResolver { Modifiers = { JsonTypeInfoModifiers.ExcludeObsoleteMembers } };
+
             // Add custom converters if needed
             jsonSerializerOptions = new JsonSerializerOptions
             {
@@ -44,12 +46,7 @@ namespace com.IvanMurzak.ReflectorNet.Utils
                 PropertyNameCaseInsensitive = true,
                 IncludeFields = true, // Include public fields in serialization
                 WriteIndented = true,
-                TypeInfoResolver = JsonTypeInfoResolver.Combine(
-                    new DefaultJsonTypeInfoResolver
-                    {
-                        Modifiers = { JsonTypeInfoModifiers.ExcludeObsoleteMembers }
-                    }
-                ),
+                TypeInfoResolver = resolver,
                 Converters =
                 {
                     // Individual primitive type converters
@@ -105,7 +102,8 @@ namespace com.IvanMurzak.ReflectorNet.Utils
 
                     // Other converters
                     new ExceptionJsonConverter(),
-                    new MethodDataConverter()
+                    new MethodDataConverter(),
+                    resolver.Converters
                 }
             };
 #if NET8_0_OR_GREATER

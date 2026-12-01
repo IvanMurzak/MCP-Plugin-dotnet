@@ -12,6 +12,7 @@ using System;
 using System.Linq;
 using System.Reflection;
 using com.IvanMurzak.McpPlugin.Common;
+using com.IvanMurzak.ReflectorNet.Utils;
 
 namespace com.IvanMurzak.McpPlugin
 {
@@ -27,7 +28,7 @@ namespace com.IvanMurzak.McpPlugin
         /// class's <see cref="AiToolTypeAttribute.Target"/>, else <see cref="ToolTarget.Both"/>.
         /// </summary>
         public ToolTarget Target => Attribute.TargetValue
-            ?? ClassType?.GetCustomAttributes(typeof(AiToolTypeAttribute), inherit: false).Cast<AiToolTypeAttribute>().FirstOrDefault()?.Target
+            ?? (ClassType != null ? LoadedAttributes.Get<AiToolTypeAttribute>(ClassType, inherit: false)?.Target : null)
             ?? ToolTarget.Both;
 
         public ToolMethodData(Type classType, MethodInfo methodInfo, AiToolAttribute attribute)

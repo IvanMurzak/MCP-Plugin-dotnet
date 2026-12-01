@@ -20,6 +20,7 @@ using System.Threading.Tasks;
 using com.IvanMurzak.McpPlugin.Common.Model;
 using com.IvanMurzak.McpPlugin.Common.Utils;
 using com.IvanMurzak.McpPlugin.Server.Strategy;
+using com.IvanMurzak.McpPlugin.Server.Tools;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Logging;
 
@@ -225,6 +226,10 @@ namespace com.IvanMurzak.McpPlugin.Server
 
             if (string.IsNullOrEmpty(methodName))
                 return ResponseData<TResponse>.Error(request.RequestID, $"'{nameof(methodName)}' is null.", ResponseErrorKind.Internal).Log(logger);
+
+            // Here because every request that carries a caller's JSON is sent from here, to plugins of any version.
+            if (JsonDepthValidation.Check(request) is { } tooDeep)
+                return ResponseData<TResponse>.Error(request.RequestID, tooDeep, ResponseErrorKind.BadRequest).Log(logger);
 
             try
             {

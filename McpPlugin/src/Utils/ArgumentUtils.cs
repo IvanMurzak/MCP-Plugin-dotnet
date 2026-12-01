@@ -30,7 +30,7 @@ namespace com.IvanMurzak.McpPlugin.Utils
             foreach (var param in methodInfo.GetParameters())
             {
                 // Use IsDefined for faster attribute checking
-                if (param.IsDefined(typeof(RequestIDAttribute), false))
+                if (LoadedAttributes.Has<RequestIDAttribute>(param, inherit: false))
                 {
                     var name = param.Name;
                     if (string.IsNullOrEmpty(name)) continue;

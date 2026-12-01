@@ -25,4 +25,6 @@
     <ProjectReference Include="../McpPlugin.Rql/McpPlugin.Rql.csproj" />
   </ItemGroup>
 
+  <Import Project="../McpPlugin.Tests.MissingAttribute/Use.props" />
+
 </Project>
