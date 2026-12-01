@@ -7,12 +7,12 @@ name: release
 #   gh workflow run release.yml -R IvanMurzak/MCP-Plugin-dotnet --ref main -f dry_run=false
 #
 # The first job's FIRST check is the release dependency guard (scripts/release_dependency_guard.py):
-# a pre-release (`-` suffix, e.g. ReflectorNet 5.5.1-dev.<sha>) or unpublished NuGet pin of a packed
+# a pre-release (`-` suffix, e.g. RQL 0.5.1-dev.<sha>) or unpublished NuGet pin of a packed
 # project, or a local restore feed (Directory.Build.props / nuget.config, e.g. prerelease-packages/),
 # FAILS every run, dry runs included. Every other job needs that job, so nothing is built or published.
 #
 # Order: guards -> full tests + pack rehearsal -> NuGet publish (deploy.yml, --skip-duplicate)
-# -> wait until all three packages are live on NuGet -> tag + GitHub Release.
+# -> wait until all four packages are live on NuGet -> tag + GitHub Release.
 # The tag/Release come LAST so a re-dispatch after a failed publish/verification is possible
 # (a real run refuses to start when the tag already exists).
 # A dry run runs every test/build job and publishes NOTHING (no NuGet push, no tag, no Release).
@@ -51,9 +51,9 @@ jobs:
           fetch-tags: true
 
       # FIRST check, before anything is built or published (dry runs included): every NuGet pin of
-      # the three packed projects (and the props/nuget.config that feed them) must be a published
+      # the four packed projects (and the props/nuget.config that feed them) must be a published
       # nuget.org release, restored without a local feed. FAILS while main builds against an
-      # unreleased ReflectorNet from prerelease-packages/. nuget.org unreachable fails it too.
+      # unreleased RQL from prerelease-packages/. nuget.org unreachable fails it too.
       - name: Release dependency guard (no pre-release / unpublished pins, no local feed)
         run: python3 scripts/release_dependency_guard.py
 
@@ -75,7 +75,7 @@ jobs:
           echo "current-version=$version" >> $GITHUB_OUTPUT
           echo "Version: $version"
 
-      # The five files commands/bump_version.py rewrites must all agree with the source of
+      # The six files commands/bump_version.py rewrites must all agree with the source of
       # truth, or the packs/metadata would ship mixed versions (was asserted by the local
       # release script after the bump; now enforced at release time).
       - name: Version consistency guard
@@ -98,6 +98,7 @@ jobs:
           check McpPlugin/McpPlugin.csproj               1 "<Version>$VERSION</Version>"
           check McpPlugin.Common/McpPlugin.Common.csproj 1 "<Version>$VERSION</Version>"
           check McpPlugin.Server/McpPlugin.Server.csproj 1 "<Version>$VERSION</Version>"
+          check McpPlugin.Rql/McpPlugin.Rql.csproj       1 "<Version>$VERSION</Version>"
           check McpPlugin.Common/src/Utils/Consts.cs     1 "public const string PluginVersion = \"$VERSION\""
           check McpPlugin.Server/server.json             2 "\"version\": \"$VERSION\""
           exit $fail
@@ -223,7 +224,7 @@ jobs:
           -- RunConfiguration.TreatNoTestsAsError=true
 
   # Pack rehearsal: the same pack commands deploy.yml runs, WITHOUT pushing, so a dry run
-  # proves the three .nupkg files build with the expected names. Runs on dry and real runs.
+  # proves the four .nupkg files build with the expected names. Runs on dry and real runs.
   build-packages:
     runs-on: ubuntu-latest
     needs: check-version-tag
@@ -259,6 +260,10 @@ jobs:
         working-directory: ./McpPlugin.Server
         run: dotnet pack McpPlugin.Server.csproj --no-build --configuration Release --output ../nupkg
 
+      - name: Pack McpPlugin.Rql NuGet package
+        working-directory: ./McpPlugin.Rql
+        run: dotnet pack McpPlugin.Rql.csproj --no-build --configuration Release --output ../nupkg
+
       - name: Verify expected packages
         env:
           VERSION: ${{ needs.check-version-tag.outputs.version }}
@@ -266,7 +271,7 @@ jobs:
           set -euo pipefail
           ls -la nupkg
           fail=0
-          for id in com.IvanMurzak.McpPlugin.Common com.IvanMurzak.McpPlugin com.IvanMurzak.McpPlugin.Server; do
+          for id in com.IvanMurzak.McpPlugin.Common com.IvanMurzak.McpPlugin com.IvanMurzak.McpPlugin.Server com.IvanMurzak.McpPlugin.Rql; do
             f="nupkg/$id.$VERSION.nupkg"
             if [ -f "$f" ]; then echo "OK  $f"; else echo "::error::Expected package not produced: $f"; fail=1; fi
           done
@@ -282,6 +287,7 @@ jobs:
           check_libs com.IvanMurzak.McpPlugin.Common netstandard2.1
           check_libs com.IvanMurzak.McpPlugin netstandard2.1 net8.0 net9.0 net10.0
           check_libs com.IvanMurzak.McpPlugin.Server net8.0 net9.0 net10.0
+          check_libs com.IvanMurzak.McpPlugin.Rql netstandard2.1 net8.0 net9.0 net10.0
           exit $fail
 
   deploy:
@@ -300,7 +306,7 @@ jobs:
       version: ${{ needs.check-version-tag.outputs.version }}
 
   # Post-publish verification (moved in from the local release script
-  # `wait-release-and-nuget.py`): all THREE packages must be live on the NuGet v3
+  # `wait-release-and-nuget.py`): all FOUR packages must be live on the NuGet v3
   # flat-container index. 25-minute window, then one grace recheck after 120s. Any package
   # still missing fails the run (a half-published release must not be tagged).
   verify-nuget:
@@ -312,7 +318,7 @@ jobs:
       - name: Wait for all packages on NuGet
         env:
           VERSION: ${{ needs.check-version-tag.outputs.version }}
-          PACKAGES: com.IvanMurzak.McpPlugin.Common com.IvanMurzak.McpPlugin com.IvanMurzak.McpPlugin.Server
+          PACKAGES: com.IvanMurzak.McpPlugin.Common com.IvanMurzak.McpPlugin com.IvanMurzak.McpPlugin.Server com.IvanMurzak.McpPlugin.Rql
           CAP_SECONDS: '1500'
           GRACE_SECONDS: '120'
           INTERVAL_SECONDS: '30'
