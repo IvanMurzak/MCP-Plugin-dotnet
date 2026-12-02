@@ -171,10 +171,48 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
 
             foreach (var logger in new[] { callTool, prompt, data })
             {
-                var entries = logger.AtOrAbove(LogLevel.Warning);
-                entries.Count.ShouldBe(1);
+                logger.AtOrAbove(LogLevel.Warning).Count.ShouldBe(1);
                 logger.AtOrAbove(LogLevel.Error).Count.ShouldBe(expected == LogLevel.Error ? 1 : 0);
+                logger.Warnings.Count.ShouldBe(expected == LogLevel.Warning ? 1 : 0);
             }
+        }
+
+        [Theory]
+        [InlineData(typeof(ArgumentException), LogLevel.Warning)]
+        [InlineData(typeof(ApplicationException), LogLevel.Error)]
+        public async Task SystemToolManager_LogsAThrowingToolByItsKind(Type exceptionType, LogLevel expected)
+        {
+            var logger = new CapturingLogger();
+            var tools = new SystemToolRunnerCollection(new Reflector(), NullLogger.Instance);
+            var exception = (Exception)Activator.CreateInstance(exceptionType, "thrown")!;
+            tools["throws"] = new ThrowingTool(exception);
+            var manager = new McpSystemToolManager(new TypedLogger<McpSystemToolManager>(logger), tools);
+
+            await manager.RunSystemTool(new RequestCallTool("request-1", "throws", EmptyArgs));
+
+            logger.AtOrAbove(LogLevel.Error).Count.ShouldBe(expected == LogLevel.Error ? 1 : 0);
+            logger.Warnings.Count.ShouldBe(expected == LogLevel.Warning ? 1 : 0);
+        }
+
+        sealed class ThrowingTool : IRunTool
+        {
+            readonly Exception _exception;
+            public ThrowingTool(Exception exception) => _exception = exception;
+            public string Name => "throws";
+            public string? Title => null;
+            public string? Description => null;
+            public string? SkillDescription => null;
+            public string? SkillBody => null;
+            public System.Text.Json.Nodes.JsonNode? InputSchema => null;
+            public System.Text.Json.Nodes.JsonNode? OutputSchema => null;
+            public bool Visible { get; set; } = true;
+            public bool? ReadOnlyHint => null;
+            public bool? DestructiveHint => null;
+            public bool? IdempotentHint => null;
+            public bool? OpenWorldHint => null;
+            public int TokenCount => 0;
+            public Task<ResponseCallTool> Run(string requestId, IReadOnlyDictionary<string, JsonElement>? namedParameters, System.Threading.CancellationToken cancellationToken = default)
+                => Task.FromException<ResponseCallTool>(_exception);
         }
 
         public static class Prompts

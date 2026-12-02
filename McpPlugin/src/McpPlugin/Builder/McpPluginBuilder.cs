@@ -19,6 +19,7 @@ using com.IvanMurzak.McpPlugin.Skills;
 using com.IvanMurzak.ReflectorNet;
 using com.IvanMurzak.ReflectorNet.Utils;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Version = com.IvanMurzak.McpPlugin.Common.Version;
@@ -84,7 +85,8 @@ namespace com.IvanMurzak.McpPlugin
             _services.AddSingleton<IConnectionManager, ConnectionManager>();
             _services.AddSingleton<IHubConnectionProvider, HubConnectionProvider>();
 
-            _services.AddSingleton(new RemovedToolHints());
+            // TryAdd: hints a caller registered on the collection it passed in are kept.
+            _services.TryAddSingleton(new RemovedToolHints());
             _services.AddSingleton<IToolManager, McpToolManager>();
             _services.AddSingleton<IPromptManager, McpPromptManager>();
             _services.AddSingleton<IResourceManager, McpResourceManager>();

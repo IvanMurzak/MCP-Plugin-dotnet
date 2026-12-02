@@ -311,19 +311,19 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             startupWindow.Where(line => line.StartsWith("fail:", StringComparison.Ordinal)).ShouldBeEmpty(
                 "the engine must reach ready without logging a single error. " + engine.Describe());
 
-            // ---- every 'fail:' block after that is one of the two deliberate error tools ---------
+            // ---- every 'fail:' block after that is the deliberate Internal error tool -------------
+            // null-engine/fail answers an Internal error: logged at Error. null-engine/throw throws an
+            // InvalidOperationException, which is the tool refusing the request (BadRequest/422), so
+            // its exception is logged at Warning, never Error (DEV-368). The floors rule out the empty
+            // set that would satisfy the attribution loop below for free.
             var failBlocks = engine.FailBlocks();
-            // One floor PER deliberate tool, not a combined count of two: this test called fail AND
-            // throw, and a bare 'at least two' is satisfied by two blocks from the SAME tool, which
-            // would hide a regression that silenced the other one. Both floors together also rule
-            // out the empty set that would satisfy the attribution loop below for free.
             failBlocks.Count(block => block.Contains(FailMessage, StringComparison.Ordinal))
                 .ShouldBeGreaterThan(0, "null-engine/fail must log the error block it advertises. " + engine.Describe());
-            failBlocks.Count(block => block.Contains(ThrowMessage, StringComparison.Ordinal))
-                .ShouldBeGreaterThan(0, "null-engine/throw's exception must reach the engine's own error log. " + engine.Describe());
+            engine.Blocks("warn:").Count(block => block.Contains(ThrowMessage, StringComparison.Ordinal))
+                .ShouldBeGreaterThan(0, "null-engine/throw's exception must reach the engine's own log as a warning. " + engine.Describe());
             foreach (var block in failBlocks)
             {
-                (block.Contains(FailMessage, StringComparison.Ordinal) || block.Contains(ThrowMessage, StringComparison.Ordinal))
+                block.Contains(FailMessage, StringComparison.Ordinal)
                     .ShouldBeTrue("unexpected error logged by the engine:\n" + block);
             }
 
@@ -646,13 +646,16 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             /// Every <c>fail:</c> line plus the indented continuation lines the console formatter
             /// writes under it, which is where the message itself lives.
             /// </summary>
-            public IReadOnlyList<string> FailBlocks()
+            public IReadOnlyList<string> FailBlocks() => Blocks("fail:");
+
+            /// <summary>The same for every <paramref name="prefix"/> line (e.g. <c>warn:</c>).</summary>
+            public IReadOnlyList<string> Blocks(string prefix)
             {
                 var lines = StdoutLines;
                 var blocks = new List<string>();
                 for (var i = 0; i < lines.Count; i++)
                 {
-                    if (!lines[i].StartsWith("fail:", StringComparison.Ordinal))
+                    if (!lines[i].StartsWith(prefix, StringComparison.Ordinal))
                         continue;
 
                     var block = new StringBuilder(lines[i]);

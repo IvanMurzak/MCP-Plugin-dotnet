@@ -106,6 +106,20 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
         }
 
         [Fact]
+        public async Task HintsRegisteredOnAPassedInServiceCollection_AreKept()
+        {
+            var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
+            Microsoft.Extensions.DependencyInjection.ServiceCollectionServiceExtensions.AddSingleton(services,
+                new RemovedToolHints().Add("assets-find", "'rql-query'"));
+            var builder = new McpPluginBuilder(new Version(), services: services);
+            builder.WithRemovedTool("scene-open", "'rql-mutate'");
+            var manager = (McpToolManager)builder.Build(new Reflector()).McpManager.ToolManager!;
+
+            (await Call(manager, "assets-find")).Message.ShouldBe("Tool 'assets-find' was removed; use 'rql-query' instead.");
+            (await Call(manager, "scene-open")).Message.ShouldBe("Tool 'scene-open' was removed; use 'rql-mutate' instead.");
+        }
+
+        [Fact]
         public void EmptyNameOrReplacement_IsRejected()
         {
             var hints = new RemovedToolHints();
