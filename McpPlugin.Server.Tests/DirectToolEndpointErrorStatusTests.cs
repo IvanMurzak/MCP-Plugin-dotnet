@@ -133,6 +133,42 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             response.StatusCode.ShouldBe(HttpStatusCode.BadGateway);
         }
 
+        [Theory]
+        [InlineData("/api/tools")]
+        [InlineData("/api/system-tools")]
+        public async Task ToolList_CarriesBehaviourHints_OmitsUndeclaredOnes(string route)
+        {
+            var schema = JsonDocument.Parse("{\"type\":\"object\"}").RootElement;
+            var listed = new[]
+            {
+                new ResponseListTool { Name = "reader", InputSchema = schema, ReadOnlyHint = true, DestructiveHint = false, IdempotentHint = true, OpenWorldHint = false },
+                new ResponseListTool { Name = "deleter", InputSchema = schema, ReadOnlyHint = false, DestructiveHint = true },
+                new ResponseListTool { Name = "plain", InputSchema = schema }
+            };
+            await using var host = await StartHostAsync(listedTools: listed);
+            using var client = new HttpClient { BaseAddress = new Uri(host.BaseUrl) };
+
+            var response = await client.GetAsync(route);
+
+            response.StatusCode.ShouldBe(HttpStatusCode.OK);
+            using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            var tools = body.RootElement.EnumerateArray().ToDictionary(t => t.GetProperty("name").GetString()!);
+
+            var reader = tools["reader"];
+            reader.GetProperty("readOnlyHint").GetBoolean().ShouldBeTrue();
+            reader.GetProperty("destructiveHint").GetBoolean().ShouldBeFalse();
+            reader.GetProperty("idempotentHint").GetBoolean().ShouldBeTrue();
+            reader.GetProperty("openWorldHint").GetBoolean().ShouldBeFalse();
+
+            var deleter = tools["deleter"];
+            deleter.GetProperty("readOnlyHint").GetBoolean().ShouldBeFalse();
+            deleter.GetProperty("destructiveHint").GetBoolean().ShouldBeTrue();
+            deleter.TryGetProperty("idempotentHint", out _).ShouldBeFalse();
+            deleter.TryGetProperty("openWorldHint", out _).ShouldBeFalse();
+
+            tools["plain"].EnumerateObject().Select(p => p.Name).ShouldBe(new[] { "name", "enabled", "inputSchema" }, ignoreOrder: true);
+        }
+
         static async Task AssertErrorBodyAsync(HttpResponseMessage response, HttpStatusCode expectedStatus, string expectedError)
         {
             response.StatusCode.ShouldBe(expectedStatus);
@@ -148,15 +184,16 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             ResponseData<ResponseCallTool>? toolResponse = null,
             ResponseData<ResponseCallTool>? systemToolResponse = null,
             bool toolHubReturnsNull = false,
-            bool systemToolHubReturnsNull = false)
+            bool systemToolHubReturnsNull = false,
+            ResponseListTool[]? listedTools = null)
         {
             var builder = WebApplication.CreateBuilder();
             builder.Logging.ClearProviders();
 
             var dataArguments = Mock.Of<IDataArguments>(d => d.Authorization == Consts.MCP.Server.AuthOption.none);
             builder.Services.AddSingleton(dataArguments);
-            builder.Services.AddSingleton<IClientToolHub>(new StubToolHub(toolResponse, toolHubReturnsNull));
-            builder.Services.AddSingleton<IClientSystemToolHub>(new StubSystemToolHub(systemToolResponse, systemToolHubReturnsNull));
+            builder.Services.AddSingleton<IClientToolHub>(new StubToolHub(toolResponse, toolHubReturnsNull, listedTools));
+            builder.Services.AddSingleton<IClientSystemToolHub>(new StubSystemToolHub(systemToolResponse, systemToolHubReturnsNull, listedTools));
             builder.Services.AddSingleton(Mock.Of<IAuthorizationWebhookService>());
 
             var app = builder.Build();
@@ -189,9 +226,11 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
         sealed class StubToolHub : IClientToolHub
         {
             readonly ResponseData<ResponseCallTool>? _toolResponse;
+            readonly ResponseListTool[] _listedTools;
 
-            public StubToolHub(ResponseData<ResponseCallTool>? toolResponse, bool returnsNull)
+            public StubToolHub(ResponseData<ResponseCallTool>? toolResponse, bool returnsNull, ResponseListTool[]? listedTools)
             {
+                _listedTools = listedTools ?? Array.Empty<ResponseListTool>();
                 _toolResponse = returnsNull
                     ? null
                     : toolResponse ?? ResponseData<ResponseCallTool>.Success("request-1")
@@ -203,15 +242,17 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
 
             public Task<ResponseData<ResponseListTool[]>> RunListTool(RequestListTool request, CancellationToken cancellationToken = default)
                 => Task.FromResult(ResponseData<ResponseListTool[]>.Success(request.RequestID)
-                    .SetData(Array.Empty<ResponseListTool>()));
+                    .SetData(_listedTools));
         }
 
         sealed class StubSystemToolHub : IClientSystemToolHub
         {
             readonly ResponseData<ResponseCallTool>? _toolResponse;
+            readonly ResponseListTool[] _listedTools;
 
-            public StubSystemToolHub(ResponseData<ResponseCallTool>? toolResponse, bool returnsNull)
+            public StubSystemToolHub(ResponseData<ResponseCallTool>? toolResponse, bool returnsNull, ResponseListTool[]? listedTools)
             {
+                _listedTools = listedTools ?? Array.Empty<ResponseListTool>();
                 _toolResponse = returnsNull
                     ? null
                     : toolResponse ?? ResponseData<ResponseCallTool>.Success("request-1")
@@ -223,7 +264,7 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
 
             public Task<ResponseData<ResponseListTool[]>> RunListSystemTool(RequestListTool request, CancellationToken cancellationToken = default)
                 => Task.FromResult(ResponseData<ResponseListTool[]>.Success(request.RequestID)
-                    .SetData(Array.Empty<ResponseListTool>()));
+                    .SetData(_listedTools));
         }
     }
 }

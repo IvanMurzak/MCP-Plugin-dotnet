@@ -68,5 +68,32 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             annotations.TryGetProperty("idempotentHint", out _).ShouldBeFalse();
             annotations.TryGetProperty("openWorldHint", out _).ShouldBeFalse();
         }
+
+        [Fact]
+        public void ToResponseListTool_RoundTripsTitleSchemasAndEveryHint()
+        {
+            var original = new ResponseListTool
+            {
+                Name = "enroll",
+                Title = "Enroll",
+                Description = "Enroll an engine.",
+                InputSchema = Consts.MCP.EmptyInputSchema,
+                ReadOnlyHint = false,
+                DestructiveHint = false,
+                IdempotentHint = false,
+                OpenWorldHint = true
+            };
+
+            var back = original.ToTool().ToResponseListTool();
+
+            back.Name.ShouldBe(original.Name);
+            back.Title.ShouldBe(original.Title);
+            back.Description.ShouldBe(original.Description);
+            back.InputSchema.GetRawText().ShouldBe(original.InputSchema.GetRawText());
+            back.ReadOnlyHint.ShouldBe(false);
+            back.DestructiveHint.ShouldBe(false);
+            back.IdempotentHint.ShouldBe(false);
+            back.OpenWorldHint.ShouldBe(true);
+        }
     }
 }

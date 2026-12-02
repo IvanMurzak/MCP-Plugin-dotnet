@@ -138,7 +138,7 @@ namespace com.IvanMurzak.McpPlugin.Server.Api
         }
 
         /// <summary>
-        /// Returns a JSON array of all available system tools with their name, title, description, and schemas.
+        /// Returns a JSON array of all available system tools (see <see cref="DirectToolCallEndpoints.ToListEntry"/>).
         /// </summary>
         static async Task ListSystemToolsHandler(HttpContext context)
         {
@@ -165,23 +165,8 @@ namespace com.IvanMurzak.McpPlugin.Server.Api
             {
                 foreach (var tool in response.Value)
                 {
-                    if (tool == null) continue;
-
-                    var entry = new JsonObject
-                    {
-                        ["name"] = tool.Name,
-                        ["enabled"] = tool.Visible // wire key kept for compatibility: listed in tools/list, not an access control
-                    };
-                    if (tool.Title != null)
-                        entry["title"] = tool.Title;
-                    if (tool.Description != null)
-                        entry["description"] = tool.Description;
-                    if (tool.InputSchema is JsonElement inputEl)
-                        entry["inputSchema"] = JsonNode.Parse(inputEl.GetRawText());
-                    if (tool.OutputSchema is JsonElement outputEl)
-                        entry["outputSchema"] = JsonNode.Parse(outputEl.GetRawText());
-
-                    tools.Add(entry);
+                    if (tool != null)
+                        tools.Add(DirectToolCallEndpoints.ToListEntry(tool));
                 }
             }
 

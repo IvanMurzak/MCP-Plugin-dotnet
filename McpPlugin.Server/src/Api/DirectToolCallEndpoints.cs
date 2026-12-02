@@ -129,7 +129,7 @@ namespace com.IvanMurzak.McpPlugin.Server.Api
         }
 
         /// <summary>
-        /// Returns a JSON array of all available tools with their name, title, description, and schemas.
+        /// Returns a JSON array of all available tools (see <see cref="ToListEntry"/>).
         /// </summary>
         static async Task ListToolsHandler(HttpContext context)
         {
@@ -156,40 +156,48 @@ namespace com.IvanMurzak.McpPlugin.Server.Api
             var descriptors = response?.Status == ResponseStatus.Success && response.Value != null
                 ? response.Value.ToList() : new List<ResponseListTool>();
             if (nativeTools != null)
-                descriptors.AddRange(nativeTools.Select(tool => new ResponseListTool
-                {
-                    Name = tool.Name,
-                    Title = tool.Annotations?.Title,
-                    Description = tool.Description,
-                    InputSchema = tool.InputSchema,
-                    OutputSchema = tool.OutputSchema
-                }));
-            if (descriptors.Count > 0)
+                descriptors.AddRange(nativeTools.Select(tool => tool.ToResponseListTool()));
+            foreach (var tool in descriptors)
             {
-                foreach (var tool in descriptors)
-                {
-                    if (tool == null) continue;
-
-                    var entry = new JsonObject
-                    {
-                        ["name"] = tool.Name,
-                        ["enabled"] = tool.Visible // wire key kept for compatibility: listed in tools/list, not an access control
-                    };
-                    if (tool.Title != null)
-                        entry["title"] = tool.Title;
-                    if (tool.Description != null)
-                        entry["description"] = tool.Description;
-                    if (tool.InputSchema is JsonElement inputEl)
-                        entry["inputSchema"] = JsonNode.Parse(inputEl.GetRawText());
-                    if (tool.OutputSchema is JsonElement outputEl)
-                        entry["outputSchema"] = JsonNode.Parse(outputEl.GetRawText());
-
-                    tools.Add(entry);
-                }
+                if (tool != null)
+                    tools.Add(ToListEntry(tool));
             }
 
             context.Response.ContentType = "application/json";
             await context.Response.WriteAsJsonAsync(tools);
+        }
+
+        /// <summary>
+        /// One tool of a <c>GET</c> list answer (<c>/api/tools</c>, <c>/api/system-tools</c>): name, visibility, title,
+        /// description, schemas and the MCP behaviour hints (<c>readOnlyHint</c>, <c>destructiveHint</c>,
+        /// <c>idempotentHint</c>, <c>openWorldHint</c>, the same values <c>tools/list</c> carries in
+        /// <c>annotations</c>), so an HTTP caller can tell a read-only tool from a mutating one. A member the tool
+        /// does not declare is left out.
+        /// </summary>
+        internal static JsonObject ToListEntry(ResponseListTool tool)
+        {
+            var entry = new JsonObject
+            {
+                ["name"] = tool.Name,
+                ["enabled"] = tool.Visible // wire key kept for compatibility: listed in tools/list, not an access control
+            };
+            if (tool.Title != null)
+                entry["title"] = tool.Title;
+            if (tool.Description != null)
+                entry["description"] = tool.Description;
+            if (tool.InputSchema is JsonElement inputEl)
+                entry["inputSchema"] = JsonNode.Parse(inputEl.GetRawText());
+            if (tool.OutputSchema is JsonElement outputEl)
+                entry["outputSchema"] = JsonNode.Parse(outputEl.GetRawText());
+            if (tool.ReadOnlyHint is bool readOnly)
+                entry["readOnlyHint"] = readOnly;
+            if (tool.DestructiveHint is bool destructive)
+                entry["destructiveHint"] = destructive;
+            if (tool.IdempotentHint is bool idempotent)
+                entry["idempotentHint"] = idempotent;
+            if (tool.OpenWorldHint is bool openWorld)
+                entry["openWorldHint"] = openWorld;
+            return entry;
         }
 
         /// <summary>
