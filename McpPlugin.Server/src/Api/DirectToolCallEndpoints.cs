@@ -156,18 +156,7 @@ namespace com.IvanMurzak.McpPlugin.Server.Api
             var descriptors = response?.Status == ResponseStatus.Success && response.Value != null
                 ? response.Value.ToList() : new List<ResponseListTool>();
             if (nativeTools != null)
-                descriptors.AddRange(nativeTools.Select(tool => new ResponseListTool
-                {
-                    Name = tool.Name,
-                    Title = tool.Annotations?.Title,
-                    Description = tool.Description,
-                    InputSchema = tool.InputSchema,
-                    OutputSchema = tool.OutputSchema,
-                    ReadOnlyHint = tool.Annotations?.ReadOnlyHint,
-                    DestructiveHint = tool.Annotations?.DestructiveHint,
-                    IdempotentHint = tool.Annotations?.IdempotentHint,
-                    OpenWorldHint = tool.Annotations?.OpenWorldHint
-                }));
+                descriptors.AddRange(nativeTools.Select(tool => tool.ToResponseListTool()));
             foreach (var tool in descriptors)
             {
                 if (tool != null)
