@@ -16,6 +16,7 @@ namespace com.IvanMurzak.McpPlugin.Common.Model
 {
     public static class ResponseDataExtension
     {
+        /// <summary>Logs the response; an error response at the level of its <see cref="ResponseErrorKind"/> (Error only for Internal or None, else Warning).</summary>
         public static ResponseData<T> Log<T>(this ResponseData<T> response, ILogger logger, string? operationContext = null, Exception? ex = null)
         {
             var contextPrefix = string.IsNullOrEmpty(operationContext)
@@ -26,7 +27,7 @@ namespace com.IvanMurzak.McpPlugin.Common.Model
             {
                 case ResponseStatus.Error:
                     var errorMsg = response.Message ?? "Operation failed without specific error details";
-                    logger.LogError(ex, "{Context}Error: {Message}", contextPrefix, errorMsg);
+                    logger.Log(response.ErrorKind.FailureLogLevel(), ex, "{Context}Error: {Message}", contextPrefix, errorMsg);
                     break;
 
                 case ResponseStatus.Success:

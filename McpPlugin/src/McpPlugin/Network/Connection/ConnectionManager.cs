@@ -93,7 +93,21 @@ namespace com.IvanMurzak.McpPlugin
                 return;
             _authorizationRejected.OnNext(Unit.Default);
         }
-        public CancellationToken ConnectionCancellationToken => internalCts?.Token ?? CancellationToken.None;
+        /// <summary>
+        /// The connection-cycle token. Read through a local: a concurrent <see cref="Connect"/> or disposal may cancel
+        /// and dispose the source in between, which then reads as an already cancelled token instead of throwing.
+        /// </summary>
+        public CancellationToken ConnectionCancellationToken
+        {
+            get
+            {
+                var cts = Volatile.Read(ref internalCts);
+                if (cts == null)
+                    return CancellationToken.None;
+                try { return cts.Token; }
+                catch (ObjectDisposedException) { return new CancellationToken(canceled: true); }
+            }
+        }
 
         /// <summary>
         /// Opt-in cap on consecutive connection-attempt failures before the reconnect loop gives up. 0 = unlimited
@@ -406,17 +420,16 @@ namespace com.IvanMurzak.McpPlugin
 
         void CancelInternalToken(bool dispose = false)
         {
-            if (internalCts == null)
+            // Disconnect calls this without the gate, so take the source once (and detach it before disposing).
+            var cts = dispose ? Interlocked.Exchange(ref internalCts, null) : Volatile.Read(ref internalCts);
+            if (cts == null)
                 return;
 
-            if (!internalCts.IsCancellationRequested)
-                internalCts.Cancel();
+            try { cts.Cancel(); }
+            catch (ObjectDisposedException) { } // already cancelled and disposed by a concurrent Connect
 
             if (dispose)
-            {
-                internalCts.Dispose();
-                internalCts = null;
-            }
+                cts.Dispose();
         }
 
     }

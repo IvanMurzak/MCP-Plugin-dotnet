@@ -323,7 +323,8 @@ namespace com.IvanMurzak.McpPlugin.Server
                         catch (Exception ex)
                         {
                             reachedClient |= !IsNotDelivered(ex);
-                            logger.LogError(ex, $"Invoke '{methodName}': Error invoking '{request}' on client '{connectionId}': {ex.Message}");
+                            // Retried, like a timeout or a missing client: the final answer carries the level (DEV-368).
+                            logger.LogWarning(ex, $"Invoke '{methodName}': Error invoking '{request}' on client '{connectionId}': {ex.Message}");
                             await Task.Delay(50, cancellationToken); // Wait before retrying
                             continue;
                         }

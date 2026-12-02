@@ -195,13 +195,13 @@ namespace com.IvanMurzak.McpPlugin
             catch (InvalidArgumentsException ex)
             {
                 var errorMessage = $"Parameter validation failed for prompt '{Name ?? Method?.Name}': {ex.Message}";
-                _logger?.LogError(ex, errorMessage);
+                _logger?.LogWarning(ex, errorMessage);
                 return ResponseGetPrompt.Error(errorMessage, ResponseErrorKind.BadRequest).SetRequestID(requestId);
             }
             catch (TargetParameterCountException ex)
             {
                 var errorMessage = $"Parameter count mismatch for prompt '{Name ?? Method?.Name}'. Expected {Method?.GetParameters().Length} parameters, but received {parameters?.Length}";
-                _logger?.LogError(ex, errorMessage);
+                _logger?.LogWarning(ex, errorMessage);
                 return ResponseGetPrompt.Error(errorMessage, ResponseErrorKind.BadRequest).SetRequestID(requestId);
             }
             catch (Exception ex) when (ToolCallCancellation.IsCallCancelled(ex))
@@ -255,7 +255,7 @@ namespace com.IvanMurzak.McpPlugin
             catch (InvalidArgumentsException ex)
             {
                 var errorMessage = $"Parameter validation failed for prompt '{Name ?? Method?.Name}': {ex.Message}";
-                _logger?.LogError(ex, errorMessage);
+                _logger?.LogWarning(ex, errorMessage);
                 return ResponseGetPrompt.Error(errorMessage, ResponseErrorKind.BadRequest).SetRequestID(requestId);
             }
             catch (Exception ex) when (ToolCallCancellation.IsCallCancelled(ex))
@@ -273,7 +273,8 @@ namespace com.IvanMurzak.McpPlugin
         private ResponseGetPrompt Cancelled(string requestId)
         {
             _logger?.LogInformation("Prompt '{prompt}' stopped: its caller cancelled the request.", Name);
-            return ResponseGetPrompt.Error($"Prompt '{Name}' was cancelled: the caller went away.").SetRequestID(requestId);
+            // BadRequest, as a cancelled tool call: not our fault, so the manager logs it as a warning, not an error.
+            return ResponseGetPrompt.Error($"Prompt '{Name}' was cancelled: the caller went away.", ResponseErrorKind.BadRequest).SetRequestID(requestId);
         }
 
         /// <summary>
@@ -287,8 +288,8 @@ namespace com.IvanMurzak.McpPlugin
             if (string.IsNullOrWhiteSpace(requestId))
             {
                 var errorMessage = $"Request ID cannot be null or empty for prompt '{Name ?? Method?.Name}'";
-                _logger?.LogError(errorMessage);
-                return ResponseGetPrompt.Error(errorMessage);
+                _logger?.LogWarning(errorMessage);
+                return ResponseGetPrompt.Error(errorMessage, ResponseErrorKind.BadRequest);
             }
 
             if (Method == null)

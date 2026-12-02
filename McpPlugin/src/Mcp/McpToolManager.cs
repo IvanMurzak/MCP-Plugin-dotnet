@@ -42,8 +42,19 @@ namespace com.IvanMurzak.McpPlugin
         public IEnumerable<IRunTool> GetAllTools() => _tools.Values.ToList();
         public ulong ToolCallsCount => (ulong)Interlocked.Read(ref Unsafe.As<ulong, long>(ref toolCallsCount));
 
+        /// <summary>
+        /// Removed tool id -> what to use instead: the answer to a call of a name no tool has (see <see cref="RemovedToolHints"/>).
+        /// </summary>
+        public RemovedToolHints RemovedTools { get; }
+
         public McpToolManager(ILogger<McpToolManager> logger, Reflector reflector, ToolRunnerCollection tools)
+            : this(logger, reflector, tools, new RemovedToolHints())
         {
+        }
+
+        public McpToolManager(ILogger<McpToolManager> logger, Reflector reflector, ToolRunnerCollection tools, RemovedToolHints removedTools)
+        {
+            RemovedTools = removedTools ?? throw new ArgumentNullException(nameof(removedTools));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _logger.LogTrace("Ctor");
             _reflector = reflector ?? throw new ArgumentNullException(nameof(reflector));
@@ -175,7 +186,7 @@ namespace com.IvanMurzak.McpPlugin
                     .Log(_logger);
 
             if (!_tools.TryGetValue(data.Name, out var runner))
-                return ResponseData<ResponseCallTool>.Error(data.RequestID, $"Tool with Name '{data.Name}' not found.", ResponseErrorKind.NotFound)
+                return ResponseData<ResponseCallTool>.Error(data.RequestID, RemovedTools.UnknownToolMessage(data.Name), ResponseErrorKind.NotFound)
                     .Log(_logger);
             try
             {
