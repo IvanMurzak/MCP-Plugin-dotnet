@@ -95,7 +95,7 @@ namespace com.IvanMurzak.McpPlugin.Server
         /// The reverse of <see cref="ToTool"/> for a tool the server itself declares (no plugin behind it): the same
         /// name, title, description, schemas and behaviour hints.
         /// </summary>
-        public static ResponseListTool ToResponseListTool(this Tool tool) => new ResponseListTool
+        internal static ResponseListTool ToResponseListTool(this Tool tool) => new ResponseListTool
         {
             Name = tool.Name,
             Title = tool.Annotations?.Title ?? tool.Title,
