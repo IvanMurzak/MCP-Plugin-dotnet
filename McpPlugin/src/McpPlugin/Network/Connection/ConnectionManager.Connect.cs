@@ -221,12 +221,17 @@ namespace com.IvanMurzak.McpPlugin
                 // Dispose the previous internal CancellationTokenSource if it exists
                 CancelInternalToken(dispose: true);
 
-                internalCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-                cancellationToken = internalCts.Token;
+                // The connection-cycle token (ConnectionCancellationToken) ends only with Disconnect, the
+                // next Connect or disposal - never with the caller's token. That token often outlives the
+                // call only as a connect timeout; the transport it started keeps auto-reconnecting, and the
+                // version handshake of every reconnect runs under the cycle token (DEV-367).
+                var cycleCts = new CancellationTokenSource();
+                internalCts = cycleCts;
+                using var attemptCts = CancellationTokenSource.CreateLinkedTokenSource(cycleCts.Token, cancellationToken);
 
                 _continueToReconnect.Value = true;
 
-                return await InternalConnect(cancellationToken, firstOutcome).ConfigureAwait(false);
+                return await InternalConnect(attemptCts.Token, firstOutcome).ConfigureAwait(false);
             }
             finally
             {
