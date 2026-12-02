@@ -48,8 +48,12 @@ namespace com.IvanMurzak.McpPlugin
             if (builder == null)
                 throw new ArgumentNullException(nameof(builder));
 
-            if (builder.Services.LastOrDefault(d => d.ServiceType == typeof(RemovedToolHints))?.ImplementationInstance is RemovedToolHints existing)
+            var registered = builder.Services.LastOrDefault(d => d.ServiceType == typeof(RemovedToolHints));
+            if (registered?.ImplementationInstance is RemovedToolHints existing)
                 return existing;
+            if (registered != null) // a factory or type registration: hints added here would never reach the tool manager
+                throw new InvalidOperationException(
+                    $"{nameof(RemovedToolHints)} is registered as a factory or type; register an instance to add removed tools on the builder.");
 
             var hints = new RemovedToolHints();
             builder.Services.AddSingleton(hints);

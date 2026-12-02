@@ -12,6 +12,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using com.IvanMurzak.McpPlugin.Common.Model;
 using com.IvanMurzak.McpPlugin.Tests.Infrastructure;
@@ -219,6 +220,28 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
         {
             public static string Greet(int count) => $"hello {count}";
             public static string Faults() => throw new NullReferenceException("a bug in the plugin");
+            public static string Stops()
+            {
+                ToolCallCancellation.Token.ThrowIfCancellationRequested();
+                return "ran";
+            }
+        }
+
+        [Fact]
+        public async Task RunPrompt_CancelledByItsCaller_OrWithoutRequestId_IsNotLoggedAsAnError()
+        {
+            var logger = new CapturingLogger();
+            var stops = RunPrompt.CreateFromStaticMethod(new Reflector(), "stops", logger, typeof(Prompts).GetMethod(nameof(Prompts.Stops))!);
+            var cancelled = await ToolCallCancellation.RunWith(new CancellationToken(canceled: true), () => stops.Run("request-1", EmptyArgs));
+            cancelled.ErrorKind.ShouldBe(ResponseErrorKind.BadRequest);
+            cancelled.Log(logger); // as McpPromptManager.RunGetPrompt logs the answer
+
+            var greet = RunPrompt.CreateFromStaticMethod(new Reflector(), "greet", logger, typeof(Prompts).GetMethod(nameof(Prompts.Greet))!);
+            var withoutRequestId = await greet.Run(string.Empty, EmptyArgs);
+            withoutRequestId.ErrorKind.ShouldBe(ResponseErrorKind.BadRequest);
+            withoutRequestId.Log(logger);
+
+            ShouldLogOnlyWarnings(logger);
         }
 
         [Fact]

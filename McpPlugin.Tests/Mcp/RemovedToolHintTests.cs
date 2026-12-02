@@ -120,6 +120,17 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
         }
 
         [Fact]
+        public void WithRemovedTool_OnAFactoryRegistration_Throws_InsteadOfDroppingTheHint()
+        {
+            var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
+            Microsoft.Extensions.DependencyInjection.ServiceCollectionServiceExtensions.AddSingleton(services,
+                _ => new RemovedToolHints());
+            var builder = new McpPluginBuilder(new Version(), services: services);
+
+            Should.Throw<InvalidOperationException>(() => builder.WithRemovedTool("scene-open", "'rql-mutate'"));
+        }
+
+        [Fact]
         public void EmptyNameOrReplacement_IsRejected()
         {
             var hints = new RemovedToolHints();
