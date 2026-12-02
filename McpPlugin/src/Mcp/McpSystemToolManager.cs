@@ -95,9 +95,10 @@ namespace com.IvanMurzak.McpPlugin
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "System tool '{name}' failed.", name);
+                var errorKind = ClassifyException(ex);
+                _logger.Log(errorKind.FailureLogLevel(), ex, "System tool '{name}' failed.", name);
                 return ResponseData<ResponseCallTool>.Error(request.RequestID, $"System tool '{name}' failed: {ex.Message}",
-                    ClassifyException(ex), ToolUnavailableException.StatusCodeOf(ex));
+                    errorKind, ToolUnavailableException.StatusCodeOf(ex));
             }
         }
 

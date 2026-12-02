@@ -108,7 +108,7 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
             var logger = new CapturingLogger();
             var proxy = WaitingProxy("slow");
             var tools = new ToolRunnerCollection(new Reflector(), NullLogger.Instance) { [proxy.Name] = proxy };
-            var manager = new McpToolManager(new Typed<McpToolManager>(logger), new Reflector(), tools);
+            var manager = new McpToolManager(new TypedLogger<McpToolManager>(logger), new Reflector(), tools);
 
             var response = await ToolCallCancellation.RunWith(Cancelled(),
                 () => manager.RunCallTool(new RequestCallTool("request-1", "slow", EmptyArgs)));
@@ -124,7 +124,7 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
             var logger = new CapturingLogger();
             var proxy = WaitingProxy("sys");
             var tools = new SystemToolRunnerCollection(new Reflector(), NullLogger.Instance) { [proxy.Name] = proxy };
-            var manager = new McpSystemToolManager(new Typed<McpSystemToolManager>(logger), tools);
+            var manager = new McpSystemToolManager(new TypedLogger<McpSystemToolManager>(logger), tools);
 
             var response = await ToolCallCancellation.RunWith(Cancelled(),
                 () => manager.RunSystemTool(new RequestCallTool("request-1", "sys", EmptyArgs)));
@@ -175,15 +175,5 @@ namespace com.IvanMurzak.McpPlugin.Tests.Mcp
                     await Task.Delay(Timeout.Infinite, cancellationToken);
                     return ResponseCallTool.Success("not cancelled");
                 });
-
-        sealed class Typed<T> : ILogger<T>
-        {
-            readonly ILogger _inner;
-            public Typed(ILogger inner) => _inner = inner;
-            public IDisposable? BeginScope<TState>(TState state) where TState : notnull => _inner.BeginScope(state);
-            public bool IsEnabled(LogLevel logLevel) => _inner.IsEnabled(logLevel);
-            public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
-                => _inner.Log(logLevel, eventId, state, exception, formatter);
-        }
     }
 }

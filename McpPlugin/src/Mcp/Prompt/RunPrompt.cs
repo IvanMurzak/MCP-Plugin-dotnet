@@ -195,13 +195,13 @@ namespace com.IvanMurzak.McpPlugin
             catch (InvalidArgumentsException ex)
             {
                 var errorMessage = $"Parameter validation failed for prompt '{Name ?? Method?.Name}': {ex.Message}";
-                _logger?.LogError(ex, errorMessage);
+                _logger?.LogWarning(ex, errorMessage);
                 return ResponseGetPrompt.Error(errorMessage, ResponseErrorKind.BadRequest).SetRequestID(requestId);
             }
             catch (TargetParameterCountException ex)
             {
                 var errorMessage = $"Parameter count mismatch for prompt '{Name ?? Method?.Name}'. Expected {Method?.GetParameters().Length} parameters, but received {parameters?.Length}";
-                _logger?.LogError(ex, errorMessage);
+                _logger?.LogWarning(ex, errorMessage);
                 return ResponseGetPrompt.Error(errorMessage, ResponseErrorKind.BadRequest).SetRequestID(requestId);
             }
             catch (Exception ex) when (ToolCallCancellation.IsCallCancelled(ex))
@@ -255,7 +255,7 @@ namespace com.IvanMurzak.McpPlugin
             catch (InvalidArgumentsException ex)
             {
                 var errorMessage = $"Parameter validation failed for prompt '{Name ?? Method?.Name}': {ex.Message}";
-                _logger?.LogError(ex, errorMessage);
+                _logger?.LogWarning(ex, errorMessage);
                 return ResponseGetPrompt.Error(errorMessage, ResponseErrorKind.BadRequest).SetRequestID(requestId);
             }
             catch (Exception ex) when (ToolCallCancellation.IsCallCancelled(ex))

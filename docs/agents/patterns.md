@@ -52,6 +52,9 @@ not initialized), throw `ToolUnavailableException` instead: `Unavailable` / 503;
 tool changed nothing yet (an 8.14+ server then re-sends the call). The rule lives in `RunTool.IsFrameworkFault` and
 `RunTool.ExecutionFailed`; the full table is in `docs/tool-errors.md`.
 
+A failed call is logged at `Error` only when the fault is ours (kind `Internal`, or an unclassified `None`);
+every other kind (a refused call, an unknown tool, a tool rejecting its input) is a `Warning`.
+
 ### Game-only (runtime) and editor-only tools
 
 A tool's `Target` (`ToolTarget.Both` by default, `Editor`, `Runtime`) says which plugin connections register it.

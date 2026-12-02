@@ -315,18 +315,12 @@ namespace com.IvanMurzak.McpPlugin
             catch (ArgumentException ex)
             {
                 var errorMessage = $"Parameter validation failed for tool '{Title ?? this.Method?.Name}': {ex.Message}";
-                _logger?.LogError(ex, errorMessage);
-                return ResponseCallTool
-                    .Error(errorMessage, ResponseErrorKind.BadRequest)
-                    .SetRequestID(requestId);
+                return Refused(requestId, errorMessage, ResponseErrorKind.BadRequest, ex);
             }
             catch (TargetParameterCountException ex)
             {
                 var errorMessage = $"Parameter count mismatch for tool '{Title ?? this.Method?.Name}'. Expected {this.Method?.GetParameters().Length} parameters, but received {parameters?.Length}";
-                _logger?.LogError(ex, errorMessage);
-                return ResponseCallTool
-                    .Error(errorMessage, ResponseErrorKind.BadRequest)
-                    .SetRequestID(requestId);
+                return Refused(requestId, errorMessage, ResponseErrorKind.BadRequest, ex);
             }
             catch (Exception ex)
             {
@@ -364,18 +358,12 @@ namespace com.IvanMurzak.McpPlugin
             catch (ArgumentException ex)
             {
                 var errorMessage = $"Parameter validation failed for tool '{Title ?? this.Method?.Name}': {ex.Message}";
-                _logger?.LogError(ex, errorMessage);
-                return ResponseCallTool
-                    .Error(errorMessage, ResponseErrorKind.BadRequest)
-                    .SetRequestID(requestId);
+                return Refused(requestId, errorMessage, ResponseErrorKind.BadRequest, ex);
             }
             catch (JsonException ex)
             {
                 var errorMessage = $"JSON parameter parsing failed for tool '{Title ?? this.Method?.Name}': {ex.Message}";
-                _logger?.LogError(ex, errorMessage);
-                return ResponseCallTool
-                    .Error(errorMessage, ResponseErrorKind.BadRequest)
-                    .SetRequestID(requestId);
+                return Refused(requestId, errorMessage, ResponseErrorKind.BadRequest, ex);
             }
             catch (Exception ex)
             {
@@ -402,13 +390,25 @@ namespace com.IvanMurzak.McpPlugin
             // A ToolUnavailableException keeps its own message whatever wraps it (an AggregateException from a blocking wait).
             var reported = thrown is ToolUnavailableException ? thrown : ex.InnerException ?? ex;
             var errorMessage = $"Tool execution failed for '{Title ?? this.Method?.Name}': {reported.Message}";
-            _logger?.LogError(ex, $"{errorMessage}\n{ex.StackTrace}");
             var response = fault || IsFrameworkFault(ex)
                 ? ResponseCallTool.Error(errorMessage, ResponseErrorKind.Internal)
                 : thrown is ToolUnavailableException
                     ? ResponseCallTool.Error(errorMessage, ResponseErrorKind.Unavailable, ToolUnavailableException.StatusCodeOf(thrown))
                     : ResponseCallTool.Unprocessable(errorMessage);
+            _logger?.Log(response.ErrorKind.FailureLogLevel(), ex, $"{errorMessage}\n{ex.StackTrace}");
             return response.SetRequestID(requestId);
+        }
+
+        /// <summary>
+        /// A call that is not run (or failed on its arguments): logged as an error only when the fault is ours
+        /// (<see cref="ResponseErrorKind.Internal"/>), as a warning when the request caused it.
+        /// </summary>
+        private ResponseCallTool Refused(string requestId, string errorMessage, ResponseErrorKind errorKind, Exception? ex = null)
+        {
+            _logger?.Log(errorKind.FailureLogLevel(), ex, errorMessage);
+            return ResponseCallTool
+                .Error(errorMessage, errorKind)
+                .SetRequestID(requestId);
         }
 
         /// <summary>
@@ -480,29 +480,20 @@ namespace com.IvanMurzak.McpPlugin
             if (string.IsNullOrWhiteSpace(requestId))
             {
                 var errorMessage = $"Request ID cannot be null or empty for tool '{Title ?? this.Method?.Name}'";
-                _logger?.LogError(errorMessage);
-                return ResponseCallTool
-                    .Error(errorMessage, ResponseErrorKind.BadRequest)
-                    .SetRequestID(requestId);
+                return Refused(requestId, errorMessage, ResponseErrorKind.BadRequest);
             }
 
             if (this.Method == null)
             {
                 var errorMessage = $"Method information is not available for tool '{Title}'";
-                _logger?.LogError(errorMessage);
-                return ResponseCallTool
-                    .Error(errorMessage, ResponseErrorKind.Internal)
-                    .SetRequestID(requestId);
+                return Refused(requestId, errorMessage, ResponseErrorKind.Internal);
             }
 
             // Validate method is accessible
             if (!this.Method.IsPublic && !this.Method.IsFamily)
             {
                 var errorMessage = $"Method '{this.Method.Name}' in tool '{Title}' is not accessible (must be public or protected)";
-                _logger?.LogError(errorMessage);
-                return ResponseCallTool
-                    .Error(errorMessage, ResponseErrorKind.Internal)
-                    .SetRequestID(requestId);
+                return Refused(requestId, errorMessage, ResponseErrorKind.Internal);
             }
 
             return null; // Validation passed

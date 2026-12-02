@@ -15,10 +15,11 @@ namespace com.IvanMurzak.McpPlugin.Common.Model
 {
     public static class ResponseGetPromptExtensions
     {
+        /// <summary>Logs the response; an error response at the level of its <see cref="ResponseErrorKind"/> (Error only for Internal or None, else Warning).</summary>
         public static ResponseGetPrompt Log(this ResponseGetPrompt target, ILogger logger, Exception? ex = null)
         {
             if (target.Status == ResponseStatus.Error)
-                logger.LogError(ex, $"Error Response to AI:\n{target.GetMessage()}");
+                logger.Log(target.ErrorKind.FailureLogLevel(), ex, $"Error Response to AI:\n{target.GetMessage()}");
             else if (target.Status == ResponseStatus.Success)
                 logger.LogInformation(ex, $"Success Response to AI:\n{target.GetMessage()}");
             else if (target.Status == ResponseStatus.Processing)
