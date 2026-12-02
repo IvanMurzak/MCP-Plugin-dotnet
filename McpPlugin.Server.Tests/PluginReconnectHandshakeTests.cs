@@ -178,7 +178,14 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
                     await upstream.ConnectAsync(target.Host, target.Port).ConfigureAwait(false);
                     var down = client.GetStream();
                     var up = upstream.GetStream();
-                    await Task.WhenAny(down.CopyToAsync(up), up.CopyToAsync(down)).ConfigureAwait(false);
+                    var toUpstream = down.CopyToAsync(up);
+                    var toClient = up.CopyToAsync(down);
+                    await Task.WhenAny(toUpstream, toClient).ConfigureAwait(false);
+                    _sockets.TryRemove(client, out _);
+                    _sockets.TryRemove(upstream, out _);
+                    client.Dispose();
+                    upstream.Dispose();
+                    try { await Task.WhenAll(toUpstream, toClient).ConfigureAwait(false); } catch (Exception) { } // observe the losing copy
                 }
                 catch (Exception) { } // reset or closed by either side
                 finally
