@@ -84,6 +84,7 @@ namespace com.IvanMurzak.McpPlugin
             _services.AddSingleton<IConnectionManager, ConnectionManager>();
             _services.AddSingleton<IHubConnectionProvider, HubConnectionProvider>();
 
+            _services.AddSingleton(new RemovedToolHints());
             _services.AddSingleton<IToolManager, McpToolManager>();
             _services.AddSingleton<IPromptManager, McpPromptManager>();
             _services.AddSingleton<IResourceManager, McpResourceManager>();

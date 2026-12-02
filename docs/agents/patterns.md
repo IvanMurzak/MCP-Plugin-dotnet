@@ -55,6 +55,18 @@ tool changed nothing yet (an 8.14+ server then re-sends the call). The rule live
 A failed call is logged at `Error` only when the fault is ours (kind `Internal`, or an unclassified `None`);
 every other kind (a refused call, an unknown tool, a tool rejecting its input) is a `Warning`.
 
+### Removed tools
+
+When a plugin removes a tool, register what to use instead; a call of the old id then answers
+`Tool 'x' was removed; use <replacement> instead.` (still `NotFound` / 404) on MCP and HTTP, instead of the generic
+unknown-tool answer. A tool registered under the same id wins.
+
+```csharp
+builder.WithRemovedTool("gameobject-find", "'rql-query' with source 'objects'")
+       .WithRemovedTools(removedIdToReplacement);            // IEnumerable<KeyValuePair<string, string>>
+((McpToolManager)plugin.McpManager.ToolManager!).RemovedTools.Add("assets-find", "'rql-query'"); // at run time
+```
+
 ### Game-only (runtime) and editor-only tools
 
 A tool's `Target` (`ToolTarget.Both` by default, `Editor`, `Runtime`) says which plugin connections register it.
