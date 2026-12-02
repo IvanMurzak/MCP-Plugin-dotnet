@@ -23,7 +23,7 @@
     <!-- NuGet Package Information -->
     <IsPackable>true</IsPackable>
     <PackageId>com.IvanMurzak.McpPlugin.Rql</PackageId>
-    <Version>9.0.0</Version>
+    <Version>9.0.1</Version>
     <Authors>Ivan Murzak</Authors>
     <Company>Ivan Murzak</Company>
     <Copyright>Copyright © Ivan Murzak 2026</Copyright>
@@ -43,7 +43,7 @@
 
   <ItemGroup>
     <ProjectReference Include="./../McpPlugin/McpPlugin.csproj" />
-    <PackageReference Include="com.IvanMurzak.Rql" Version="0.6.0" />
+    <PackageReference Include="com.IvanMurzak.Rql" Version="0.6.1" />
   </ItemGroup>
 
 </Project>
