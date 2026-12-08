@@ -26,6 +26,9 @@ namespace com.IvanMurzak.McpPlugin.Common
         /// </summary>
         internal const int ReaderLevels = 64;
 
+        /// <summary>The levels <see cref="Utf8JsonWriter"/> writes (its own limit): read JSON this program wrote back with it.</summary>
+        internal const int WriterLevels = 1000;
+
         /// <summary>Whether <paramref name="value"/> holds more than <paramref name="levels"/> levels of objects and arrays,
         /// counted as <see cref="Utf8JsonReader"/> counts them: <c>{}</c> and <c>[]</c> are one level, a scalar none.</summary>
         internal static bool IsDeeperThan(JsonElement value, int levels) => value.ValueKind switch

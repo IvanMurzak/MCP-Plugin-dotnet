@@ -95,7 +95,7 @@ namespace com.IvanMurzak.McpPlugin.Rql
                 using var buffer = new MemoryStream();
                 using (var own = new Utf8JsonWriter(buffer, new JsonWriterOptions { Encoder = options.Encoder })) WriteMembers(own, members, Values(members, value, out _), options);
                 buffer.Position = 0;
-                json = JsonNode.Parse(buffer, documentOptions: new JsonDocumentOptions { MaxDepth = 1000 }); // a writer's own limit
+                json = JsonNode.Parse(buffer, documentOptions: new JsonDocumentOptions { MaxDepth = com.IvanMurzak.McpPlugin.Common.JsonDepth.WriterLevels });
             });
             WriteNode(writer, json, options);
         }
