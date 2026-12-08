@@ -13,6 +13,7 @@ using System.Buffers;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Threading.Tasks;
 using com.IvanMurzak.McpPlugin.Common;
 using com.IvanMurzak.McpPlugin.Common.Model;
 using com.IvanMurzak.ReflectorNet;
@@ -20,6 +21,7 @@ using Microsoft.AspNetCore.SignalR;
 using Microsoft.AspNetCore.SignalR.Protocol;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using Moq;
 using Shouldly;
 using Xunit;
 
@@ -153,6 +155,34 @@ namespace com.IvanMurzak.McpPlugin.Tests.Network
             });
 
             SendDepthGuard.Tools(response, NullLogger.Instance).Value!.Select(t => t.Name).ShouldBe(new[] { "fits", "plain" });
+        }
+
+        /// <summary>A schema past the reader's own limit must not fail the whole list before the guard sees it.</summary>
+        [Theory]
+        [InlineData(McpToolType.Standard)]
+        [InlineData(McpToolType.System)]
+        public async Task AToolWithASchemaDeeperThanAnyReader_IsLeftOut_AndTheOthersListed(McpToolType type)
+        {
+            static IRunTool Tool(string name, JsonNode schema, McpToolType type)
+            {
+                var tool = new Mock<IRunTool>();
+                tool.SetupGet(t => t.Name).Returns(name);
+                tool.SetupGet(t => t.Visible).Returns(true);
+                tool.SetupGet(t => t.InputSchema).Returns(schema);
+                tool.SetupGet(t => t.ToolType).Returns(type);
+                return tool.Object;
+            }
+            var plugin = new McpPluginBuilder(new Common.Version())
+                .AddTool("deep", Tool("deep", Objects(80), type))
+                .AddTool("plain", Tool("plain", Objects(1), type))
+                .Build(new Reflector());
+
+            var response = type == McpToolType.System
+                ? await plugin.McpManager.SystemToolManager!.RunListSystemTool(new RequestListTool())
+                : await plugin.McpManager.ToolManager!.RunListTool(new RequestListTool());
+
+            response.Status.ShouldBe(ResponseStatus.Success, response.Message);
+            SendDepthGuard.Tools(response, NullLogger.Instance).Value!.Select(t => t.Name).ShouldBe(new[] { "plain" });
         }
     }
 }

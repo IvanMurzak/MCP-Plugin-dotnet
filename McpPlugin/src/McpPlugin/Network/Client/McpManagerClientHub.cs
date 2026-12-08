@@ -263,6 +263,7 @@ namespace com.IvanMurzak.McpPlugin
         public Task<ResponseData> NotifyToolRequestCompleted(RequestToolCompletedData request) => NotifyToolRequestCompleted(request, _cancellationTokenSource.Token);
         public Task<ResponseData> NotifyToolRequestCompleted(RequestToolCompletedData request, CancellationToken cancellationToken = default)
         {
+            request = SendDepthGuard.Completion(request, _logger); // before the trace: it cannot write a result that deep either
             if (_logger.IsEnabled(LogLevel.Trace))
             {
                 _logger.LogTrace("{class}.{method} request: {RequestId}\n{Json}",
@@ -274,8 +275,7 @@ namespace com.IvanMurzak.McpPlugin
             }
             // The call that answered Processing has finished: it can no longer be cancelled.
             (_mcpManager as McpManager)?.CallCancellations.Complete(request.RequestId);
-            return _connectionManager.InvokeAsync<RequestToolCompletedData, ResponseData>(nameof(IServerMcpManager.NotifyToolRequestCompleted),
-                SendDepthGuard.Completion(request, _logger), cancellationToken);
+            return _connectionManager.InvokeAsync<RequestToolCompletedData, ResponseData>(nameof(IServerMcpManager.NotifyToolRequestCompleted), request, cancellationToken);
         }
 
         public Task<McpClientData[]> GetMcpClientData()

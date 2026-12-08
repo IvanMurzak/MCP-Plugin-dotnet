@@ -12,6 +12,8 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Net.Http;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading;
@@ -51,6 +53,9 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
         {
             [AiTool("deep-result", "Returns arrays nested `levels` deep")]
             public static JsonNode DeepResult(int levels) => Nested(levels);
+
+            [AiTool("system-deep-result", "Returns arrays nested `levels` deep", ToolType = McpToolType.System)]
+            public static JsonNode SystemDeepResult(int levels) => Nested(levels);
         }
 
         /// <summary>A deferred tool: answers Processing, then completes with structured content nested `levels` deep.</summary>
@@ -84,7 +89,10 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
                 (requestId, _, _) => Task.FromResult(ResponseCallTool.Success("ok").SetRequestID(requestId)));
         }
 
-        async Task Run(Func<ToolCallClient, Func<string?>, Task> test, params IRunTool[] extraTools)
+        Task Run(Func<ToolCallClient, Func<string?>, Task> test, params IRunTool[] extraTools)
+            => Run((_, client, connection) => test(client, connection), extraTools);
+
+        async Task Run(Func<NoneAuthMcpHost, ToolCallClient, Func<string?>, Task> test, params IRunTool[] extraTools)
         {
             await using var host = await NoneAuthMcpHost.StartAsync();
             using var client = new ToolCallClient(host);
@@ -112,7 +120,7 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
                 (plugin.VersionHandshakeStatus?.Compatible).ShouldBe(true);
 
                 string? Connection() => host.Services.GetRequiredService<IMcpConnectionStrategy>().ResolveConnectionId(null, 0);
-                await test(client, Connection);
+                await test(host, client, Connection);
             }
             finally
             {
@@ -141,6 +149,29 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             (isError, text) = await client.CallAsync("deep-result", new { levels = Max });
             isError.ShouldBeTrue();
             text.ShouldStartWith("Tool 'deep-result' ran, but");
+
+            connection().ShouldBe(before, "the plugin must not have reconnected");
+        });
+
+        [Fact]
+        public Task ASystemToolResultTooDeep_IsA500SayingTheToolRan_AndTheConnectionStays() => Run(async (host, _, connection) =>
+        {
+            var before = connection().ShouldNotBeNull();
+            using var http = new HttpClient();
+            async Task<(int Status, string Body)> Call(int levels)
+            {
+                using var response = await http.PostAsync(host.BaseUrl + "/api/system-tools/system-deep-result",
+                    new StringContent($"{{\"levels\":{levels}}}", Encoding.UTF8, "application/json"));
+                return ((int)response.StatusCode, await response.Content.ReadAsStringAsync());
+            }
+
+            var (status, body) = await Call(Max - 1);
+            status.ShouldBe(200, body);
+
+            (status, body) = await Call(62);
+            _output.WriteLine($"POST /api/system-tools/system-deep-result levels=62 -> {status} {body}");
+            status.ShouldBe(500, body);
+            body.ShouldContain("Tool 'system-deep-result' ran, but its result is nested deeper than");
 
             connection().ShouldBe(before, "the plugin must not have reconnected");
         });

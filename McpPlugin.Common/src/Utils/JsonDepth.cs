@@ -41,9 +41,20 @@ namespace com.IvanMurzak.McpPlugin.Common
             JsonObject obj => levels == 0 || obj.Any(property => IsDeeperThan(property.Value, levels - 1)),
             JsonArray array => levels == 0 || array.Any(item => IsDeeperThan(item, levels - 1)),
             // A value that wraps a .NET object (JsonValue.Create(obj)) is written as that object's JSON.
-            JsonValue wrapped when wrapped.GetValueKind() is JsonValueKind.Object or JsonValueKind.Array
-                => IsDeeperThan(JsonSerializer.SerializeToElement(wrapped), levels),
+            JsonValue wrapped when wrapped.GetValueKind() is JsonValueKind.Object or JsonValueKind.Array => IsWrittenDeeperThan(wrapped, levels),
             _ => false
         };
+
+        static bool IsWrittenDeeperThan(JsonValue wrapped, int levels)
+        {
+            try
+            {
+                return IsDeeperThan(JsonSerializer.SerializeToElement(wrapped), levels);
+            }
+            catch (JsonException)
+            {
+                return true; // deeper than a reader reads back: deeper than any message holds
+            }
+        }
     }
 }

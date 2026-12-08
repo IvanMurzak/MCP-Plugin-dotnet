@@ -8,6 +8,7 @@
 └────────────────────────────────────────────────────────────────────────┘
 */
 
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using com.IvanMurzak.McpPlugin.Common;
 using com.IvanMurzak.McpPlugin.Common.Model;
@@ -61,8 +62,11 @@ namespace com.IvanMurzak.McpPlugin
             };
         }
 
+        /// <summary>The tools already reported as left out: the server lists tools on every session and refresh.</summary>
+        static readonly ConcurrentDictionary<string, byte> ReportedTools = new ConcurrentDictionary<string, byte>();
+
         /// <summary>
-        /// The tools of a tools/list answer without those whose schema is too deep to send, each logged as an error.
+        /// The tools of a tools/list answer without those whose schema is too deep to send, each logged as an error once.
         /// Leaving such a tool out keeps every other tool usable; sending it would fail the whole answer, and the server
         /// asks again after each reconnect, so the plugin would never stay connected.
         /// </summary>
@@ -75,7 +79,7 @@ namespace com.IvanMurzak.McpPlugin
             {
                 if (!TooDeep(tool))
                     listed.Add(tool);
-                else
+                else if (ReportedTools.TryAdd(tool.Name, 0))
                     logger.LogError("Tool '{Tool}' is not listed: its input or output schema is nested deeper than {Max} levels of objects " +
                         "and arrays, the most the MCP server can read. Flatten the schema of its parameters or its result.", tool.Name, MaxLevels);
             }
@@ -89,7 +93,8 @@ namespace com.IvanMurzak.McpPlugin
             || (tool.OutputSchema is { } output && JsonDepth.IsDeeperThan(output, MaxLevels));
 
         static string TooDeepMessage(string tool)
-            => $"{tool} ran, but its result is nested deeper than {MaxLevels} levels of objects and arrays, the most the MCP server " +
-               "can read, so the result was not sent. Check the tool's effect before calling it again, and ask for a shallower result.";
+            => $"{tool} ran, but its result is nested deeper than {MaxLevels} levels of objects and arrays ({{\"result\": ...}} included), " +
+               "the most the MCP server can read, so the result was not sent. Check the tool's effect before calling it again, and ask " +
+               "for a shallower result.";
     }
 }
