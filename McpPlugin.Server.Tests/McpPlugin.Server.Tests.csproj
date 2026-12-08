@@ -35,6 +35,9 @@
     <Compile Include="../McpPlugin.Tests/Golden/GoldenTypes.cs" Link="Golden/GoldenTypes.cs" />
     <Compile Include="../McpPlugin.Tests/Golden/SignalRGolden.cs" Link="Golden/SignalRGolden.cs" />
     <Compile Include="../McpPlugin.Tests/Golden/Dump.cs" Link="Golden/Dump.cs" />
+    <!-- What an in-process plugin logs (MEL), in the test output. Server routers log through NLog: CapturedRouterLogs. -->
+    <Compile Include="../McpPlugin.Tests/Infrastructure/XunitTestOutputLogger.cs" Link="Infrastructure/XunitTestOutputLogger.cs" />
+    <Compile Include="../McpPlugin.Tests/Infrastructure/XunitTestOutputLoggerProvider.cs" Link="Infrastructure/XunitTestOutputLoggerProvider.cs" />
   </ItemGroup>
 
 </Project>

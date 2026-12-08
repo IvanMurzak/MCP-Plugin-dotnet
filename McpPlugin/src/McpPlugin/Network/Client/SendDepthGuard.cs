@@ -8,7 +8,7 @@
 └────────────────────────────────────────────────────────────────────────┘
 */
 
-using System.Linq;
+using System.Collections.Generic;
 using com.IvanMurzak.McpPlugin.Common;
 using com.IvanMurzak.McpPlugin.Common.Model;
 using Microsoft.Extensions.Logging;
@@ -68,12 +68,19 @@ namespace com.IvanMurzak.McpPlugin
         /// </summary>
         internal static ResponseData<ResponseListTool[]> Tools(ResponseData<ResponseListTool[]> response, ILogger logger)
         {
-            if (response?.Value is not { } tools || !tools.Any(TooDeep))
+            if (response?.Value is not { } tools)
                 return response!;
-            foreach (var tool in tools.Where(TooDeep))
-                logger.LogError("Tool '{Tool}' is not listed: its input or output schema is nested deeper than {Max} levels of objects " +
-                    "and arrays, the most the MCP server can read. Flatten the schema of its parameters or its result.", tool.Name, MaxLevels);
-            response.Value = tools.Where(tool => !TooDeep(tool)).ToArray();
+            var listed = new List<ResponseListTool>(tools.Length);
+            foreach (var tool in tools)
+            {
+                if (!TooDeep(tool))
+                    listed.Add(tool);
+                else
+                    logger.LogError("Tool '{Tool}' is not listed: its input or output schema is nested deeper than {Max} levels of objects " +
+                        "and arrays, the most the MCP server can read. Flatten the schema of its parameters or its result.", tool.Name, MaxLevels);
+            }
+            if (listed.Count < tools.Length)
+                response.Value = listed.ToArray();
             return response;
         }
 

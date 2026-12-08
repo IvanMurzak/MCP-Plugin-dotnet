@@ -7,6 +7,7 @@
 │  See the LICENSE file in the project root for more information.        │
 └────────────────────────────────────────────────────────────────────────┘
 */
+using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -27,58 +28,22 @@ namespace com.IvanMurzak.McpPlugin.Common
 
         /// <summary>Whether <paramref name="value"/> holds more than <paramref name="levels"/> levels of objects and arrays,
         /// counted as <see cref="Utf8JsonReader"/> counts them: <c>{}</c> and <c>[]</c> are one level, a scalar none.</summary>
-        internal static bool IsDeeperThan(JsonElement value, int levels)
+        internal static bool IsDeeperThan(JsonElement value, int levels) => value.ValueKind switch
         {
-            if (value.ValueKind is not (JsonValueKind.Object or JsonValueKind.Array))
-                return false;
-            if (levels == 0)
-                return true;
-            if (value.ValueKind == JsonValueKind.Array)
-            {
-                foreach (var item in value.EnumerateArray())
-                {
-                    if (IsDeeperThan(item, levels - 1))
-                        return true;
-                }
-                return false;
-            }
-            foreach (var property in value.EnumerateObject())
-            {
-                if (IsDeeperThan(property.Value, levels - 1))
-                    return true;
-            }
-            return false;
-        }
+            JsonValueKind.Object => levels == 0 || value.EnumerateObject().Any(property => IsDeeperThan(property.Value, levels - 1)),
+            JsonValueKind.Array => levels == 0 || value.EnumerateArray().Any(item => IsDeeperThan(item, levels - 1)),
+            _ => false
+        };
 
         /// <inheritdoc cref="IsDeeperThan(JsonElement, int)"/>
-        internal static bool IsDeeperThan(JsonNode? value, int levels)
+        internal static bool IsDeeperThan(JsonNode? value, int levels) => value switch
         {
-            switch (value)
-            {
-                case JsonObject obj:
-                    if (levels == 0)
-                        return true;
-                    foreach (var property in obj)
-                    {
-                        if (IsDeeperThan(property.Value, levels - 1))
-                            return true;
-                    }
-                    return false;
-                case JsonArray array:
-                    if (levels == 0)
-                        return true;
-                    foreach (var item in array)
-                    {
-                        if (IsDeeperThan(item, levels - 1))
-                            return true;
-                    }
-                    return false;
-                case JsonValue wrapped when wrapped.GetValueKind() is JsonValueKind.Object or JsonValueKind.Array:
-                    // A value that wraps a .NET object (JsonValue.Create(obj)): it is written as that object's JSON.
-                    return IsDeeperThan(JsonSerializer.SerializeToElement(wrapped), levels);
-                default:
-                    return false;
-            }
-        }
+            JsonObject obj => levels == 0 || obj.Any(property => IsDeeperThan(property.Value, levels - 1)),
+            JsonArray array => levels == 0 || array.Any(item => IsDeeperThan(item, levels - 1)),
+            // A value that wraps a .NET object (JsonValue.Create(obj)) is written as that object's JSON.
+            JsonValue wrapped when wrapped.GetValueKind() is JsonValueKind.Object or JsonValueKind.Array
+                => IsDeeperThan(JsonSerializer.SerializeToElement(wrapped), levels),
+            _ => false
+        };
     }
 }

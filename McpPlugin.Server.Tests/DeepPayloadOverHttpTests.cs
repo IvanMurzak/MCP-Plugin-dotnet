@@ -10,8 +10,6 @@
 
 #nullable enable
 using System;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
@@ -22,6 +20,7 @@ using com.IvanMurzak.McpPlugin.Common;
 using com.IvanMurzak.McpPlugin.Common.Model;
 using com.IvanMurzak.McpPlugin.Server.Strategy;
 using com.IvanMurzak.McpPlugin.Server.Tests.Infrastructure;
+using com.IvanMurzak.McpPlugin.Tests.Infrastructure;
 using com.IvanMurzak.ReflectorNet;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -98,7 +97,7 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
                     config.ProjectRootPath = projectRoot;
                     config.GenerateSkillFiles = false;
                 })
-                .AddLogging(logging => logging.SetMinimumLevel(LogLevel.Information).AddProvider(new OutputLoggerProvider(_output)))
+                .AddLogging(logging => logging.SetMinimumLevel(LogLevel.Information).AddXunitTestOutput(_output))
                 .WithTools(typeof(Tools))
                 .AddTool("deferred-deep", Deferred(() => built!));
             foreach (var tool in extraTools)
@@ -180,27 +179,5 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
 
             connection().ShouldBe(before, "the plugin must not have reconnected");
         }, DeepSchema("schema-at-limit", Max), DeepSchema("deep-schema", Max + 1));
-
-        sealed class OutputLoggerProvider : ILoggerProvider
-        {
-            readonly ITestOutputHelper _output;
-            public OutputLoggerProvider(ITestOutputHelper output) => _output = output;
-            public ILogger CreateLogger(string categoryName) => new Logger(_output, categoryName);
-            public void Dispose() { }
-
-            sealed class Logger : ILogger
-            {
-                readonly ITestOutputHelper _output;
-                readonly string _category;
-                public Logger(ITestOutputHelper output, string category) { _output = output; _category = category; }
-                public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
-                public bool IsEnabled(LogLevel logLevel) => logLevel >= LogLevel.Information;
-                public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
-                {
-                    try { _output.WriteLine($"[plugin {logLevel}] {_category.Split('.').Last()}: {formatter(state, exception)}{(exception == null ? "" : " | " + exception.GetType().Name + ": " + exception.Message)}"); }
-                    catch (InvalidOperationException) { } // the test has finished
-                }
-            }
-        }
     }
 }
