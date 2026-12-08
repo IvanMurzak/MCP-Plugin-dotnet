@@ -9,6 +9,7 @@
 */
 
 using System;
+using System.Collections.Concurrent;
 using System.Threading;
 using System.Threading.Tasks;
 using com.IvanMurzak.McpPlugin.Common;
@@ -27,6 +28,10 @@ namespace com.IvanMurzak.McpPlugin
     public class McpManagerClientHub : BaseHubConnector, IMcpManagerHub
     {
         readonly IClientMcpManager _mcpManager;
+
+        /// <summary>The tools and system tools already logged as left out of tools/list (<see cref="SendDepthGuard.Tools"/>).</summary>
+        readonly ConcurrentDictionary<string, byte> _tooDeepTools = new ConcurrentDictionary<string, byte>();
+        readonly ConcurrentDictionary<string, byte> _tooDeepSystemTools = new ConcurrentDictionary<string, byte>();
 
         /// <summary>
         /// Incremented each time a live server notification (connect/disconnect) is received.
@@ -144,7 +149,7 @@ namespace com.IvanMurzak.McpPlugin
                 hubConnection.On<RequestListTool, ResponseData<ResponseListTool[]>>(nameof(IClientToolHub.RunListTool), async data =>
                     {
                         _logger.LogDebug("{class}.{method}", nameof(IClientToolHub), nameof(IClientToolHub.RunListTool));
-                        return SendDepthGuard.Tools(await _mcpManager.ToolHub.RunListTool(data).ConfigureAwait(false), _logger);
+                        return SendDepthGuard.Tools(await _mcpManager.ToolHub.RunListTool(data).ConfigureAwait(false), _tooDeepTools, _logger);
                     })
                     .AddTo(_serverEventsDisposables);
             }
@@ -208,7 +213,7 @@ namespace com.IvanMurzak.McpPlugin
                 hubConnection.On<RequestListTool, ResponseData<ResponseListTool[]>>(nameof(IClientSystemToolHub.RunListSystemTool), async data =>
                     {
                         _logger.LogDebug("{class}.{method}", nameof(IClientSystemToolHub), nameof(IClientSystemToolHub.RunListSystemTool));
-                        return SendDepthGuard.Tools(await _mcpManager.SystemToolHub.RunListSystemTool(data).ConfigureAwait(false), _logger);
+                        return SendDepthGuard.Tools(await _mcpManager.SystemToolHub.RunListSystemTool(data).ConfigureAwait(false), _tooDeepSystemTools, _logger);
                     })
                     .AddTo(_serverEventsDisposables);
             }

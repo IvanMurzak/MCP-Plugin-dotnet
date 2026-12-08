@@ -62,15 +62,13 @@ namespace com.IvanMurzak.McpPlugin
             };
         }
 
-        /// <summary>The tools already reported as left out: the server lists tools on every session and refresh.</summary>
-        static readonly ConcurrentDictionary<string, byte> ReportedTools = new ConcurrentDictionary<string, byte>();
-
         /// <summary>
-        /// The tools of a tools/list answer without those whose schema is too deep to send, each logged as an error once.
+        /// The tools of a tools/list answer without those whose schema is too deep to send, each logged as an error once
+        /// per <paramref name="reported"/> (the caller's own: the server lists tools on every session and refresh).
         /// Leaving such a tool out keeps every other tool usable; sending it would fail the whole answer, and the server
         /// asks again after each reconnect, so the plugin would never stay connected.
         /// </summary>
-        internal static ResponseData<ResponseListTool[]> Tools(ResponseData<ResponseListTool[]> response, ILogger logger)
+        internal static ResponseData<ResponseListTool[]> Tools(ResponseData<ResponseListTool[]> response, ConcurrentDictionary<string, byte> reported, ILogger logger)
         {
             if (response?.Value is not { } tools)
                 return response!;
@@ -79,7 +77,7 @@ namespace com.IvanMurzak.McpPlugin
             {
                 if (!TooDeep(tool))
                     listed.Add(tool);
-                else if (ReportedTools.TryAdd(tool.Name, 0))
+                else if (reported.TryAdd(tool.Name, 0))
                     logger.LogError("Tool '{Tool}' is not listed: its input or output schema is nested deeper than {Max} levels of objects " +
                         "and arrays, the most the MCP server can read. Flatten the schema of its parameters or its result.", tool.Name, MaxLevels);
             }

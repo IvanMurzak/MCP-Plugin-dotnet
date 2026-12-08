@@ -10,6 +10,7 @@
 
 using System;
 using System.Buffers;
+using System.Collections.Concurrent;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -129,6 +130,17 @@ namespace com.IvanMurzak.McpPlugin.Tests.Network
             JsonDepth.IsDeeperThan(JsonValue.Create(5), 0).ShouldBeFalse();
         }
 
+        sealed class Chain { public Chain? Next { get; set; } }
+
+        [Fact]
+        public void AValueThatWrapsAnObjectTooDeepToWrite_IsTooDeep_NotAnException()
+        {
+            var chain = new Chain();
+            for (var i = 0; i < 100; i++)
+                chain = new Chain { Next = chain };
+            JsonDepth.IsDeeperThan(new JsonObject { ["x"] = JsonValue.Create(chain) }, Max).ShouldBeTrue();
+        }
+
         [Fact]
         public void ADeferredResult_TooDeep_IsSentAsAnError()
         {
@@ -154,7 +166,7 @@ namespace com.IvanMurzak.McpPlugin.Tests.Network
                 Tool("fits", Objects(Max)), Tool("deep-input", Objects(Max + 1)), outputTooDeep, Tool("plain", Objects(1))
             });
 
-            SendDepthGuard.Tools(response, NullLogger.Instance).Value!.Select(t => t.Name).ShouldBe(new[] { "fits", "plain" });
+            SendDepthGuard.Tools(response, new ConcurrentDictionary<string, byte>(), NullLogger.Instance).Value!.Select(t => t.Name).ShouldBe(new[] { "fits", "plain" });
         }
 
         /// <summary>A schema past the reader's own limit must not fail the whole list before the guard sees it.</summary>
@@ -182,7 +194,7 @@ namespace com.IvanMurzak.McpPlugin.Tests.Network
                 : await plugin.McpManager.ToolManager!.RunListTool(new RequestListTool());
 
             response.Status.ShouldBe(ResponseStatus.Success, response.Message);
-            SendDepthGuard.Tools(response, NullLogger.Instance).Value!.Select(t => t.Name).ShouldBe(new[] { "plain" });
+            SendDepthGuard.Tools(response, new ConcurrentDictionary<string, byte>(), NullLogger.Instance).Value!.Select(t => t.Name).ShouldBe(new[] { "plain" });
         }
     }
 }

@@ -7,6 +7,7 @@
 │  See the LICENSE file in the project root for more information.        │
 └────────────────────────────────────────────────────────────────────────┘
 */
+using System;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -44,7 +45,7 @@ namespace com.IvanMurzak.McpPlugin.Common
             JsonObject obj => levels == 0 || obj.Any(property => IsDeeperThan(property.Value, levels - 1)),
             JsonArray array => levels == 0 || array.Any(item => IsDeeperThan(item, levels - 1)),
             // A value that wraps a .NET object (JsonValue.Create(obj)) is written as that object's JSON.
-            JsonValue wrapped when wrapped.GetValueKind() is JsonValueKind.Object or JsonValueKind.Array => IsWrittenDeeperThan(wrapped, levels),
+            JsonValue wrapped => IsWrittenDeeperThan(wrapped, levels),
             _ => false
         };
 
@@ -52,11 +53,17 @@ namespace com.IvanMurzak.McpPlugin.Common
         {
             try
             {
-                return IsDeeperThan(JsonSerializer.SerializeToElement(wrapped), levels);
+                // GetValueKind serializes a wrapped object too, so it throws for one too deep as well.
+                return wrapped.GetValueKind() is JsonValueKind.Object or JsonValueKind.Array
+                    && IsDeeperThan(JsonSerializer.SerializeToElement(wrapped), levels);
             }
             catch (JsonException)
             {
                 return true; // deeper than a reader reads back: deeper than any message holds
+            }
+            catch (NotSupportedException)
+            {
+                return false; // not serializable at all: sending it reports that error, not a depth one
             }
         }
     }

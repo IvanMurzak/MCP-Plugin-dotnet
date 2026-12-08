@@ -81,9 +81,9 @@ is not built yet.
   at 64 levels, 4 of them the message around an argument, and a deeper message made the plugin reconnect (a tool call
   ended with `[plugin_reconnected]` or HTTP 502). A request whose own body is deeper than 64 levels is refused as invalid JSON:
   an argument of 62 levels over MCP HTTP (`-32600`), of 64 levels over REST (400).
-- **After 9.1.0**: the same limit on what the plugin sends. A tool result (a call's answer or a deferred completion)
+- **After 9.1.0**: a limit on what the plugin sends, too. A tool result (a call's answer or a deferred completion)
   nested deeper than 58 levels is sent as the `Internal` error `Tool '<name>' ran, but its result is nested deeper
-  than 58 levels ...` (the server reads 64, of which 4 are the message around it, plus 2 to spare); before, the
+  than 58 levels ...` (the server reads 64, of which up to 4 are the message around it, plus 2 to spare); before, the
   server dropped the plugin's connection after the tool ran (`[plugin_reconnected]`). A tool whose input or output
   schema is deeper than 58 levels is left out of tools/list with an error in the plugin's log (once per tool), so it
   cannot make every tools/list reconnect; it can still be called by name. Plugins before this release are not
