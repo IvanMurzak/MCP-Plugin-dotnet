@@ -134,17 +134,17 @@ namespace com.IvanMurzak.McpPlugin
             // Tool calls must go through McpManager.ToolHub / SystemToolHub: those run each RequestID once.
             if (_mcpManager.ToolHub != null)
             {
-                hubConnection.On<RequestCallTool, ResponseData<ResponseCallTool>>(nameof(IClientToolHub.RunCallTool), data =>
+                hubConnection.On<RequestCallTool, ResponseData<ResponseCallTool>>(nameof(IClientToolHub.RunCallTool), async data =>
                     {
                         _logger.LogDebug("{class}.{method}", nameof(IClientToolHub), nameof(IClientToolHub.RunCallTool));
-                        return _mcpManager.ToolHub.RunCallTool(data);
+                        return SendDepthGuard.Result(await _mcpManager.ToolHub.RunCallTool(data).ConfigureAwait(false), data?.Name, _logger);
                     })
                     .AddTo(_serverEventsDisposables);
 
-                hubConnection.On<RequestListTool, ResponseData<ResponseListTool[]>>(nameof(IClientToolHub.RunListTool), data =>
+                hubConnection.On<RequestListTool, ResponseData<ResponseListTool[]>>(nameof(IClientToolHub.RunListTool), async data =>
                     {
                         _logger.LogDebug("{class}.{method}", nameof(IClientToolHub), nameof(IClientToolHub.RunListTool));
-                        return _mcpManager.ToolHub.RunListTool(data);
+                        return SendDepthGuard.Tools(await _mcpManager.ToolHub.RunListTool(data).ConfigureAwait(false), _logger);
                     })
                     .AddTo(_serverEventsDisposables);
             }
@@ -198,17 +198,17 @@ namespace com.IvanMurzak.McpPlugin
 
             if (_mcpManager.SystemToolHub != null)
             {
-                hubConnection.On<RequestCallTool, ResponseData<ResponseCallTool>>(nameof(IClientSystemToolHub.RunSystemTool), data =>
+                hubConnection.On<RequestCallTool, ResponseData<ResponseCallTool>>(nameof(IClientSystemToolHub.RunSystemTool), async data =>
                     {
                         _logger.LogDebug("{class}.{method}", nameof(IClientSystemToolHub), nameof(IClientSystemToolHub.RunSystemTool));
-                        return _mcpManager.SystemToolHub.RunSystemTool(data);
+                        return SendDepthGuard.Result(await _mcpManager.SystemToolHub.RunSystemTool(data).ConfigureAwait(false), data?.Name, _logger);
                     })
                     .AddTo(_serverEventsDisposables);
 
-                hubConnection.On<RequestListTool, ResponseData<ResponseListTool[]>>(nameof(IClientSystemToolHub.RunListSystemTool), data =>
+                hubConnection.On<RequestListTool, ResponseData<ResponseListTool[]>>(nameof(IClientSystemToolHub.RunListSystemTool), async data =>
                     {
                         _logger.LogDebug("{class}.{method}", nameof(IClientSystemToolHub), nameof(IClientSystemToolHub.RunListSystemTool));
-                        return _mcpManager.SystemToolHub.RunListSystemTool(data);
+                        return SendDepthGuard.Tools(await _mcpManager.SystemToolHub.RunListSystemTool(data).ConfigureAwait(false), _logger);
                     })
                     .AddTo(_serverEventsDisposables);
             }
@@ -274,7 +274,8 @@ namespace com.IvanMurzak.McpPlugin
             }
             // The call that answered Processing has finished: it can no longer be cancelled.
             (_mcpManager as McpManager)?.CallCancellations.Complete(request.RequestId);
-            return _connectionManager.InvokeAsync<RequestToolCompletedData, ResponseData>(nameof(IServerMcpManager.NotifyToolRequestCompleted), request, cancellationToken);
+            return _connectionManager.InvokeAsync<RequestToolCompletedData, ResponseData>(nameof(IServerMcpManager.NotifyToolRequestCompleted),
+                SendDepthGuard.Completion(request, _logger), cancellationToken);
         }
 
         public Task<McpClientData[]> GetMcpClientData()
