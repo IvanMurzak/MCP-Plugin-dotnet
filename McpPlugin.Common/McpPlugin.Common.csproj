@@ -3,6 +3,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="McpPlugin" />
     <InternalsVisibleTo Include="McpPlugin.Rql" />
+    <InternalsVisibleTo Include="McpPlugin.Server" />
     <InternalsVisibleTo Include="McpPlugin.Tests" />
     <InternalsVisibleTo Include="McpPlugin.Common.Tests" />
     <InternalsVisibleTo Include="McpPlugin.Server.Tests" />

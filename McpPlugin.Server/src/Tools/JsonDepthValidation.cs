@@ -10,6 +10,7 @@
 #nullable enable
 using System.Collections.Generic;
 using System.Text.Json;
+using com.IvanMurzak.McpPlugin.Common;
 using com.IvanMurzak.McpPlugin.Common.Model;
 
 namespace com.IvanMurzak.McpPlugin.Server.Tools
@@ -21,20 +22,13 @@ namespace com.IvanMurzak.McpPlugin.Server.Tools
     internal static class JsonDepthValidation
     {
         /// <summary>
-        /// The levels of objects and arrays a plugin reads in one SignalR message: System.Text.Json's default
-        /// <see cref="JsonReaderOptions.MaxDepth"/>, which SignalR's JSON protocol has no option to change. Released
-        /// plugins have it too, so it is a limit of the wire, not a setting.
-        /// </summary>
-        internal const int PluginReaderLevels = 64;
-
-        /// <summary>
         /// The levels around one argument's value: the invocation message, its <c>arguments</c> array, the request
         /// (<see cref="RequestCallTool"/>, <see cref="RequestGetPrompt"/>) and the request's <c>Arguments</c> object.
         /// </summary>
         internal const int EnvelopeLevels = 4;
 
         /// <summary>The deepest nesting of one argument's value that reaches the plugin.</summary>
-        internal const int MaxArgumentLevels = PluginReaderLevels - EnvelopeLevels;
+        internal const int MaxArgumentLevels = JsonDepth.ReaderLevels - EnvelopeLevels;
 
         /// <summary>The error for the first argument of <paramref name="request"/> nested too deep, or null.</summary>
         internal static string? Check(object request) => request switch
@@ -50,35 +44,12 @@ namespace com.IvanMurzak.McpPlugin.Server.Tools
                 return null;
             foreach (var argument in arguments)
             {
-                if (IsDeeperThan(argument.Value, MaxArgumentLevels))
+                if (JsonDepth.IsDeeperThan(argument.Value, MaxArgumentLevels))
                     return $"{ToolCallErrors.InvalidParams} Invalid params for {target}: argument '{argument.Key}' is nested deeper than " +
                            $"{MaxArgumentLevels} levels of objects and arrays, the most the engine plugin can read. The request was not sent. " +
                            "Flatten the value or split it into several calls.";
             }
             return null;
-        }
-
-        static bool IsDeeperThan(JsonElement value, int levels)
-        {
-            if (value.ValueKind is not (JsonValueKind.Object or JsonValueKind.Array))
-                return false;
-            if (levels == 0)
-                return true;
-            if (value.ValueKind == JsonValueKind.Array)
-            {
-                foreach (var item in value.EnumerateArray())
-                {
-                    if (IsDeeperThan(item, levels - 1))
-                        return true;
-                }
-                return false;
-            }
-            foreach (var property in value.EnumerateObject())
-            {
-                if (IsDeeperThan(property.Value, levels - 1))
-                    return true;
-            }
-            return false;
         }
     }
 }

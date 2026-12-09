@@ -26,8 +26,9 @@ namespace com.IvanMurzak.ReflectorNet
             // Convert JsonNode to JsonElement
             var jsonString = node.ToJsonString();
 
-            // Parse the JSON string into a JsonElement
-            using var document = JsonDocument.Parse(jsonString);
+            // Parse the JSON string into a JsonElement, as deep as it was written, not the reader's default of 64: a too-deep
+            // tool schema is left out of tools/list (SendDepthGuard), not the whole list.
+            using var document = JsonDocument.Parse(jsonString, new JsonDocumentOptions { MaxDepth = com.IvanMurzak.McpPlugin.Common.JsonDepth.WriterLevels });
             return document.RootElement.Clone();
         }
 

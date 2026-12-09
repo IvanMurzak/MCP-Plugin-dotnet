@@ -23,8 +23,8 @@ other. Pick by project:
 - `TestLoggerFactory` / `XunitTestOutputLoggerProvider` (`McpPlugin.Tests/Infrastructure/`) are MEL
   providers, and they live in `McpPlugin.Tests`. Use them **there** instead of `NullLogger`, so a
   failure emits to the test output console.
-- They are **not available in `McpPlugin.Server.Tests`** — different project, no reference — and
-  reaching for them there fails twice over: the type is unreachable, and even if it were reachable a
+- `McpPlugin.Server.Tests` links the two `XunitTestOutputLogger*` files, but only for what an
+  in-process **plugin** logs (`McpPluginBuilder.AddLogging(b => b.AddXunitTestOutput(output))`). A
   MEL provider cannot observe what the server-side routers write (next section).
 
 ### `McpPlugin.Server.Tests` — NLog, via `CapturedRouterLogs`
