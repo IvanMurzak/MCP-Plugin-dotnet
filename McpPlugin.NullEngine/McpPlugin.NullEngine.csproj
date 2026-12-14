@@ -33,8 +33,9 @@
 
   <ItemGroup>
     <!-- Same console-logging provider and version DemoConsoleApp uses. The 'fail:'/'info:' line
-         prefixes this host's contract is asserted on are this formatter's. -->
-    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="10.0.3" />
+         prefixes this host's contract is asserted on are this formatter's.
+         >= 10.0.16: brings System.Text.Json 10.0.16 on net8.0/net9.0 (GHSA-jhxf-6qff-p2jg, GHSA-mr7c-36pq-2g89). -->
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="10.0.16" />
   </ItemGroup>
 
 </Project>
