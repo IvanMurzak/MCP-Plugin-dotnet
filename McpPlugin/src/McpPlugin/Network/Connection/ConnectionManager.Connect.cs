@@ -467,7 +467,7 @@ namespace com.IvanMurzak.McpPlugin
 
         /// <summary>
         /// The hub connection closed while reconnection is wanted. A close WITHOUT an error is a
-        /// graceful server-initiated close (e.g. the server shutting down for a deploy): the fresh
+        /// graceful close (the server shutting down for a deploy, or our own credential watch): the fresh
         /// connect cycle then starts after a short jittered delay instead of the fixed stabilization
         /// delay (see <see cref="TakeFirstAttemptDelay"/>). Uses _cancellationTokenSource (object
         /// lifetime) to avoid self-cancellation when Connect() replaces the connection-cycle internalCts.
@@ -497,46 +497,65 @@ namespace com.IvanMurzak.McpPlugin
         internal TimeSpan CredentialCheckPeriod { get; set; } = DefaultCredentialCheckPeriod;
 
         /// <summary>
-        /// The sign-in watch (DEV-841): a connection opened before the user signed in, or under the previous account,
-        /// stays open on the server but no agent reaches it, and the server does not say so. When the credential
-        /// changes, the connection is closed and the usual reconnect opens a new one, which presents it.
+        /// The sign-in watch (DEV-841) of an open connection: opened before the user signed in, or under the previous
+        /// account, it may stay open on the server while no agent reaches it, and the server does not say so. When
+        /// the credential changes, the connection is closed and the usual reconnect opens one that presents it.
         /// </summary>
         private void WatchCredential(HubConnection hubConnection)
         {
-            var credential = PresentedCredential.Of(hubConnection);
+            _credential = PresentedCredential.Of(hubConnection);
+            StartCredentialWatch(hubConnection);
+        }
+
+        /// <summary>
+        /// The same watch after the server denied the connection and reconnecting stopped (the hosted server does so
+        /// at once for a plugin without an account): it connects again when there is another credential to present.
+        /// The consumer's own <see cref="Disconnect"/> ends it.
+        /// </summary>
+        private void WatchForNewCredential() => StartCredentialWatch(deniedBefore: true);
+
+        private void StartCredentialWatch(HubConnection? hubConnection = null, bool deniedBefore = false)
+        {
+            var credential = _credential;
             if (credential == null)
             {
                 _credentialWatch.Disposable = null;
                 return;
             }
             var cts = new CancellationTokenSource();
+            var cancellationToken = cts.Token;
             _credentialWatch.Disposable = Disposable.Create(() =>
             {
                 cts.Cancel(); // also ends the pending delay at once: no timer outlives a disconnect
                 cts.Dispose();
             });
-            _ = WatchCredentialAsync(hubConnection, credential, cts.Token);
+            _ = WatchCredentialAsync(credential, hubConnection, deniedBefore, cancellationToken);
         }
 
-        private async Task WatchCredentialAsync(HubConnection hubConnection, PresentedCredential credential, CancellationToken cancellationToken)
+        // Runs until a new HubConnection starts its own watch, or a disconnect.
+        private async Task WatchCredentialAsync(PresentedCredential credential, HubConnection? hubConnection, bool deniedBefore, CancellationToken cancellationToken)
         {
-            while (true)
+            while (!cancellationToken.IsCancellationRequested)
             {
                 try
                 {
                     await Task.Delay(CredentialCheckPeriod, cancellationToken).ConfigureAwait(false);
-                    if (hubConnection.State != HubConnectionState.Connected
-                        || !await credential.IsOutdatedAsync().ConfigureAwait(false))
+                    // A running connect cycle asks for the credential itself, and would take our stop for a server's.
+                    if (_ongoingConnectionTask != null)
                         continue;
-                    if (cancellationToken.IsCancellationRequested)
-                        return;
+                    if (!deniedBefore && hubConnection!.State != HubConnectionState.Connected)
+                        continue;
+                    if (!await credential.IsOutdatedAsync(deniedBefore).ConfigureAwait(false) || cancellationToken.IsCancellationRequested)
+                        continue;
 
                     _logger.LogInformation("{class}[{guid}] {method} The sign-in on this machine changed. Reconnecting with it to: {endpoint}",
                         nameof(ConnectionManager), _guid, nameof(WatchCredentialAsync), Endpoint);
-                    // Raises Closed, and HandleHubClosed reconnects unless the consumer disconnected meanwhile.
-                    // Not Disconnect(): that one means "the consumer wants no connection".
-                    await hubConnection.StopAsync(CancellationToken.None).ConfigureAwait(false);
-                    return;
+                    if (deniedBefore)
+                        await ConnectForRecovery(_cancellationTokenSource.Token).ConfigureAwait(false);
+                    else
+                        // Raises Closed, and HandleHubClosed reconnects unless the consumer disconnected meanwhile.
+                        // Not Disconnect(): that one means "the consumer wants no connection".
+                        await hubConnection!.StopAsync(CancellationToken.None).ConfigureAwait(false);
                 }
                 catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
                 {
@@ -544,7 +563,7 @@ namespace com.IvanMurzak.McpPlugin
                 }
                 catch (Exception ex)
                 {
-                    // The host's callback refused or failed: the open connection stays, the next check asks again.
+                    // The host's callback refused or failed: nothing changes, the next check asks again.
                     _logger.LogDebug("{class}[{guid}] {method} Credential check failed: {message}",
                         nameof(ConnectionManager), _guid, nameof(WatchCredentialAsync), ex.Message);
                 }
@@ -737,7 +756,7 @@ namespace com.IvanMurzak.McpPlugin
                 nameof(ConnectionManager), _guid, nameof(StartConnectionLoop), Endpoint, consecutiveRejections);
             _continueToReconnect.Value = false;
             _connectionState.Value = HubConnectionState.Disconnected;
-            _authorizationRejected.OnNext(Unit.Default);
+            NotifyAuthorizationRejected();
             return true;
         }
 
@@ -761,6 +780,7 @@ namespace com.IvanMurzak.McpPlugin
                 "Stopping reconnection attempts; reconnect once the server is reachable.",
                 nameof(ConnectionManager), _guid, nameof(StartConnectionLoop), Endpoint, consecutiveFailures);
             _continueToReconnect.Value = false;
+            _credentialWatch.Disposable = null;
             _connectionState.Value = HubConnectionState.Disconnected;
             return true;
         }

@@ -102,6 +102,7 @@ namespace com.IvanMurzak.McpPlugin
         readonly ReactiveProperty<AuthState> _state;
         readonly ReadOnlyReactiveProperty<AuthState> _stateReadOnly;
         readonly Subject<Unit> _signInRequired = new Subject<Unit>();
+        readonly Subject<Unit> _accountChanged = new Subject<Unit>();
         MachineCredentials? _current;
         bool _familyDeadTelemetryEmitted;
 
@@ -245,6 +246,14 @@ namespace com.IvanMurzak.McpPlugin
         public Observable<Unit> OnSignInRequired => _signInRequired;
 
         /// <summary>
+        /// Fires when the signed-in account changed to another one while <see cref="State"/> stayed
+        /// <see cref="AuthState.SignedIn"/> (the user switched accounts in another tool), after <see cref="Subject"/>
+        /// has the new account. The connection follows by itself; a UI that shows or caches something per account
+        /// refreshes here. Raised on a background thread; a handler must not block on this provider's token methods.
+        /// </summary>
+        public Observable<Unit> OnAccountChanged => _accountChanged;
+
+        /// <summary>
         /// The reason behind the current <see cref="AuthState.SignInRequired"/> state; null in any
         /// other state, and null for a boot-time unreadable-store SignInRequired that predates any
         /// refresh verdict. For an <c>invalid_target</c> dead-family verdict the reason carries the
@@ -270,6 +279,9 @@ namespace com.IvanMurzak.McpPlugin
         /// previous account's plugin token.
         /// </summary>
         internal string? Account => AccountOf(_current);
+
+        /// <summary>The token of the current sign-in, without a refresh; null unless signed in.</summary>
+        internal string? CurrentToken => _state.CurrentValue == AuthState.SignedIn ? PluginPlaneFamily(_current)?.AccessToken : null;
 
         internal bool IsDisposed => _disposed;
 
@@ -755,25 +767,31 @@ namespace com.IvanMurzak.McpPlugin
         }
 
         // MUST be called with _gate held.
-        void AdoptInMemory(MachineCredentials credentials)
+        void AdoptInMemory(MachineCredentials credentials, bool keepSidecar = false)
         {
+            var accountChanged = _state.CurrentValue == AuthState.SignedIn
+                && PresentedCredential.IsAnotherAccount(Account, AccountOf(credentials));
             _current = credentials;
+            _signedOutAccessToken = null;
             _familyDeadTelemetryEmitted = false;
-            ClearDeadFamilyMemo(); // a live credential re-arms refresh (02 §C1)
+            ClearDeadFamilyMemo(keepSidecar); // a live credential re-arms refresh (02 §C1)
             _signInRequiredReason = null;
             StopDeadFamilyRecheck();
             _state.Value = AuthState.SignedIn;
+            if (accountChanged)
+                _accountChanged.OnNext(Unit.Default);
         }
 
         // MUST be called with _gate held. Clears both the in-memory memo and its on-disk sidecar,
         // and the (in-memory only) client-id exhaustion hold and transient-id memory — neither keeps
         // a superseded refresh token in memory once a new credential (or none) is adopted.
-        void ClearDeadFamilyMemo()
+        void ClearDeadFamilyMemo(bool keepSidecar = false)
         {
             _deadFamilyMemo = null;
             _clientIdExhaustedToken = null;
             _transientClientId = null;
-            _persistedMemo.Clear();
+            if (!keepSidecar)
+                _persistedMemo.Clear();
         }
 
         // MUST be called with _gate held. Starts the low-frequency dead-family store re-check
@@ -953,15 +971,8 @@ namespace com.IvanMurzak.McpPlugin
             _logger?.LogInformation(current == null
                 ? "Signed in: another tool on this machine signed in."
                 : "The account signed in on this machine changed; using the new sign-in.");
-            _current = read.Credentials;
-            _signedOutAccessToken = null;
-            _familyDeadTelemetryEmitted = false;
-            // The memos are about the previous token. The dead-family sidecar stays: it may name this very token.
-            _deadFamilyMemo = null;
-            _clientIdExhaustedToken = null;
-            _transientClientId = null;
-            _signInRequiredReason = null;
-            _state.Value = AuthState.SignedIn;
+            // The sidecar stays: nobody checked this token yet, and it may be the very one recorded there as dead.
+            AdoptInMemory(read.Credentials!, keepSidecar: true);
         }
 
         (DateTime, long)? StoreFile()
@@ -992,6 +1003,7 @@ namespace com.IvanMurzak.McpPlugin
             if (_disposed)
                 return;
             _signInRequiredReason = reason ?? "unknown";
+            _watchedFile = null; // tokens the watch passed over while signed in are wanted now
             _state.Value = AuthState.SignInRequired;
             _signInRequired.OnNext(Unit.Default);
         }
@@ -1019,6 +1031,7 @@ namespace com.IvanMurzak.McpPlugin
             _storeWatchCts.Dispose();
             StopDeadFamilyRecheck(); // cancels the parked wake-up loop (02 §C3.3 — stops on disposal)
             _signInRequired.Dispose();
+            _accountChanged.Dispose();
             _stateReadOnly.Dispose();
             _state.Dispose();
             _gate.Dispose();

@@ -73,10 +73,11 @@ namespace com.IvanMurzak.McpPlugin
 
         /// <summary>
         /// True when a new connection would sign in differently: this one presented no credential and there is one
-        /// now, or the provider moved to another account. Costs a comparison in memory; the callback runs again only
-        /// for a connection without a credential, or once after the host replaced its provider.
+        /// now, or the provider moved to another account. After the server denied the credential
+        /// (<paramref name="denied"/>), any other token counts, also the same account's. No I/O: the callback runs
+        /// again only for a connection without a credential, or once after the host replaced its provider.
         /// </summary>
-        public async Task<bool> IsOutdatedAsync()
+        public async Task<bool> IsOutdatedAsync(bool denied = false)
         {
             var presented = Volatile.Read(ref _presented);
             if (presented == null)
@@ -87,7 +88,9 @@ namespace com.IvanMurzak.McpPlugin
                 if (presented.Provider == null)
                     return false;
                 if (!presented.Provider.IsDisposed)
-                    return IsAnotherAccount(presented.Account, presented.Provider.Account);
+                    return denied
+                        ? presented.Provider.CurrentToken is { } token && token != presented.Token
+                        : IsAnotherAccount(presented.Account, presented.Provider.Account);
             }
 
             var now = await ResolveAsync().ConfigureAwait(false);
@@ -97,7 +100,8 @@ namespace com.IvanMurzak.McpPlugin
                 Interlocked.CompareExchange(ref _presented, now, presented);
                 return false;
             }
-            if (string.IsNullOrEmpty(presented.Token) || IsAnotherAccount(presented.Account, now.Account))
+            if (string.IsNullOrEmpty(presented.Token) || IsAnotherAccount(presented.Account, now.Account)
+                || (denied && now.Token != presented.Token))
                 return true;
             Interlocked.CompareExchange(ref _presented, now, presented);
             return false;

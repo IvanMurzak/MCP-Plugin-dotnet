@@ -41,6 +41,7 @@ namespace com.IvanMurzak.McpPlugin
             _disconnectRequested.OnNext(R3.Unit.Default);
             CancelInternalToken(dispose: false);
             _continueToReconnect.Value = false;
+            _credentialWatch.Disposable = null;
 
             try
             {
@@ -89,6 +90,7 @@ namespace com.IvanMurzak.McpPlugin
             _disconnectRequested.OnNext(R3.Unit.Default);
             CancelInternalToken(dispose: false);
             _continueToReconnect.Value = false;
+            _credentialWatch.Disposable = null;
 
             // Try to acquire gate for thread safety, but don't wait long during emergency shutdown
             var acquiredGate = _gate.Wait(TimeSpan.FromSeconds(1));
@@ -230,7 +232,6 @@ namespace com.IvanMurzak.McpPlugin
 
             hubConnectionLogger = null;
             hubConnectionObservable = null;
-            _credentialWatch.Disposable = null;
 
             // Update state immediately to prevent reconnection attempts
             _connectionState.Value = HubConnectionState.Disconnected;

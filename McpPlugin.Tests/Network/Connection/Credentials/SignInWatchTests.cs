@@ -16,6 +16,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using com.IvanMurzak.McpPlugin.AgentConfig;
 using com.IvanMurzak.McpPlugin.Tests.Infrastructure;
+using R3;
 using Shouldly;
 using Xunit;
 
@@ -125,6 +126,8 @@ namespace com.IvanMurzak.McpPlugin.Tests.Network.Connection.Credentials
         {
             SignIn("A1", "account-a");
             using var provider = Provider();
+            var changes = 0;
+            using var subscription = provider.OnAccountChanged.Subscribe(_ => Interlocked.Increment(ref changes));
 
             SignIn("A2", "account-a");
             await SeveralTicks();
@@ -137,6 +140,7 @@ namespace com.IvanMurzak.McpPlugin.Tests.Network.Connection.Credentials
             SignIn("B1", "account-b");
             await Until(() => provider.Subject == "account-b");
             (await provider.GetAccessTokenAsync()).ShouldBe("B1");
+            await Until(() => Volatile.Read(ref changes) == 1);
             _refresher.Requests.ShouldBeEmpty();
         }
 
@@ -153,6 +157,19 @@ namespace com.IvanMurzak.McpPlugin.Tests.Network.Connection.Credentials
 
             SignIn(Jwt("account-b"), "account-b");
             await Until(() => provider.Subject == "account-b");
+        }
+
+        [Fact]
+        public async Task SignInRequired_TakesTheNewerTokenItPassedOverWhileSignedIn()
+        {
+            SignIn("A1", "account-a");
+            using var provider = new PluginCredentialProvider(Store(), refresher: null, storeWatchPeriod: Period);
+            SignIn("A2", "account-a");
+            await SeveralTicks();
+
+            (await provider.RefreshAsync()).ShouldBeFalse(); // no refresher: sign-in required
+            await Until(() => provider.IsSignedIn);
+            (await provider.GetAccessTokenAsync()).ShouldBe("A2");
         }
 
         [Fact]
@@ -235,6 +252,26 @@ namespace com.IvanMurzak.McpPlugin.Tests.Network.Connection.Credentials
             await Until(() => provider.Subject == "account-b");
             (await credential.IsOutdatedAsync()).ShouldBeTrue();
             asked.ShouldBe(1);
+        }
+
+        [Fact]
+        public async Task Presented_AndDenied_AnyOtherTokenIsWorthATry_ButNotTheDeniedOne()
+        {
+            SignIn("A1", "account-a");
+            using var provider = Provider();
+            var credential = new PresentedCredential(provider.AsAccessTokenProvider());
+            await credential.PresentAsync();
+            (await credential.IsOutdatedAsync(denied: true)).ShouldBeFalse();
+
+            Store().Delete();
+            await provider.RefreshAsync(); // finds the store gone: signed out by another tool
+            provider.State.CurrentValue.ShouldBe(AuthState.SignedOut);
+            (await credential.IsOutdatedAsync(denied: true)).ShouldBeFalse();
+
+            SignIn("A2", "account-a");
+            await Until(() => provider.IsSignedIn);
+            (await credential.IsOutdatedAsync()).ShouldBeFalse();
+            (await credential.IsOutdatedAsync(denied: true)).ShouldBeTrue();
         }
 
         [Fact]

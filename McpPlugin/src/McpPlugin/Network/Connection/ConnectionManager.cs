@@ -42,6 +42,7 @@ namespace com.IvanMurzak.McpPlugin
         private readonly SerialDisposable _hubStateSubscription = new();
         private readonly SerialDisposable _hubObservableReconnectSubscription = new();
         private readonly SerialDisposable _credentialWatch = new();
+        private volatile PresentedCredential? _credential;
         private readonly ReadOnlyReactiveProperty<HubConnectionState> _connectionStateReadOnly;
         private readonly ReadOnlyReactiveProperty<HubConnection?> _hubConnectionReadOnly;
         private readonly ReadOnlyReactiveProperty<bool> _keepConnectedReadOnly;
@@ -92,6 +93,7 @@ namespace com.IvanMurzak.McpPlugin
         {
             if (_isDisposed.Value)
                 return;
+            WatchForNewCredential();
             _authorizationRejected.OnNext(Unit.Default);
         }
         /// <summary>
