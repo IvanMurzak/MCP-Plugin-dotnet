@@ -81,10 +81,10 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests.Infrastructure
         /// in-flight request or the one that established the session — a question no single-token
         /// fixture can pose.
         /// </summary>
-        public string TokenForAccount(string account)
+        public string TokenForAccount(string account, string scope = ConnectionIdentity.ScopeAgent)
             => TestJwt.SignEs256(_key, Kid, TestJwt.Claims(
                 Issuer, _publicUrl, DateTimeOffset.UtcNow.AddHours(1),
-                sub: account, scope: ConnectionIdentity.ScopeAgent));
+                sub: account, scope: scope));
 
         public static async Task<OAuthMcpHost> StartAsync(
             Action<IServiceCollection>? registerFakes = null,

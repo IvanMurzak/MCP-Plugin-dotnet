@@ -12,6 +12,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using com.IvanMurzak.McpPlugin.AgentConfig;
@@ -65,6 +66,10 @@ namespace com.IvanMurzak.McpPlugin
     ///   AS unreachable, 5xx, timeout, a thrown refresher — is <b>transient</b>: the provider stays
     ///   <see cref="AuthState.SignedIn"/> on its current credential and retries later (F9: offline
     ///   self-heals silently, no sign-in prompt).</item>
+    ///   <item><b>Sign-in made elsewhere (DEV-849):</b> the store is checked every
+    ///   <see cref="DefaultStoreWatchPeriod"/>, read-only: a signed-out provider adopts a sign-in that appeared
+    ///   there, a signed-in one moves to another account. The open connection follows by itself
+    ///   (<see cref="PresentedCredential"/>). A store that lost its sign-in changes nothing here.</item>
     /// </list>
     /// The actual token-endpoint HTTP exchange is delegated to an injected <see cref="ITokenRefresher"/>
     /// (the shared <see cref="HttpTokenRefresher"/> in production); this class never talks to the
@@ -83,6 +88,9 @@ namespace com.IvanMurzak.McpPlugin
         /// </summary>
         public static readonly TimeSpan DefaultDeadFamilyRecheckPeriod = TimeSpan.FromSeconds(60);
 
+        /// <summary>Default period of the store check that notices a sign-in or an account change made by another tool.</summary>
+        public static readonly TimeSpan DefaultStoreWatchPeriod = TimeSpan.FromSeconds(5);
+
         readonly MachineCredentialStore _store;
         readonly MachineCredentialLock _lock;
         readonly ITokenRefresher? _refresher;
@@ -94,6 +102,7 @@ namespace com.IvanMurzak.McpPlugin
         readonly ReactiveProperty<AuthState> _state;
         readonly ReadOnlyReactiveProperty<AuthState> _stateReadOnly;
         readonly Subject<Unit> _signInRequired = new Subject<Unit>();
+        readonly Subject<Unit> _accountChanged = new Subject<Unit>();
         MachineCredentials? _current;
         bool _familyDeadTelemetryEmitted;
 
@@ -145,6 +154,18 @@ namespace com.IvanMurzak.McpPlugin
         CancellationTokenSource? _deadFamilyRecheckCts;
         readonly TimeSpan _deadFamilyRecheckPeriod;
 
+        /// <summary>Stops the store watch on disposal.</summary>
+        readonly CancellationTokenSource _storeWatchCts = new CancellationTokenSource();
+
+        /// <summary>The store file as the watch last read it, so that an unchanged file is not read again. Guarded by <see cref="_gate"/>.</summary>
+        (DateTime WrittenUtc, long Length)? _watchedFile;
+
+        /// <summary>
+        /// The access token <see cref="SignOut"/> dropped: when the busy lock left it in the store, it must not sign
+        /// the user back in. Guarded by <see cref="_gate"/>.
+        /// </summary>
+        string? _signedOutAccessToken;
+
         /// <summary>Reason behind the current SignInRequired state (reference writes are atomic; written under <see cref="_gate"/>, read lock-free by UI).</summary>
         volatile string? _signInRequiredReason;
         volatile bool _disposed;
@@ -160,6 +181,8 @@ namespace com.IvanMurzak.McpPlugin
         /// while parked in SignInRequired after a dead-family verdict (02 §C3.3); null uses
         /// <see cref="DefaultDeadFamilyRecheckPeriod"/> (test seam — the injected clock cannot
         /// drive a real delay).
+        /// <paramref name="storeWatchPeriod"/> — period of the check for a sign-in made by another tool; null uses
+        /// <see cref="DefaultStoreWatchPeriod"/>, <see cref="Timeout.InfiniteTimeSpan"/> turns it off.
         /// </summary>
         public PluginCredentialProvider(
             MachineCredentialStore store,
@@ -168,7 +191,8 @@ namespace com.IvanMurzak.McpPlugin
             TimeSpan? refreshSkew = null,
             Func<DateTimeOffset>? clock = null,
             MachineCredentialLock? credentialLock = null,
-            TimeSpan? deadFamilyRecheckPeriod = null)
+            TimeSpan? deadFamilyRecheckPeriod = null,
+            TimeSpan? storeWatchPeriod = null)
         {
             _deadFamilyRecheckPeriod = deadFamilyRecheckPeriod ?? DefaultDeadFamilyRecheckPeriod;
             _store = store ?? throw new ArgumentNullException(nameof(store));
@@ -193,6 +217,10 @@ namespace com.IvanMurzak.McpPlugin
                     : AuthState.SignedOut;
             _state = new ReactiveProperty<AuthState>(initialState);
             _stateReadOnly = _state.ToReadOnlyReactiveProperty();
+
+            var watchPeriod = storeWatchPeriod ?? DefaultStoreWatchPeriod;
+            if (watchPeriod != Timeout.InfiniteTimeSpan)
+                _ = WatchStoreAsync(new WeakReference<PluginCredentialProvider>(this), watchPeriod, _storeWatchCts.Token);
         }
 
         /// <summary>
@@ -218,6 +246,14 @@ namespace com.IvanMurzak.McpPlugin
         public Observable<Unit> OnSignInRequired => _signInRequired;
 
         /// <summary>
+        /// Fires when the signed-in account changed to another one while <see cref="State"/> stayed
+        /// <see cref="AuthState.SignedIn"/> (the user switched accounts in another tool), after <see cref="Subject"/>
+        /// has the new account. The connection follows by itself; a UI that shows or caches something per account
+        /// refreshes here. Raised on a background thread; a handler must not block on this provider's token methods.
+        /// </summary>
+        public Observable<Unit> OnAccountChanged => _accountChanged;
+
+        /// <summary>
         /// The reason behind the current <see cref="AuthState.SignInRequired"/> state; null in any
         /// other state, and null for a boot-time unreadable-store SignInRequired that predates any
         /// refresh verdict. For an <c>invalid_target</c> dead-family verdict the reason carries the
@@ -236,6 +272,21 @@ namespace com.IvanMurzak.McpPlugin
 
         /// <summary>The account id (<c>sub</c>) the current credential resolves to, if known (diagnostic only).</summary>
         public string? Subject => _current?.Subject;
+
+        /// <summary>
+        /// The account the plugin-plane token belongs to, or null when unknown. The token's own <c>sub</c> comes
+        /// first: during an account switch the document already names the new account while it still holds the
+        /// previous account's plugin token.
+        /// </summary>
+        internal string? Account => AccountOf(_current);
+
+        /// <summary>The token of the current sign-in, without a refresh; null unless signed in.</summary>
+        internal string? CurrentToken => _state.CurrentValue == AuthState.SignedIn ? PluginPlaneFamily(_current)?.AccessToken : null;
+
+        internal bool IsDisposed => _disposed;
+
+        static string? AccountOf(MachineCredentials? credentials)
+            => ProjectKeyProvider.TryGetJwtSubject(PluginPlaneFamily(credentials)?.AccessToken) ?? credentials?.Subject;
 
         /// <summary>
         /// The <c>Func&lt;Task&lt;string?&gt;&gt;</c> to assign to
@@ -259,6 +310,9 @@ namespace com.IvanMurzak.McpPlugin
             await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
             try
             {
+                if (PluginPlaneFamily(_current)?.AccessToken == null)
+                    AdoptStoreChange(); // a connect right after the sign-in does not wait for the watch
+
                 var family = PluginPlaneFamily(_current);
                 if (family?.AccessToken == null)
                     return null;
@@ -266,7 +320,10 @@ namespace com.IvanMurzak.McpPlugin
                 if (ShouldRefresh(family))
                     await RefreshCoreAsync(cancellationToken).ConfigureAwait(false);
 
-                return PluginPlaneFamily(_current)?.AccessToken;
+                var token = PluginPlaneFamily(_current)?.AccessToken;
+                if (token != null)
+                    PresentedCredential.Note(this, token, Account, _state.CurrentValue == AuthState.SignInRequired);
+                return token;
             }
             finally
             {
@@ -320,6 +377,7 @@ namespace com.IvanMurzak.McpPlugin
             {
                 _store.Write(credentials);
                 _current = credentials;
+                _signedOutAccessToken = null;
                 _familyDeadTelemetryEmitted = false;
                 ClearDeadFamilyMemo(); // a fresh sign-in re-arms refresh (02 §C1)
                 _signInRequiredReason = null;
@@ -343,6 +401,7 @@ namespace com.IvanMurzak.McpPlugin
             _gate.Wait();
             try
             {
+                _signedOutAccessToken = PluginPlaneFamily(_current)?.AccessToken ?? _signedOutAccessToken;
                 try
                 {
                     if (!_lock.TryDeleteStore(_store))
@@ -708,25 +767,31 @@ namespace com.IvanMurzak.McpPlugin
         }
 
         // MUST be called with _gate held.
-        void AdoptInMemory(MachineCredentials credentials)
+        void AdoptInMemory(MachineCredentials credentials, bool keepSidecar = false)
         {
+            var accountChanged = _state.CurrentValue == AuthState.SignedIn
+                && PresentedCredential.IsAnotherAccount(Account, AccountOf(credentials));
             _current = credentials;
+            _signedOutAccessToken = null;
             _familyDeadTelemetryEmitted = false;
-            ClearDeadFamilyMemo(); // a live credential re-arms refresh (02 §C1)
+            ClearDeadFamilyMemo(keepSidecar); // a live credential re-arms refresh (02 §C1)
             _signInRequiredReason = null;
             StopDeadFamilyRecheck();
             _state.Value = AuthState.SignedIn;
+            if (accountChanged)
+                _accountChanged.OnNext(Unit.Default);
         }
 
         // MUST be called with _gate held. Clears both the in-memory memo and its on-disk sidecar,
         // and the (in-memory only) client-id exhaustion hold and transient-id memory — neither keeps
         // a superseded refresh token in memory once a new credential (or none) is adopted.
-        void ClearDeadFamilyMemo()
+        void ClearDeadFamilyMemo(bool keepSidecar = false)
         {
             _deadFamilyMemo = null;
             _clientIdExhaustedToken = null;
             _transientClientId = null;
-            _persistedMemo.Clear();
+            if (!keepSidecar)
+                _persistedMemo.Clear();
         }
 
         // MUST be called with _gate held. Starts the low-frequency dead-family store re-check
@@ -833,6 +898,95 @@ namespace com.IvanMurzak.McpPlugin
             return true;
         }
 
+        // The store watch. It holds the provider weakly: one that its host dropped without Dispose is collected, and
+        // the loop ends with it instead of keeping it (and a collectible load context) alive.
+        static async Task WatchStoreAsync(WeakReference<PluginCredentialProvider> watched, TimeSpan period, CancellationToken cancellationToken)
+        {
+            try
+            {
+                do
+                    await Task.Delay(period, cancellationToken).ConfigureAwait(false);
+                while (await WatchTickAsync(watched, cancellationToken).ConfigureAwait(false));
+            }
+            catch (OperationCanceledException) { }
+        }
+
+        // False ⇒ the provider is gone and the loop stops.
+        static async Task<bool> WatchTickAsync(WeakReference<PluginCredentialProvider> watched, CancellationToken cancellationToken)
+        {
+            if (!watched.TryGetTarget(out var provider) || provider._disposed)
+                return false;
+            try
+            {
+                await provider._gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+                try
+                {
+                    provider.AdoptStoreChange();
+                }
+                finally
+                {
+                    provider._gate.Release();
+                }
+            }
+            catch (ObjectDisposedException)
+            {
+                return false; // disposal races the tick
+            }
+            catch (Exception ex) when (!(ex is OperationCanceledException))
+            {
+                // A state subscriber threw: one bad tick must not end the watch.
+                provider._logger?.LogWarning("Checking the machine credential store failed: {message}", ex.Message); // never log token material
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// MUST be called with <see cref="_gate"/> held. Adopts what another tool put in the machine store: a sign-in
+        /// while this provider has none, or another account. Only reads the store and never uses the network: the
+        /// same account's newer tokens, and a sign-in-required state with its own re-check, stay with the refresh path.
+        /// </summary>
+        void AdoptStoreChange()
+        {
+            if (_disposed || _deadFamilyRecheckCts != null)
+                return;
+
+            var file = StoreFile();
+            if (file == null || file == _watchedFile)
+                return;
+            var read = SafeRead();
+            if (read.Status == MachineCredentialStoreStatus.Unreadable)
+                return; // held by a writer right now, or not ours: look again next time
+            _watchedFile = file; // taken before the read: a write in between is seen next time
+
+            var stored = PluginPlaneFamily(read.Credentials)?.AccessToken;
+            var current = PluginPlaneFamily(_current)?.AccessToken;
+            // The same token under a new subject is a login commit in progress: the new account's token follows.
+            if (stored == null || stored == current || stored == _signedOutAccessToken)
+                return;
+            if (current != null && _state.CurrentValue != AuthState.SignInRequired
+                && !PresentedCredential.IsAnotherAccount(Account, AccountOf(read.Credentials)))
+                return;
+
+            _logger?.LogInformation(current == null
+                ? "Signed in: another tool on this machine signed in."
+                : "The account signed in on this machine changed; using the new sign-in.");
+            // The sidecar stays: nobody checked this token yet, and it may be the very one recorded there as dead.
+            AdoptInMemory(read.Credentials!, keepSidecar: true);
+        }
+
+        (DateTime, long)? StoreFile()
+        {
+            try
+            {
+                var file = new FileInfo(_store.CredentialsPath);
+                return file.Exists ? (file.LastWriteTimeUtc, file.Length) : ((DateTime, long)?)null;
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                return null;
+            }
+        }
+
         bool ShouldRefresh(MachineCredentialFamily family)
         {
             if (_refresher == null)
@@ -848,6 +1002,7 @@ namespace com.IvanMurzak.McpPlugin
             if (_disposed)
                 return;
             _signInRequiredReason = reason ?? "unknown";
+            _watchedFile = null; // tokens the watch passed over while signed in are wanted now
             _state.Value = AuthState.SignInRequired;
             _signInRequired.OnNext(Unit.Default);
         }
@@ -871,8 +1026,11 @@ namespace com.IvanMurzak.McpPlugin
                 return;
             _disposed = true;
 
+            _storeWatchCts.Cancel();
+            _storeWatchCts.Dispose();
             StopDeadFamilyRecheck(); // cancels the parked wake-up loop (02 §C3.3 — stops on disposal)
             _signInRequired.Dispose();
+            _accountChanged.Dispose();
             _stateReadOnly.Dispose();
             _state.Dispose();
             _gate.Dispose();

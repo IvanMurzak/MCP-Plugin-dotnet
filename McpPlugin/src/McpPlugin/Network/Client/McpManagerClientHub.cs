@@ -123,8 +123,10 @@ namespace com.IvanMurzak.McpPlugin
                     (reason.Contains("Authorization", StringComparison.OrdinalIgnoreCase) ||
                      reason.Contains("Token", StringComparison.OrdinalIgnoreCase));
 
+                ConnectionManager.HandlingForceDisconnect.Value = true;
                 await _mcpManager.ForceDisconnect().ConfigureAwait(false);
                 await _connectionManager.Disconnect().ConfigureAwait(false);
+                ConnectionManager.HandlingForceDisconnect.Value = false; // what the signal starts must not inherit it
 
                 if (isAuthFailure)
                 {

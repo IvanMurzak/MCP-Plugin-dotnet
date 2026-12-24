@@ -41,6 +41,14 @@ namespace com.IvanMurzak.McpPlugin
         private readonly ThreadSafeBool _isDisposed = new(false);
         private readonly SerialDisposable _hubStateSubscription = new();
         private readonly SerialDisposable _hubObservableReconnectSubscription = new();
+        private readonly SerialDisposable _credentialWatch = new();
+        private volatile PresentedCredential? _credential;
+
+        /// <summary>The consumer disconnected since the current HubConnection was created.</summary>
+        private volatile bool _consumerDisconnected;
+
+        /// <summary>True in the flow that handles the server's ForceDisconnect: its Disconnect calls are not the consumer's.</summary>
+        internal static readonly AsyncLocal<bool> HandlingForceDisconnect = new();
         private readonly ReadOnlyReactiveProperty<HubConnectionState> _connectionStateReadOnly;
         private readonly ReadOnlyReactiveProperty<HubConnection?> _hubConnectionReadOnly;
         private readonly ReadOnlyReactiveProperty<bool> _keepConnectedReadOnly;
@@ -91,6 +99,11 @@ namespace com.IvanMurzak.McpPlugin
         {
             if (_isDisposed.Value)
                 return;
+            // Reconnecting stopped (the hosted server denies a plugin without an account at once): connect again when
+            // there is another credential to present. The consumer's own Disconnect ends the watch.
+            StartCredentialWatch(null);
+            if (_consumerDisconnected) // while the denial was handled: that stands
+                _credentialWatch.Disposable = null;
             _authorizationRejected.OnNext(Unit.Default);
         }
         /// <summary>
@@ -323,6 +336,7 @@ namespace com.IvanMurzak.McpPlugin
 
             _hubStateSubscription.Dispose();
             _hubObservableReconnectSubscription.Dispose();
+            _credentialWatch.Dispose();
             _connectionState.Dispose();
             _continueToReconnect.Dispose();
             _connectionStateReadOnly.Dispose();
