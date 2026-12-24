@@ -160,6 +160,20 @@ namespace com.IvanMurzak.McpPlugin.Tests.Network.Connection.Credentials
         }
 
         [Fact]
+        public async Task AccountSwitchInProgress_WithOpaqueTokens_EndsOnTheNewAccountsToken()
+        {
+            SignIn("A1", "account-a");
+            using var provider = Provider();
+            SignIn("A1", "account-b");
+            await SeveralTicks();
+            provider.Subject.ShouldBe("account-a");
+
+            SignIn("B1", "account-b");
+            await Until(() => provider.Subject == "account-b");
+            (await provider.GetAccessTokenAsync()).ShouldBe("B1");
+        }
+
+        [Fact]
         public async Task SignInRequired_TakesTheNewerTokenItPassedOverWhileSignedIn()
         {
             SignIn("A1", "account-a");
@@ -191,6 +205,7 @@ namespace com.IvanMurzak.McpPlugin.Tests.Network.Connection.Credentials
             SignIn("A1", "account-a");
             using var provider = Provider();
             provider.SignOut();
+            provider.SignOut(); // a second click must not forget what the first one dropped
             SignIn("A1", "account-a"); // what a busy lock leaves on disk
 
             await SeveralTicks();
@@ -272,6 +287,21 @@ namespace com.IvanMurzak.McpPlugin.Tests.Network.Connection.Credentials
             await Until(() => provider.IsSignedIn);
             (await credential.IsOutdatedAsync()).ShouldBeFalse();
             (await credential.IsOutdatedAsync(denied: true)).ShouldBeTrue();
+        }
+
+        [Fact]
+        public async Task Presented_ATokenAlreadyDead_TheSameAccountsNewSignInIsOutdatingIt()
+        {
+            SignIn("A1", "account-a");
+            using var provider = new PluginCredentialProvider(Store(), refresher: null, storeWatchPeriod: Period);
+            (await provider.RefreshAsync()).ShouldBeFalse(); // sign-in required
+            var credential = new PresentedCredential(provider.AsAccessTokenProvider());
+            (await credential.PresentAsync()).ShouldBe("A1");
+            (await credential.IsOutdatedAsync()).ShouldBeFalse();
+
+            SignIn("A2", "account-a");
+            await Until(() => provider.IsSignedIn);
+            (await credential.IsOutdatedAsync()).ShouldBeTrue();
         }
 
         [Fact]

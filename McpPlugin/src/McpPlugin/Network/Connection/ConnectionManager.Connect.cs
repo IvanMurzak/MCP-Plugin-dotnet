@@ -503,6 +503,7 @@ namespace com.IvanMurzak.McpPlugin
         /// </summary>
         private void WatchCredential(HubConnection hubConnection)
         {
+            _consumerDisconnected = false;
             _credential = PresentedCredential.Of(hubConnection);
             StartCredentialWatch(hubConnection);
         }
@@ -545,7 +546,14 @@ namespace com.IvanMurzak.McpPlugin
                     _logger.LogInformation("{class}[{guid}] {method} The sign-in on this machine changed. Reconnecting with it to: {endpoint}",
                         nameof(ConnectionManager), _guid, nameof(WatchCredentialAsync), Endpoint);
                     if (hubConnection == null)
-                        await ConnectForRecovery(_cancellationTokenSource.Token).ConfigureAwait(false);
+                    {
+                        // Not our own token: the new HubConnection ends this watch, and would cancel its own connect.
+                        using var recovery = CancellationTokenSource.CreateLinkedTokenSource(_cancellationTokenSource.Token);
+                        using var stop = _disconnectRequested.Subscribe(_ => recovery.Cancel());
+                        if (cancellationToken.IsCancellationRequested)
+                            return; // disconnected before the subscription
+                        await ConnectForRecovery(recovery.Token).ConfigureAwait(false);
+                    }
                     else
                         // Raises Closed, and HandleHubClosed reconnects unless the consumer disconnected meanwhile.
                         // Not Disconnect(): that one means "the consumer wants no connection".

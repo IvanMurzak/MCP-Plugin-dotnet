@@ -322,7 +322,7 @@ namespace com.IvanMurzak.McpPlugin
 
                 var token = PluginPlaneFamily(_current)?.AccessToken;
                 if (token != null)
-                    PresentedCredential.Note(this, token, Account);
+                    PresentedCredential.Note(this, token, Account, _state.CurrentValue == AuthState.SignInRequired);
                 return token;
             }
             finally
@@ -401,7 +401,7 @@ namespace com.IvanMurzak.McpPlugin
             _gate.Wait();
             try
             {
-                _signedOutAccessToken = PluginPlaneFamily(_current)?.AccessToken;
+                _signedOutAccessToken = PluginPlaneFamily(_current)?.AccessToken ?? _signedOutAccessToken;
                 try
                 {
                     if (!_lock.TryDeleteStore(_store))

@@ -151,7 +151,7 @@ Set these with `McpPluginBuilder.WithConfig(config => ...)` before `Build()`.
 | `TimeoutMs` | `10000` | Operation timeout (ms) |
 | `KeepConnected` | `true` | Reconnect when the connection is lost |
 | `ClientRole` | `Editor` | `Editor` or `Runtime` (see above) |
-| `CredentialProvider` | `null` | Returns the bearer token on every (re)connect |
+| `CredentialProvider` | `null` | Returns the bearer token on every (re)connect. With `PluginCredentialProvider` behind it, an open connection reconnects by itself after a sign-in or an account change made by another tool |
 | `GenerateSkillFiles` | `true` | Write a `SKILL.md` file per registered tool |
 | `SkillsPath` | `SKILLS` | Folder for the generated skill files |
 | `ProjectRootPath` | `null` | Absolute folder a relative `SkillsPath` is resolved against |

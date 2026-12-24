@@ -23,6 +23,7 @@ using com.IvanMurzak.McpPlugin.Server.Webhooks.Services;
 using com.IvanMurzak.ReflectorNet;
 using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using R3;
 using Shouldly;
@@ -99,16 +100,8 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
         public async Task SignInDuringTheStabilityWindow_IsFollowedOnce_AndSoIsTheNextChange()
         {
             await using var bed = await Bed.StartAsync(serverDeniesAnonymous: false, connect: false);
-            await using var services = new ServiceCollection().Configure<ConnectionConfig>(config =>
-            {
-                config.Host = bed.BaseUrl;
-                config.CredentialProvider = bed.Credentials.AsAccessTokenProvider();
-            }).BuildServiceProvider();
-            var provider = new HubConnectionProvider(NullLogger<HubConnection>.Instance, new Reflector(), services);
-            await using var connection = new ConnectionManager(NullLogger.Instance, new Version(), Consts.Hub.RemoteApp, provider)
-            {
-                CredentialCheckPeriod = TimeSpan.FromMilliseconds(100)
-            };
+            await using var services = bed.ConnectionServices();
+            await using var connection = bed.Connection(services, NullLogger.Instance);
             var hubs = 0;
             using var hubWatch = connection.HubConnection.Subscribe(hub => { if (hub != null) Interlocked.Increment(ref hubs); });
 
@@ -123,6 +116,63 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
 
             bed.SignIn("account-b");
             await Until(() => Task.FromResult(hubs == 3 && connection.HubConnection.CurrentValue?.State == HubConnectionState.Connected), "the next change must be followed too");
+        }
+
+        /// <summary>
+        /// The hub answers a denial with its own Disconnect and then the rejection signal. The consumer's Disconnect may
+        /// fall in between, or right after the watch decided to connect: it stands in both cases.
+        /// </summary>
+        [Theory]
+        [InlineData(false, false, true)]
+        [InlineData(true, false, false)]
+        [InlineData(false, true, false)]
+        public async Task ConsumersDisconnectDuringTheDenial_Stands(bool disconnectBeforeTheSignal, bool disconnectAsTheWatchActs, bool reconnects)
+        {
+            await using var bed = await Bed.StartAsync(serverDeniesAnonymous: false, connect: false);
+            await using var services = bed.ConnectionServices();
+            var logger = new CallbackLogger();
+            await using var connection = bed.Connection(services, logger);
+            var acted = 0;
+            logger.OnMessage = message =>
+            {
+                if (!message.Contains("sign-in on this machine changed"))
+                    return;
+                Interlocked.Increment(ref acted);
+                if (disconnectAsTheWatchActs)
+                    connection.Disconnect().GetAwaiter().GetResult();
+            };
+            (await connection.Connect(CancellationToken.None)).ShouldBeTrue();
+
+            async Task HubDisconnects()
+            {
+                ConnectionManager.HandlingForceDisconnect.Value = true;
+                await connection.Disconnect();
+            }
+            await HubDisconnects();
+            if (disconnectBeforeTheSignal)
+                await connection.Disconnect();
+            connection.NotifyAuthorizationRejected();
+            bed.SignIn("account-a");
+
+            if (reconnects)
+            {
+                await Until(() => Task.FromResult(connection.HubConnection.CurrentValue?.State == HubConnectionState.Connected), "the sign-in must be followed");
+                return;
+            }
+            if (disconnectAsTheWatchActs)
+                await Until(() => Task.FromResult(Volatile.Read(ref acted) == 1), "the watch must act");
+            await Task.Delay(TimeSpan.FromSeconds(3));
+            connection.KeepConnected.CurrentValue.ShouldBeFalse();
+            connection.HubConnection.CurrentValue.ShouldBeNull();
+        }
+
+        sealed class CallbackLogger : ILogger
+        {
+            public Action<string> OnMessage = _ => { };
+            public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+            public bool IsEnabled(LogLevel logLevel) => true;
+            public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+                => OnMessage(formatter(state, exception));
         }
 
         static async Task Until(Func<Task<bool>> condition, string because)
@@ -168,7 +218,18 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
                     Plugin.OnAuthorizationRejected.Subscribe(_ => Interlocked.Increment(ref Rejections)));
             }
 
-            public string BaseUrl => _host.BaseUrl;
+            public ServiceProvider ConnectionServices() => new ServiceCollection().Configure<ConnectionConfig>(config =>
+            {
+                config.Host = _host.BaseUrl;
+                config.CredentialProvider = Credentials.AsAccessTokenProvider();
+            }).BuildServiceProvider();
+
+            public ConnectionManager Connection(IServiceProvider services, ILogger logger)
+                => new ConnectionManager(logger, new Version(), Consts.Hub.RemoteApp,
+                    new HubConnectionProvider(NullLogger<HubConnection>.Instance, new Reflector(), services))
+                {
+                    CredentialCheckPeriod = TimeSpan.FromMilliseconds(100)
+                };
 
             public static async Task<Bed> StartAsync(bool serverDeniesAnonymous, bool connect = true)
             {

@@ -38,10 +38,10 @@ namespace com.IvanMurzak.McpPlugin
             }
 
             // Cancel the internal token to stop any ongoing connection attempts
+            EndCredentialWatch(); // before the signal: a watch that missed the signal sees its own end
             _disconnectRequested.OnNext(R3.Unit.Default);
             CancelInternalToken(dispose: false);
             _continueToReconnect.Value = false;
-            _credentialWatch.Disposable = null;
 
             try
             {
@@ -87,10 +87,10 @@ namespace com.IvanMurzak.McpPlugin
             }
 
             // Cancel the internal token to stop any ongoing connection attempts
+            EndCredentialWatch(); // before the signal: a watch that missed the signal sees its own end
             _disconnectRequested.OnNext(R3.Unit.Default);
             CancelInternalToken(dispose: false);
             _continueToReconnect.Value = false;
-            _credentialWatch.Disposable = null;
 
             // Try to acquire gate for thread safety, but don't wait long during emergency shutdown
             var acquiredGate = _gate.Wait(TimeSpan.FromSeconds(1));
@@ -220,6 +220,13 @@ namespace com.IvanMurzak.McpPlugin
             await DisconnectGracefulAsync(tempHubConnection, cancellationToken).ConfigureAwait(false);
         }
 
+        private void EndCredentialWatch()
+        {
+            if (!HandlingForceDisconnect.Value)
+                _consumerDisconnected = true;
+            _credentialWatch.Disposable = null;
+        }
+
         /// <summary>
         /// Clears all hub connection state fields and returns the active HubConnection (or null).
         /// The caller is responsible for disposing the returned connection in the appropriate manner
@@ -227,6 +234,7 @@ namespace com.IvanMurzak.McpPlugin
         /// </summary>
         private HubConnection? ClearConnectionState()
         {
+            _credentialWatch.Disposable = null; // one that a cycle or a denial started while we waited for the gate
             hubConnectionLogger?.Dispose();
             hubConnectionObservable?.Dispose();
 

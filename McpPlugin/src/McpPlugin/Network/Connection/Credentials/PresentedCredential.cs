@@ -34,6 +34,7 @@ namespace com.IvanMurzak.McpPlugin
             public string? Token;
             public PluginCredentialProvider? Provider;
             public string? Account;
+            public bool Dead;
         }
 
         static readonly AsyncLocal<Answer?> _resolving = new AsyncLocal<Answer?>();
@@ -52,8 +53,11 @@ namespace com.IvanMurzak.McpPlugin
         internal static PresentedCredential? Of(HubConnection connection)
             => _byConnection.TryGetValue(connection, out var credential) ? credential : null;
 
-        /// <summary>Called by a provider that hands out <paramref name="token"/>, inside the host's callback.</summary>
-        internal static void Note(PluginCredentialProvider provider, string token, string? account)
+        /// <summary>
+        /// Called by a provider that hands out <paramref name="token"/>, inside the host's callback. <paramref name="dead"/>:
+        /// it already knows that the user must sign in again.
+        /// </summary>
+        internal static void Note(PluginCredentialProvider provider, string token, string? account, bool dead)
         {
             var answer = _resolving.Value;
             if (answer == null)
@@ -61,6 +65,7 @@ namespace com.IvanMurzak.McpPlugin
             answer.Token = token;
             answer.Provider = provider;
             answer.Account = account;
+            answer.Dead = dead;
         }
 
         /// <summary>The connection's access-token callback.</summary>
@@ -74,7 +79,8 @@ namespace com.IvanMurzak.McpPlugin
         /// <summary>
         /// True when a new connection would sign in differently: this one presented no credential and there is one
         /// now, or the provider moved to another account. After the server denied the credential
-        /// (<paramref name="denied"/>), any other token counts, also the same account's. No I/O: the callback runs
+        /// (<paramref name="denied"/>), or when the token was dead already (a local server keeps such a connection open,
+        /// unregistered), any other token counts, also the same account's. No I/O: the callback runs
         /// again only for a connection without a credential, or once after the host replaced its provider.
         /// </summary>
         public async Task<bool> IsOutdatedAsync(bool denied = false)
@@ -82,6 +88,7 @@ namespace com.IvanMurzak.McpPlugin
             var presented = Volatile.Read(ref _presented);
             if (presented == null)
                 return false;
+            denied |= presented.Dead;
 
             if (!string.IsNullOrEmpty(presented.Token))
             {
@@ -121,6 +128,7 @@ namespace com.IvanMurzak.McpPlugin
                 // The host chose another token than the provider's.
                 answer.Provider = null;
                 answer.Account = null;
+                answer.Dead = false;
             }
             answer.Token = token;
             return answer;
