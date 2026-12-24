@@ -41,6 +41,7 @@ namespace com.IvanMurzak.McpPlugin
         private readonly ThreadSafeBool _isDisposed = new(false);
         private readonly SerialDisposable _hubStateSubscription = new();
         private readonly SerialDisposable _hubObservableReconnectSubscription = new();
+        private readonly SerialDisposable _credentialWatch = new();
         private readonly ReadOnlyReactiveProperty<HubConnectionState> _connectionStateReadOnly;
         private readonly ReadOnlyReactiveProperty<HubConnection?> _hubConnectionReadOnly;
         private readonly ReadOnlyReactiveProperty<bool> _keepConnectedReadOnly;
@@ -323,6 +324,7 @@ namespace com.IvanMurzak.McpPlugin
 
             _hubStateSubscription.Dispose();
             _hubObservableReconnectSubscription.Dispose();
+            _credentialWatch.Dispose();
             _connectionState.Dispose();
             _continueToReconnect.Dispose();
             _connectionStateReadOnly.Dispose();

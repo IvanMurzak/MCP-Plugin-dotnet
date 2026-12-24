@@ -45,6 +45,8 @@ namespace com.IvanMurzak.McpPlugin
 
                 var url = BuildHubUrl(connectionConfig, endpoint, _serviceProvider.GetService<Common.Version>()?.Environment);
 
+                var credential = connectionConfig.CredentialProvider is { } source ? new PresentedCredential(source) : null;
+
                 var hubConnectionBuilder = new HubConnectionBuilder()
                     .WithUrl(url, options =>
                     {
@@ -52,12 +54,12 @@ namespace com.IvanMurzak.McpPlugin
                         // account JWT on every (re)connect. Null provider ⇒ anonymous (none-mode local server).
                         // SignalR places this token in the Authorization header for both the negotiate request
                         // and the WebSocket upgrade — the server reads it there (never a query param).
-                        // Assign the credential-provider delegate directly (null ⇒ a constant null-token
-                        // provider for an anonymous none-mode connection). SignalR invokes the delegate on
-                        // every (re)connect, so a proactively-refreshed JWT is always fetched fresh — no
-                        // wrapping lambda needed.
-                        options.AccessTokenProvider = connectionConfig.CredentialProvider
-                            ?? (() => Task.FromResult<string?>(null));
+                        // SignalR invokes the delegate on every (re)connect, so a proactively-refreshed JWT is
+                        // always fetched fresh; PresentedCredential only remembers the answer for
+                        // ConnectionManager's sign-in watch. A null provider ⇒ a constant null token.
+                        options.AccessTokenProvider = credential != null
+                            ? credential.PresentAsync
+                            : () => Task.FromResult<string?>(null);
 
 #if NET5_0_OR_GREATER
                         // OPT-IN transport CONNECT timeout (ConnectionConfig.ConnectTimeoutSeconds > 0): make an
@@ -94,6 +96,8 @@ namespace com.IvanMurzak.McpPlugin
                     });
 
                 var hubConnection = hubConnectionBuilder.Build();
+                if (credential != null)
+                    PresentedCredential.Attach(hubConnection, credential);
 
                 return Task.FromResult(hubConnection);
             }

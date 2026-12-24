@@ -230,6 +230,7 @@ namespace com.IvanMurzak.McpPlugin
 
             hubConnectionLogger = null;
             hubConnectionObservable = null;
+            _credentialWatch.Disposable = null;
 
             // Update state immediately to prevent reconnection attempts
             _connectionState.Value = HubConnectionState.Disconnected;
