@@ -3,7 +3,7 @@
 Automated version bump for MCP-Plugin-dotnet.
 
 Updates the single shared semver across all version-bearing files: the four package csprojs
-(`McpPlugin`, `McpPlugin.Common`, `McpPlugin.Server`, `McpPlugin.Rql`) `<Version>`, both `"version"` fields of
+(`McpPlugin`, `McpPlugin.Common`, `McpPlugin.Server`, `McpPlugin.Rql`) `<Version>`, the `"version"` field of
 `McpPlugin.Server/server.json`, and the `Consts.cs` `PluginVersion` constant. The current version is
 read from `McpPlugin/McpPlugin.csproj` (the single source). `--what-if` previews without writing.
 
@@ -41,7 +41,7 @@ class VersionFile:
 
 VERSION_FILES = (
     VersionFile("McpPlugin.Server/server.json", re.compile(r'"version":\s*"[\d\.]+"', re.IGNORECASE),
-                '"version": "{VERSION}"', "Server JSON version (2 occurrences)"),
+                '"version": "{VERSION}"', "Server JSON version"),
     VersionFile("McpPlugin.Common/McpPlugin.Common.csproj", CSPROJ_VERSION_RE, CSPROJ_REPLACE, "Common csproj XML version"),
     VersionFile("McpPlugin.Server/McpPlugin.Server.csproj", CSPROJ_VERSION_RE, CSPROJ_REPLACE, "Server csproj XML version"),
     VersionFile("McpPlugin.Rql/McpPlugin.Rql.csproj", CSPROJ_VERSION_RE, CSPROJ_REPLACE, "Rql csproj XML version"),

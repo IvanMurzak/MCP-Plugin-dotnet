@@ -34,13 +34,7 @@ CSPROJ = """<Project Sdk="Microsoft.NET.Sdk">
 """
 SERVER_JSON = """{
   "name": "io.github.IvanMurzak/mcp-plugin",
-  "version": "8.13.1",
-  "packages": [
-    {
-      "identifier": "com.IvanMurzak.McpPlugin.Server",
-      "version": "8.13.1"
-    }
-  ]
+  "version": "8.13.1"
 }
 """
 CONSTS_CS = """namespace com.IvanMurzak.McpPlugin.Common
@@ -114,7 +108,7 @@ class BumpVersionTests(TempTree):
             self.assertEqual(self.read(rel), text, rel)
         # A dependency that happens to share the version is left alone.
         self.assertIn('Include="Some.Package" Version="8.13.1"', self.read("McpPlugin/McpPlugin.csproj"))
-        self.assertIn("Total replacements: 7", out)
+        self.assertIn("Total replacements: 6", out)
 
     def test_crlf_is_preserved_and_bom_dropped(self):
         self.write_tree("\r\n", bom=b"\xef\xbb\xbf")
