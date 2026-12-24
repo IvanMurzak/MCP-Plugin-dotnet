@@ -32,7 +32,7 @@ using Version = com.IvanMurzak.McpPlugin.Common.Version;
 namespace com.IvanMurzak.McpPlugin.Server.Tests
 {
     /// <summary>
-    /// DEV-841 over the real transport: a real plugin connected to a real <c>oauth</c> server BEFORE the machine
+    /// DEV-849 over the real transport: a real plugin connected to a real <c>oauth</c> server BEFORE the machine
     /// signs in. With only a credential callback wired, as every engine plugin does, it must follow the sign-in and
     /// an account change, on both kinds of server: a local one keeps such a connection open and unregistered without
     /// a word, the hosted one has an authorization webhook that denies it, and the plugin stops reconnecting.

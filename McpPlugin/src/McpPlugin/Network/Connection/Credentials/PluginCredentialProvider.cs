@@ -66,7 +66,7 @@ namespace com.IvanMurzak.McpPlugin
     ///   AS unreachable, 5xx, timeout, a thrown refresher — is <b>transient</b>: the provider stays
     ///   <see cref="AuthState.SignedIn"/> on its current credential and retries later (F9: offline
     ///   self-heals silently, no sign-in prompt).</item>
-    ///   <item><b>Sign-in made elsewhere (DEV-841):</b> the store is checked every
+    ///   <item><b>Sign-in made elsewhere (DEV-849):</b> the store is checked every
     ///   <see cref="DefaultStoreWatchPeriod"/>, read-only: a signed-out provider adopts a sign-in that appeared
     ///   there, a signed-in one moves to another account. The open connection follows by itself
     ///   (<see cref="PresentedCredential"/>). A store that lost its sign-in changes nothing here.</item>
@@ -959,13 +959,12 @@ namespace com.IvanMurzak.McpPlugin
             _watchedFile = file; // taken before the read: a write in between is seen next time
 
             var stored = PluginPlaneFamily(read.Credentials)?.AccessToken;
-            if (stored == null || stored == _signedOutAccessToken)
-                return;
             var current = PluginPlaneFamily(_current)?.AccessToken;
-            var adopt = current == null
-                || (_state.CurrentValue == AuthState.SignInRequired && stored != current)
-                || PresentedCredential.IsAnotherAccount(Account, AccountOf(read.Credentials));
-            if (!adopt)
+            // The same token under a new subject is a login commit in progress: the new account's token follows.
+            if (stored == null || stored == current || stored == _signedOutAccessToken)
+                return;
+            if (current != null && _state.CurrentValue != AuthState.SignInRequired
+                && !PresentedCredential.IsAnotherAccount(Account, AccountOf(read.Credentials)))
                 return;
 
             _logger?.LogInformation(current == null

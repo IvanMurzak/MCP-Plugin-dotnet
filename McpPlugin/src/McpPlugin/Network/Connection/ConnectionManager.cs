@@ -93,7 +93,9 @@ namespace com.IvanMurzak.McpPlugin
         {
             if (_isDisposed.Value)
                 return;
-            WatchForNewCredential();
+            // Reconnecting stopped (the hosted server denies a plugin without an account at once): connect again when
+            // there is another credential to present. The consumer's own Disconnect ends the watch.
+            StartCredentialWatch(null);
             _authorizationRejected.OnNext(Unit.Default);
         }
         /// <summary>

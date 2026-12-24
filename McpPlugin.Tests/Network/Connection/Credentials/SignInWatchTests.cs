@@ -23,7 +23,7 @@ using Xunit;
 namespace com.IvanMurzak.McpPlugin.Tests.Network.Connection.Credentials
 {
     /// <summary>
-    /// DEV-841: a provider constructed before the computer signed in, or under another account, follows the machine
+    /// DEV-849: a provider constructed before the computer signed in, or under another account, follows the machine
     /// store by itself (<see cref="PluginCredentialProvider"/>), and a connection knows when the credential it
     /// presented is out of date (<see cref="PresentedCredential"/>).
     /// </summary>

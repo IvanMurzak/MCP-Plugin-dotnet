@@ -497,7 +497,7 @@ namespace com.IvanMurzak.McpPlugin
         internal TimeSpan CredentialCheckPeriod { get; set; } = DefaultCredentialCheckPeriod;
 
         /// <summary>
-        /// The sign-in watch (DEV-841) of an open connection: opened before the user signed in, or under the previous
+        /// The sign-in watch (DEV-849) of an open connection: opened before the user signed in, or under the previous
         /// account, it may stay open on the server while no agent reaches it, and the server does not say so. When
         /// the credential changes, the connection is closed and the usual reconnect opens one that presents it.
         /// </summary>
@@ -507,14 +507,8 @@ namespace com.IvanMurzak.McpPlugin
             StartCredentialWatch(hubConnection);
         }
 
-        /// <summary>
-        /// The same watch after the server denied the connection and reconnecting stopped (the hosted server does so
-        /// at once for a plugin without an account): it connects again when there is another credential to present.
-        /// The consumer's own <see cref="Disconnect"/> ends it.
-        /// </summary>
-        private void WatchForNewCredential() => StartCredentialWatch(deniedBefore: true);
-
-        private void StartCredentialWatch(HubConnection? hubConnection = null, bool deniedBefore = false)
+        /// <param name="hubConnection">The open connection to watch; null after the server denied the last one.</param>
+        private void StartCredentialWatch(HubConnection? hubConnection)
         {
             var credential = _credential;
             if (credential == null)
@@ -529,11 +523,11 @@ namespace com.IvanMurzak.McpPlugin
                 cts.Cancel(); // also ends the pending delay at once: no timer outlives a disconnect
                 cts.Dispose();
             });
-            _ = WatchCredentialAsync(credential, hubConnection, deniedBefore, cancellationToken);
+            _ = WatchCredentialAsync(credential, hubConnection, cancellationToken);
         }
 
         // Runs until a new HubConnection starts its own watch, or a disconnect.
-        private async Task WatchCredentialAsync(PresentedCredential credential, HubConnection? hubConnection, bool deniedBefore, CancellationToken cancellationToken)
+        private async Task WatchCredentialAsync(PresentedCredential credential, HubConnection? hubConnection, CancellationToken cancellationToken)
         {
             while (!cancellationToken.IsCancellationRequested)
             {
@@ -543,19 +537,19 @@ namespace com.IvanMurzak.McpPlugin
                     // A running connect cycle asks for the credential itself, and would take our stop for a server's.
                     if (_ongoingConnectionTask != null)
                         continue;
-                    if (!deniedBefore && hubConnection!.State != HubConnectionState.Connected)
+                    if (hubConnection != null && hubConnection.State != HubConnectionState.Connected)
                         continue;
-                    if (!await credential.IsOutdatedAsync(deniedBefore).ConfigureAwait(false) || cancellationToken.IsCancellationRequested)
+                    if (!await credential.IsOutdatedAsync(denied: hubConnection == null).ConfigureAwait(false) || cancellationToken.IsCancellationRequested)
                         continue;
 
                     _logger.LogInformation("{class}[{guid}] {method} The sign-in on this machine changed. Reconnecting with it to: {endpoint}",
                         nameof(ConnectionManager), _guid, nameof(WatchCredentialAsync), Endpoint);
-                    if (deniedBefore)
+                    if (hubConnection == null)
                         await ConnectForRecovery(_cancellationTokenSource.Token).ConfigureAwait(false);
                     else
                         // Raises Closed, and HandleHubClosed reconnects unless the consumer disconnected meanwhile.
                         // Not Disconnect(): that one means "the consumer wants no connection".
-                        await hubConnection!.StopAsync(CancellationToken.None).ConfigureAwait(false);
+                        await hubConnection.StopAsync(CancellationToken.None).ConfigureAwait(false);
                 }
                 catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
                 {
