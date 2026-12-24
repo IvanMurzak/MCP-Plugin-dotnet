@@ -100,7 +100,7 @@ jobs:
           check McpPlugin.Server/McpPlugin.Server.csproj 1 "<Version>$VERSION</Version>"
           check McpPlugin.Rql/McpPlugin.Rql.csproj       1 "<Version>$VERSION</Version>"
           check McpPlugin.Common/src/Utils/Consts.cs     1 "public const string PluginVersion = \"$VERSION\""
-          check McpPlugin.Server/server.json             2 "\"version\": \"$VERSION\""
+          check McpPlugin.Server/server.json             1 "\"version\": \"$VERSION\""
           exit $fail
 
       - name: Find previous version tag
