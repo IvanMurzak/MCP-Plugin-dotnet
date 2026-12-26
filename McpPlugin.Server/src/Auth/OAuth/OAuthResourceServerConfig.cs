@@ -77,6 +77,8 @@ namespace com.IvanMurzak.McpPlugin.Server.Auth.OAuth
             MetadataUrl = string.IsNullOrWhiteSpace(metadataUrl)
                 ? Issuer
                 : metadataUrl!.Trim().TrimEnd('/');
+            // A new path here must also be routed by the hosted deployment (AI-Game-Dev-Server
+            // scripts/rolling_deploy.py, prepare_router), which answers 404 to any other path.
             JwksUri = $"{MetadataUrl}/.well-known/jwks.json";
             IntrospectionEndpoint = $"{MetadataUrl}/oauth/introspect";
             EnrollmentEndpoint = $"{MetadataUrl}/api/auth/enroll/create";
