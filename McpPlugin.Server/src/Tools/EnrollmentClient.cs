@@ -61,7 +61,7 @@ namespace com.IvanMurzak.McpPlugin.Server.Tools
     /// <summary>
     /// POSTs the enroll/create request to the authorization server with (bearer, engine, publicUrl)
     /// and returns the raw JSON response body. An HTTP refusal is an <see cref="HttpRequestException"/> with its
-    /// <see cref="HttpRequestException.StatusCode"/>, so the caller learns the reason. Mirrors the b2
+    /// <see cref="HttpRequestException.StatusCode"/>, so the caller learns the reason; null still means a failure without one. Mirrors the b2
     /// <c>JwksFetch</c>/<c>IntrospectionPost</c> delegate seam so tests inject a fake without a live
     /// <c>HttpClient</c> (design 05 <c>POST /api/auth/enroll/create</c>).
     /// </summary>
@@ -112,7 +112,8 @@ namespace com.IvanMurzak.McpPlugin.Server.Tools
             {
                 throw; // the caller's cancel; HttpClient's own timeout is an unreachable server, below
             }
-            catch (HttpRequestException ex) when (ex.StatusCode is { } status)
+            // A proxy that refuses the tunnel sets a status too, but then the server was never reached: below.
+            catch (HttpRequestException ex) when (ex.StatusCode is { } status && ex.HttpRequestError != HttpRequestError.ProxyTunnelError)
             {
                 // The status is the only trace of a misrouted or refused request. NEVER log `bearer`.
                 _logger?.LogWarning("The authorization server answered HTTP {status} to the enrollment create request for engine {engine}.", (int)status, engine);
@@ -125,7 +126,9 @@ namespace com.IvanMurzak.McpPlugin.Server.Tools
                 return EnrollmentResult.Fail("Could not reach the authorization server to create an enrollment code. Try again shortly.");
             }
 
-            if (string.IsNullOrEmpty(json))
+            if (json == null)
+                return EnrollmentResult.Fail("The enrollment request to the authorization server failed. Try again shortly.");
+            if (json.Length == 0)
                 return EnrollmentResult.Fail("The authorization server returned an empty response.", ResponseErrorKind.Internal);
 
             try

@@ -109,6 +109,27 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             result.Success.ShouldBeFalse();
             result.EnrollCode.ShouldBeNull();
             result.Error.ShouldNotBeNull();
+            result.ErrorKind.ShouldBe(ResponseErrorKind.Unavailable);
+        }
+
+        [Fact]
+        public async Task CreateAsync_EmptyResponse_IsAServerFault()
+        {
+            var result = await WithResponse("").CreateAsync("unity", "token", CancellationToken.None);
+            result.ErrorKind.ShouldBe(ResponseErrorKind.Internal);
+        }
+
+        [Fact]
+        public async Task CreateAsync_ProxyRefusal_IsNotReportedAsTheAuthorizationServersAnswer()
+        {
+            EnrollCreatePost post = (b, e, u, ct) => throw new HttpRequestException(
+                HttpRequestError.ProxyTunnelError, "The proxy tunnel request failed", null, HttpStatusCode.Forbidden);
+
+            var result = await new EnrollmentClient(post, PublicUrl).CreateAsync("unity", "token", CancellationToken.None);
+
+            result.ErrorKind.ShouldBe(ResponseErrorKind.Unavailable);
+            result.Error.ShouldNotBeNull();
+            result.Error.ShouldContain("Could not reach");
         }
 
         [Fact]
