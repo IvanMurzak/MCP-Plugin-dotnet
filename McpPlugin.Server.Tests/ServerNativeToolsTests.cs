@@ -518,6 +518,18 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
 
             response.Status.ShouldBe(ResponseStatus.Error);
             Text(response).ShouldContain("rejected");
+            response.ErrorKind.ShouldBe(ResponseErrorKind.Unavailable);
+        }
+
+        [Fact]
+        public async Task Enroll_AsRefusal_KeepsItsErrorKind()
+        {
+            var (tools, _, _, enroll, _) = NewTools();
+            enroll.Result = EnrollmentResult.Fail("Sign in again.", ResponseErrorKind.BadRequest);
+
+            var response = await tools.HandleAsync(ServerNativeTools.EnrollPlugin, Args(("engine", "unity")), Ctx());
+
+            response.ErrorKind.ShouldBe(ResponseErrorKind.BadRequest);
         }
 
         [Fact]

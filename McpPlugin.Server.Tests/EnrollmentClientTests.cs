@@ -8,9 +8,15 @@
 └────────────────────────────────────────────────────────────────────────┘
 */
 
+using System;
+using System.Collections.Generic;
+using System.Net;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
+using com.IvanMurzak.McpPlugin.Common.Model;
 using com.IvanMurzak.McpPlugin.Server.Tools;
+using Microsoft.Extensions.Logging;
 using Shouldly;
 using Xunit;
 
@@ -103,6 +109,27 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             result.Success.ShouldBeFalse();
             result.EnrollCode.ShouldBeNull();
             result.Error.ShouldNotBeNull();
+            result.ErrorKind.ShouldBe(ResponseErrorKind.Unavailable);
+        }
+
+        [Fact]
+        public async Task CreateAsync_EmptyResponse_IsAServerFault()
+        {
+            var result = await WithResponse("").CreateAsync("unity", "token", CancellationToken.None);
+            result.ErrorKind.ShouldBe(ResponseErrorKind.Internal);
+        }
+
+        [Fact]
+        public async Task CreateAsync_ProxyRefusal_IsNotReportedAsTheAuthorizationServersAnswer()
+        {
+            EnrollCreatePost post = (b, e, u, ct) => throw new HttpRequestException(
+                HttpRequestError.ProxyTunnelError, "The proxy tunnel request failed", null, HttpStatusCode.Forbidden);
+
+            var result = await new EnrollmentClient(post, PublicUrl).CreateAsync("unity", "token", CancellationToken.None);
+
+            result.ErrorKind.ShouldBe(ResponseErrorKind.Unavailable);
+            result.Error.ShouldNotBeNull();
+            result.Error.ShouldContain("Could not reach");
         }
 
         [Fact]
@@ -131,7 +158,100 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             var result = await client.CreateAsync("unity", "", CancellationToken.None);
 
             result.Success.ShouldBeFalse();
+            result.ErrorKind.ShouldBe(ResponseErrorKind.BadRequest);
             called.ShouldBeFalse();
+        }
+
+        sealed class StubHandler : HttpMessageHandler
+        {
+            public Func<HttpRequestMessage, HttpResponseMessage> Respond = _ => new HttpResponseMessage(HttpStatusCode.OK);
+            public HttpRequestMessage? Seen;
+
+            protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+            {
+                Seen = request;
+                return Task.FromResult(Respond(request));
+            }
+        }
+
+        sealed class ListLogger : ILogger
+        {
+            public readonly List<string> Lines = new();
+            public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+            public bool IsEnabled(LogLevel logLevel) => true;
+            public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+                => Lines.Add($"{logLevel}: {formatter(state, exception)} {exception}");
+        }
+
+        static EnrollmentClient OverHttp(StubHandler handler, ILogger? logger = null)
+            => new EnrollmentClient(EnrollmentClient.HttpPost(() => new HttpClient(handler), "http://as.test/api/auth/enroll/create"), PublicUrl, logger);
+
+        [Theory]
+        [InlineData(401, ResponseErrorKind.BadRequest, "Sign in again")]
+        [InlineData(403, ResponseErrorKind.BadRequest, "not allowed to enroll")]
+        [InlineData(404, ResponseErrorKind.Internal, "server-side fault")]
+        [InlineData(422, ResponseErrorKind.Internal, "server-side fault")]
+        [InlineData(429, ResponseErrorKind.Unavailable, "Wait a minute")]
+        [InlineData(500, ResponseErrorKind.Unavailable, "Try again shortly")]
+        [InlineData(503, ResponseErrorKind.Unavailable, "Try again shortly")]
+        public async Task CreateAsync_HttpRefusal_NamesTheStatus_AndLogsItWithoutTheCredential(int status, ResponseErrorKind kind, string advice)
+        {
+            var logger = new ListLogger();
+            var handler = new StubHandler { Respond = _ => new HttpResponseMessage((HttpStatusCode)status) };
+
+            var result = await OverHttp(handler, logger).CreateAsync("godot", "secret-bearer", CancellationToken.None);
+
+            result.Success.ShouldBeFalse();
+            result.ErrorKind.ShouldBe(kind);
+            result.Error.ShouldNotBeNull();
+            result.Error.ShouldContain($"HTTP {status}");
+            result.Error.ShouldContain(advice);
+            var line = logger.Lines.ShouldHaveSingleItem();
+            line.ShouldStartWith("Warning");
+            line.ShouldContain($"HTTP {status}");
+            line.ShouldContain("godot");
+            line.ShouldNotContain("secret-bearer");
+        }
+
+        [Fact]
+        public async Task CreateAsync_OverHttp_PostsTheCredentialAndReturnsTheCode()
+        {
+            string? body = null;
+            var handler = new StubHandler
+            {
+                Respond = request =>
+                {
+                    body = request.Content!.ReadAsStringAsync().GetAwaiter().GetResult();
+                    return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{\"enroll_code\":\"C0DE\"}") };
+                }
+            };
+
+            var result = await OverHttp(handler).CreateAsync("godot", "token", CancellationToken.None);
+
+            result.EnrollCode.ShouldBe("C0DE");
+            result.ErrorKind.ShouldBe(ResponseErrorKind.None);
+            handler.Seen!.Method.ShouldBe(HttpMethod.Post);
+            handler.Seen.Headers.Authorization!.ToString().ShouldBe("Bearer token");
+            body.ShouldNotBeNull();
+            body.ShouldContain("\"engine\":\"godot\"");
+            body.ShouldContain("\"public_url\"");
+        }
+
+        [Fact]
+        public async Task CreateAsync_HttpTimeout_IsUnavailable_ButTheCallersCancelPropagates()
+        {
+            // HttpClient reports its own timeout as a cancel that the caller did not ask for.
+            EnrollCreatePost timesOut = (b, e, u, ct) => throw new TaskCanceledException("timeout");
+            var client = new EnrollmentClient(timesOut, PublicUrl);
+
+            var result = await client.CreateAsync("unity", "token", CancellationToken.None);
+            result.ErrorKind.ShouldBe(ResponseErrorKind.Unavailable);
+            result.Error.ShouldNotBeNull();
+            result.Error.ShouldContain("Could not reach");
+
+            using var cts = new CancellationTokenSource();
+            cts.Cancel();
+            await Should.ThrowAsync<OperationCanceledException>(() => client.CreateAsync("unity", "token", cts.Token));
         }
     }
 }
