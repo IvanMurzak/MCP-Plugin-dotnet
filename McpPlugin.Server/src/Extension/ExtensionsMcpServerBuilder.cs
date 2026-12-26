@@ -11,8 +11,6 @@
 using System;
 using System.Collections.Generic;
 using System.Net.Http;
-using System.Net.Http.Headers;
-using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -181,25 +179,7 @@ namespace com.IvanMurzak.McpPlugin.Server
                     var config = sp.GetRequiredService<OAuthResourceServerConfig>();
                     // Enroll (like JWKS + introspection) uses the server-side fetch base, which honors
                     // the optional --auth-metadata-url override; unset → derived from Issuer (auth-fixes L2a).
-                    var enrollEndpoint = config.EnrollmentEndpoint;
-                    EnrollCreatePost post = async (bearer, engine, publicUrl, ct) =>
-                    {
-                        var client = httpFactory.CreateClient();
-                        client.Timeout = TimeSpan.FromSeconds(10);
-                        using var httpRequest = new HttpRequestMessage(HttpMethod.Post, enrollEndpoint);
-                        // Forward the session credential verbatim; NEVER log it.
-                        httpRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearer);
-                        var payload = JsonSerializer.Serialize(new Dictionary<string, string>
-                        {
-                            ["engine"] = engine,
-                            ["public_url"] = publicUrl
-                        });
-                        httpRequest.Content = new StringContent(payload, Encoding.UTF8, "application/json");
-                        using var httpResponse = await client.SendAsync(httpRequest, ct);
-                        if (!httpResponse.IsSuccessStatusCode)
-                            return null;
-                        return await httpResponse.Content.ReadAsStringAsync(ct);
-                    };
+                    var post = EnrollmentClient.HttpPost(() => httpFactory.CreateClient(), config.EnrollmentEndpoint);
                     return new EnrollmentClient(post, dataArguments.PublicUrl!, logger: sp.GetService<ILogger<EnrollmentClient>>());
                 });
 

@@ -228,7 +228,8 @@ namespace com.IvanMurzak.McpPlugin.Server.Tools
 
             var result = await _enrollment.CreateAsync(engine, context.Bearer!, cancellationToken);
             if (!result.Success || string.IsNullOrEmpty(result.EnrollCode))
-                return ResponseCallTool.Error(result.Error ?? "Enrollment failed.", ResponseErrorKind.Unavailable);
+                return ResponseCallTool.Error(result.Error ?? "Enrollment failed.",
+                    result.ErrorKind == ResponseErrorKind.None ? ResponseErrorKind.Unavailable : result.ErrorKind);
 
             return ResponseCallTool.Success(EnrollInstructions(result.EnrollCode!, result.InstallHint));
         }
