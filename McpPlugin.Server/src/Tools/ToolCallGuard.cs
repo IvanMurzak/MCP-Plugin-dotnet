@@ -202,13 +202,12 @@ namespace com.IvanMurzak.McpPlugin.Server.Tools
         /// <param name="target">The connection that refused the call. When another one has replaced it, the refusal no longer says whether an editor is there.</param>
         ResponseData<ResponseCallTool> Refused(RequestCallTool request, string? target, bool back, TimeSpan window, string? pluginMessage)
         {
-            var noEditor = pluginMessage != null
-                && pluginMessage.IndexOf(NoEditorMarker, StringComparison.OrdinalIgnoreCase) >= 0
+            var noEditor = pluginMessage?.IndexOf(NoEditorMarker, StringComparison.OrdinalIgnoreCase) >= 0
                 && (CurrentTarget() is not { } current || string.Equals(current, target, StringComparison.Ordinal));
             if (noEditor)
                 return Fail(request,
                     $"{AgentActionableErrors.PinnedNoEditor(otherProjectConnected: false)} The engine plugin's bridge has no editor behind it, so '{request.Name}' " +
-                    $"was not run and a retry before the editor is open cannot help. If the editor is already starting, wait until it has loaded. Plugin: {pluginMessage}",
+                    $"was not run and a retry before the editor is open cannot help. If the editor is already starting, wait until it has loaded, then retry. Plugin: {pluginMessage}",
                     ResponseErrorKind.Unavailable, ResponseCallTool.NotExecutedStatusCode);
 
             return Fail(request, back
