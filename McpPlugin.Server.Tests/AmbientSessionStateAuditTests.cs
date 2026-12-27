@@ -46,8 +46,7 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             /// <summary>
             /// Written per request by the middleware AND republished from the <c>initialize</c>
             /// request inside <c>RunSessionHandler</c>, so a handler observes a value that was put
-            /// there on purpose. This is the only class whose correctness does not depend on where
-            /// the middleware sits in the pipeline.
+            /// there on purpose, wherever the middleware sits in the pipeline.
             /// </summary>
             RepublishedAtInitialize,
 
@@ -60,8 +59,8 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             FrozenAtInitialize,
 
             /// <summary>
-            /// Frozen like the row above, but a reader compensates by looking the live value up
-            /// elsewhere. Recording this separately matters: the frozen value is NOT the authority,
+            /// Fixed for the session (cleared by <c>RunSessionHandler</c>), but a reader compensates by
+            /// looking the live value up elsewhere. Recording this separately matters: the frozen value is NOT the authority,
             /// and "it works" is evidence about the compensator, not about the ambient slot.
             /// </summary>
             FrozenButCompensated
@@ -89,7 +88,7 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             // principal inside RunSessionHandler as a FALLBACK for the reaper only — it is never
             // written back to the ambient slot, so handlers keep the initialize request's value.
             [nameof(McpSessionTokenContext.CurrentIdentity)] = SessionScope.FrozenAtInitialize,
-            // AccountMcpStrategy.ResolveSelection treats a null here as "ask the store", keyed by
+            // AccountMcpStrategy.ResolveStickySelection treats a null here as "ask the store", keyed by
             // CurrentSessionId — which is why sticky selection works across requests (issue #195).
             [nameof(McpSessionTokenContext.CurrentSelectedInstanceId)] = SessionScope.FrozenButCompensated,
         };
