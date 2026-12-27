@@ -25,13 +25,12 @@ using com.IvanMurzak.McpPlugin.Common;
 using com.IvanMurzak.McpPlugin.Common.Utils;
 using com.IvanMurzak.McpPlugin.Server.Auth;
 using com.IvanMurzak.McpPlugin.Server.Auth.OAuth;
+using com.IvanMurzak.McpPlugin.Server.Tests.Infrastructure;
 using com.IvanMurzak.McpPlugin.Server.Tests.OAuth;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ModelContextProtocol.AspNetCore;
-using ModelContextProtocol.Protocol;
 using Shouldly;
 using Xunit;
 
@@ -517,32 +516,6 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             xAgain.Status.ShouldBe(HttpStatusCode.OK, xAgain.Body);
             xAgain.Replaced.ShouldBeTrue();
             (await host.SendAsync(client, AccountA, y, InstanceX, Ping(id: 3))).Replaced.ShouldBeFalse();
-        }
-
-        /// <summary>Keeps every initialized session's params in memory and rehydrates any id it saw.</summary>
-        sealed class InMemorySessionMigrationHandler : ISessionMigrationHandler
-        {
-            readonly ConcurrentDictionary<string, InitializeRequestParams> _records =
-                new ConcurrentDictionary<string, InitializeRequestParams>(StringComparer.Ordinal);
-            int _rehydrations;
-
-            public int Rehydrations => _rehydrations;
-
-            public ValueTask OnSessionInitializedAsync(HttpContext context, string sessionId,
-                InitializeRequestParams initializeParams, System.Threading.CancellationToken cancellationToken)
-            {
-                _records[sessionId] = initializeParams;
-                return default;
-            }
-
-            public ValueTask<InitializeRequestParams?> AllowSessionMigrationAsync(HttpContext context, string sessionId,
-                System.Threading.CancellationToken cancellationToken)
-            {
-                if (!_records.TryGetValue(sessionId, out var initializeParams))
-                    return new ValueTask<InitializeRequestParams?>((InitializeRequestParams?)null);
-                System.Threading.Interlocked.Increment(ref _rehydrations);
-                return new ValueTask<InitializeRequestParams?>(initializeParams);
-            }
         }
 
         // ───────────────────────────── harness ─────────────────────────────

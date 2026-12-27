@@ -25,15 +25,14 @@ using com.IvanMurzak.McpPlugin.Common.Utils;
 using com.IvanMurzak.McpPlugin.Server.Auth;
 using com.IvanMurzak.McpPlugin.Server.Auth.OAuth;
 using com.IvanMurzak.McpPlugin.Server.Strategy;
+using com.IvanMurzak.McpPlugin.Server.Tests.Infrastructure;
 using com.IvanMurzak.McpPlugin.Server.Tests.OAuth;
 using com.IvanMurzak.McpPlugin.Server.Tools;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using ModelContextProtocol.AspNetCore;
-using ModelContextProtocol.Protocol;
 using Shouldly;
 using Xunit;
 
@@ -266,7 +265,7 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
         [Fact]
         public async Task ReSelectingAfterRehydration_ReRoutes_AndTheListAgrees()
         {
-            var migration = new RehydrateEverySession();
+            var migration = new InMemorySessionMigrationHandler();
             await using var host = await StartOAuthHostAsync(migration);
             host.RegisterInstance(InstanceB, "unity", ProjectB, HashB, "MACHINE-B");
             await Task.Delay(50);
@@ -288,25 +287,6 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
 
             var list = await host.CallToolAsync(client, sessionId, ServerNativeTools.ListInstances, new { });
             list.Text.ShouldContain($"routing uses the selected instance {InstanceB}");
-        }
-
-        sealed class RehydrateEverySession : ISessionMigrationHandler
-        {
-            InitializeRequestParams? _initialize;
-
-            public int Rehydrations { get; private set; }
-
-            public ValueTask OnSessionInitializedAsync(HttpContext context, string sessionId, InitializeRequestParams initializeParams, CancellationToken cancellationToken)
-            {
-                _initialize = initializeParams;
-                return default;
-            }
-
-            public ValueTask<InitializeRequestParams?> AllowSessionMigrationAsync(HttpContext context, string sessionId, CancellationToken cancellationToken)
-            {
-                Rehydrations++;
-                return new ValueTask<InitializeRequestParams?>(_initialize);
-            }
         }
 
         // ───────────────────────────── real loopback oauth host ─────────────────────────────
