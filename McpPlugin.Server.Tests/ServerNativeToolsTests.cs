@@ -192,8 +192,39 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             text.ShouldContain("inst-B");
             // The selected instance line carries the marker; the unselected one does not.
             text.ShouldContain("inst-B");
-            text.Split('\n').Single(l => l.Contains("inst-B")).ShouldContain("(selected)");
-            text.Split('\n').Single(l => l.Contains("inst-A")).ShouldNotContain("(selected)");
+            text.Split('\n').Single(l => l.StartsWith("- inst-B:", StringComparison.Ordinal)).ShouldContain("(selected)");
+            text.Split('\n').Single(l => l.StartsWith("- inst-A:", StringComparison.Ordinal)).ShouldNotContain("(selected)");
+        }
+
+        [Theory]
+        // inst-A is the most recently active one: routing without an effective selection goes there.
+        [InlineData(null, "inst-B", "inst-B")]
+        [InlineData(null, "inst-gone", "inst-A")] // no longer connected: routing falls back
+        [InlineData(null, null, "inst-A")]
+        [InlineData(PinA, "inst-B", "inst-A")] // selected through the unpinned URL of the same session: the pin wins
+        [InlineData(PinB, "inst-B", "inst-B")]
+        public async Task List_ReportsTheSelection_ExactlyWhenRoutingUsesIt(string? pin, string? selection, string routed)
+        {
+            var (tools, registry, selections, _, clock) = NewTools();
+            registry.Register(Account, Meta("inst-B", project: "GameB", pathHash: HashB, machine: "PC-2"), "conn-B");
+            clock.Advance(TimeSpan.FromSeconds(1));
+            registry.Register(Account, Meta("inst-A", project: "GameA"), "conn-A");
+            if (selection != null)
+                selections.Set(Session, selection);
+
+            registry.Resolve(Account, pin, selection).Instance!.InstanceId.ShouldBe(routed);
+            var lines = Text(await tools.HandleAsync(ServerNativeTools.ListInstances, NoArgs, Ctx(pin: pin))).Split('\n');
+
+            var reported = routed == selection;
+            var marked = lines.Where(l => l.EndsWith("(selected)", StringComparison.Ordinal)).ToList();
+            marked.Count.ShouldBe(reported ? 1 : 0);
+            if (reported)
+                marked[0].ShouldStartWith($"- {routed}:");
+
+            lines.Last().ShouldBe(pin != null
+                ? $"session pin: {pin} → matched: {routed}"
+                : "session pin: none (this session is not pinned to a project; routing uses " +
+                  (reported ? $"the selected instance {routed})." : "the single/most-recently-active instance)."));
         }
 
         [Fact]

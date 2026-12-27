@@ -29,7 +29,9 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
 
             cts.Cancel();
 
-            var error = await Should.ThrowAsync<OperationCanceledException>(() => wait.WaitAsync(TimeSpan.FromSeconds(5)));
+            // The guard only ends a real hang. The cancellation is delivered through the thread pool queue, but the guard's timer
+            // skips that queue: on a busy runner a guard of a few seconds elapses first (DEV-1100).
+            var error = await Should.ThrowAsync<OperationCanceledException>(() => wait.WaitAsync(TimeSpan.FromMinutes(2)));
             error.CancellationToken.ShouldBe(cts.Token);
             pending.Task.IsCompleted.ShouldBeFalse();
         }

@@ -61,7 +61,8 @@ namespace com.IvanMurzak.McpPlugin.Server.Auth
         /// Honored while alive; narrows a pin but never overrides it to a different project. Null in b3.
         /// <para>Written by <see cref="McpSessionTokenMiddleware"/> per request (reloaded from
         /// <see cref="Tools.ISessionSelectionStore"/>) and by <c>select_engine_instance</c> inside its own
-        /// request. On the streamable-HTTP MCP path that per-request reload does NOT reach a request
+        /// request; cleared by <c>StreamableHttpTransportLayer.RunSessionHandler</c> when a session starts or is
+        /// rehydrated. On the streamable-HTTP MCP path that per-request reload does NOT reach a request
         /// handler, for the same <c>PerSessionExecutionContext</c> reason documented on
         /// <see cref="CurrentSessionId"/> — so a handler observes this value only within the request
         /// that set it. It is therefore NOT the authority on "what did this session select":

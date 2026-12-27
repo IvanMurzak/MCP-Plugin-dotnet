@@ -144,13 +144,14 @@ namespace com.IvanMurzak.McpPlugin.Server.Strategy
         /// request routes to the instance it just picked. On the streamable-HTTP MCP path the ambient is
         /// null on every request EXCEPT that one, for the <c>PerSessionExecutionContext</c> reason
         /// documented on <see cref="McpSessionTokenContext.CurrentSessionId"/> — with one extra step
-        /// specific to the selection: the value frozen into the captured context at <c>initialize</c> is
-        /// a store lookup at a NULL key, that request carrying no <c>Mcp-Session-Id</c> yet. Falling
+        /// specific to the selection: <c>StreamableHttpTransportLayer.RunSessionHandler</c> clears it in
+        /// the captured context, because the request that rehydrates a session does carry an
+        /// <c>Mcp-Session-Id</c>, and its selection would otherwise beat every later one. Falling
         /// back to the store, keyed by the session id (which IS published on that captured context), is
         /// what makes a selection survive past the request that made it.</para>
         ///
-        /// <para>The two cannot DISAGREE: the middleware loads the ambient FROM this same store, and
-        /// <c>select_engine_instance</c> writes both. The ambient is a fast path, not an independent
+        /// <para>The two cannot DISAGREE: the middleware loads the ambient FROM this same store,
+        /// <c>select_engine_instance</c> writes both, and a session starts with the ambient cleared. The ambient is a fast path, not an independent
         /// input.</para>
         ///
         /// <para>This only ever supplies the <c>sticky</c> term of
