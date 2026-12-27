@@ -22,6 +22,10 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
 {
     public sealed class RequestTrackingCancellationTests
     {
+        // Only ends a real hang. Keep it long: when the thread pool is blocked for longer than the guard,
+        // the guard can fire before the timer under test (DEV-1122).
+        static readonly TimeSpan HangGuard = TimeSpan.FromMinutes(2);
+
         [Theory]
         [InlineData(false)]
         [InlineData(true)]
@@ -39,7 +43,7 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             if (!processing)
                 initial.SetCanceled(cts.Token);
 
-            await Should.ThrowAsync<OperationCanceledException>(() => call.WaitAsync(TimeSpan.FromSeconds(5)));
+            await Should.ThrowAsync<OperationCanceledException>(() => call.WaitAsync(HangGuard));
             var logs = logger.Invocations.Where(i => i.Method.Name == "Log").ToArray();
             logs.ShouldContain(i => (LogLevel)i.Arguments[0] == LogLevel.Debug && i.Arguments[2].ToString()!.Contains("cancelled"));
             logs.ShouldNotContain(i => (LogLevel)i.Arguments[0] >= LogLevel.Warning);
@@ -51,7 +55,7 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             using var tracker = new RequestTrackingService(new Mock<ILogger<RequestTrackingService>>().Object);
 
             var result = await tracker.TrackRequestAsync("request", () => Task.FromResult(ResponseCallTool.Processing()),
-                TimeSpan.FromMilliseconds(1)).WaitAsync(TimeSpan.FromSeconds(5));
+                TimeSpan.FromMilliseconds(1)).WaitAsync(HangGuard);
 
             result.ErrorKind.ShouldBe(ResponseErrorKind.Timeout);
             result.Status.ShouldBe(ResponseStatus.Error);
@@ -69,7 +73,7 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
                 await Task.Delay(300);
                 tracker.CompleteRequest(ResponseCallTool.Success("done").SetRequestID("request"));
                 return ResponseCallTool.Processing();
-            }, TimeSpan.FromMilliseconds(100)).WaitAsync(TimeSpan.FromSeconds(5));
+            }, TimeSpan.FromMilliseconds(100)).WaitAsync(HangGuard);
 
             result.Status.ShouldBe(ResponseStatus.Success, "the deferred completion gets the full timeout from Processing on");
         }
