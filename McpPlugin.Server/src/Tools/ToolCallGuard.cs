@@ -161,14 +161,14 @@ namespace com.IvanMurzak.McpPlugin.Server.Tools
                         await WaitForReconnectAsync(target, RefusalRetryInterval, deadline.Token, cancellationToken);
                         if (elapsed.Elapsed < resendDeadline && !deadline.IsCancellationRequested)
                             continue;
-                        return Reloading(request, CurrentTarget() != null, RemainingWindow(elapsed), response.Message);
+                        return Reloading(request, target, CurrentTarget() != null, RemainingWindow(elapsed), response.Message);
                     }
 
                     // Not executed, past the re-send window, or a reload-gate refusal: safe for the agent to retry.
                     if (notExecuted || IsReloadRefusal(response))
                     {
                         var window = RemainingWindow(elapsed);
-                        return Reloading(request, await WaitForReconnectAsync(target, window, deadline.Token, cancellationToken), window, response.Message);
+                        return Reloading(request, target, await WaitForReconnectAsync(target, window, deadline.Token, cancellationToken), window, response.Message);
                     }
 
                     if (IsMaybeDelivered(response))
@@ -193,8 +193,23 @@ namespace com.IvanMurzak.McpPlugin.Server.Tools
             }
         }
 
-        ResponseData<ResponseCallTool> Reloading(RequestCallTool request, bool back, TimeSpan window, string? pluginMessage)
-            => Fail(request, back
+        /// <summary>
+        /// The connection that refused a call (<paramref name="target"/>; null: none was connected before the send) is the one
+        /// connected now, so nothing has reloaded since the refusal.
+        /// </summary>
+        bool IsStillConnected(string? target)
+            => CurrentTarget() is { } current && (target == null || string.Equals(current, target, StringComparison.Ordinal));
+
+        /// <summary>
+        /// The answer to a refused call. "Retry now" only when another connection has replaced the one that refused
+        /// (<paramref name="target"/>): the same one (e.g. Unreal's bridge without a link to its editor) would refuse again.
+        /// </summary>
+        ResponseData<ResponseCallTool> Reloading(RequestCallTool request, string? target, bool back, TimeSpan window, string? pluginMessage)
+            => Fail(request, IsStillConnected(target)
+                ? $"{ToolCallErrors.PluginReloading} The engine plugin is connected but refused '{request.Name}': its editor is not ready, or not connected to it. " +
+                  "Retrying at once will not help. Check that the project's editor is open and has finished loading, compiling or " +
+                  $"reloading, then retry. Plugin: {pluginMessage}"
+                : back
                 ? $"{ToolCallErrors.PluginReloading} The engine plugin refused '{request.Name}' because it was reloading, and is connected again: " +
                   $"retry the call now (it was not re-sent automatically). Plugin: {pluginMessage}"
                 : $"{ToolCallErrors.PluginReloading} The engine plugin refused '{request.Name}' because it was reloading, and did not reconnect " +

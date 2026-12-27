@@ -87,8 +87,8 @@ namespace com.IvanMurzak.McpPlugin.Server.Tools
             if (instances.Count == 0)
             {
                 return ResponseCallTool.Success(
-                    "No engine instances are connected for your account. Use enroll_engine_plugin to set one up.\n" +
-                    SessionPinDiagnostic(context.ProjectPin, matched: null, accountEmpty: true));
+                    NoInstances(context) + "\n" +
+                    SessionPinDiagnostic(context.ProjectPin, matched: null));
             }
 
             var selected = _selections.Get(context.SessionId);
@@ -110,22 +110,31 @@ namespace com.IvanMurzak.McpPlugin.Server.Tools
 
             return ResponseCallTool.Success(
                 "Connected engine instances for your account:\n" + string.Join("\n", lines) + "\n" +
-                SessionPinDiagnostic(context.ProjectPin, matched, accountEmpty: false));
+                SessionPinDiagnostic(context.ProjectPin, matched));
         }
+
+        /// <summary>
+        /// The no-instances text. A project key sees only its own project (the account may have others) and cannot enroll
+        /// (contract §4), so it is told to open that project.
+        /// </summary>
+        static string NoInstances(SelectionToolContext context)
+            => string.IsNullOrEmpty(context.BoundProjectPin)
+                ? "No engine instances are connected for your account. " + AgentActionableErrors.AccountEmptyNextStep
+                : AgentActionableErrors.PinnedNoEditor(otherProjectConnected: false);
 
         /// <summary>
         /// The T6 "session pin → matched" diagnostic line (+ an actionable hint on no-match). Explains,
         /// in one tool call, WHY a session sees the engine tools it does — the core of B6/B7.
         /// </summary>
-        static string SessionPinDiagnostic(string? sessionPin, IReadOnlyList<PluginInstance>? matched, bool accountEmpty)
+        static string SessionPinDiagnostic(string? sessionPin, IReadOnlyList<PluginInstance>? matched)
         {
             if (string.IsNullOrEmpty(sessionPin))
                 return "session pin: none (this session is not pinned to a project; routing uses the single/most-recently-active instance).";
 
-            if (accountEmpty)
-                return $"session pin: {sessionPin} → matched: none. Your account has no connected engine instances — open your project's editor (it connects automatically) or use enroll_engine_plugin.";
+            if (matched == null)
+                return $"session pin: {sessionPin} → matched: none."; // no instances at all: NoInstances already says what to do
 
-            if (matched == null || matched.Count == 0)
+            if (matched.Count == 0)
                 return $"session pin: {sessionPin} → matched: none. No connected editor matches this session's project pin — open that project's editor, or use select_engine_instance to route to a connected instance instead.";
 
             var ids = string.Join(", ", matched.Select(i => i.InstanceId));
@@ -164,7 +173,7 @@ namespace com.IvanMurzak.McpPlugin.Server.Tools
 
             var instances = VisibleInstances(context);
             if (instances.Count == 0)
-                return ResponseCallTool.Error("No engine instances are connected for your account. Use enroll_engine_plugin to set one up.", ResponseErrorKind.Unavailable);
+                return ResponseCallTool.Error(NoInstances(context), ResponseErrorKind.Unavailable);
 
             var instanceId = GetStringArg(arguments, "instance_id");
             var projectName = GetStringArg(arguments, "project_name");

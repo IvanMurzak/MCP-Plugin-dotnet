@@ -58,7 +58,8 @@ is not built yet.
   reload ends (a pending script reload). A server with the call guard (McpPlugin.Server 8.14.0+, for plugins on
   8.14.0+) then sends the call again, after the plugin reconnects or every couple of seconds while it stays
   connected, within `plugin-reconnect-wait-seconds`. When that window ends it answers 503 with a
-  `[plugin_reloading]` error that ends with the tool's message.
+  `[plugin_reloading]` error that ends with the tool's message. It says to retry now only when another connection has replaced
+  the one that refused; while the same one is still connected and refusing, it says to check the editor first.
 - Without `notExecuted` the kind carries no status, so no server sends the call again (it may have done part of
   its work) and the tool's message comes back in the usual `Tool execution failed for '<title>': ...` form.
 - Keep the phrase "this call was not run" out of the message: the call guard reads it as a reload-gate refusal.
