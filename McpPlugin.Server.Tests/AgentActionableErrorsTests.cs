@@ -60,7 +60,10 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
         {
             AgentActionableErrors.AccountEmpty.ShouldContain("enroll_engine_plugin");
             AgentActionableErrors.AccountEmpty.ShouldNotContain("unity"); // engine-neutral: no hard-coded engine/CLI
-            AgentActionableErrors.AccountEmpty.ShouldContain("No game engine is connected");
+            AgentActionableErrors.AccountEmpty.ShouldStartWith("No game engine is connected for your account."); // clients match this start
+            // A closed editor is the common case: opening it comes before enrolling.
+            AgentActionableErrors.AccountEmpty.IndexOf("open it in its editor", StringComparison.Ordinal)
+                .ShouldBeInRange(0, AgentActionableErrors.AccountEmpty.IndexOf("enroll_engine_plugin", StringComparison.Ordinal));
         }
 
         [Fact]

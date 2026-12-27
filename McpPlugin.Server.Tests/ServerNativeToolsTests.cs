@@ -162,6 +162,19 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             Text(response).ShouldContain("enroll_engine_plugin");
         }
 
+        [Theory]
+        [InlineData(ServerNativeTools.ListInstances)]
+        [InlineData(ServerNativeTools.SelectInstance)]
+        public async Task EmptyAccount_ProjectKey_IsToldToOpenTheProject_NotToEnroll(string tool)
+        {
+            // A project key cannot call enroll_engine_plugin (contract §4).
+            var (tools, _, _, _, _) = NewTools();
+            var context = new SelectionToolContext(Account, Session, PinA, "bearer", PinA);
+            var text = Text(await tools.HandleAsync(tool, NoArgs, context));
+            text.ShouldContain("Open the project in your editor");
+            text.ShouldNotContain("enroll_engine_plugin");
+        }
+
         [Fact]
         public async Task List_ReturnsInstances_MarksSelected()
         {

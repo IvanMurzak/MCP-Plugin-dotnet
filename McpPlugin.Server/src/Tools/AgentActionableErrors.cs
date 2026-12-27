@@ -24,13 +24,18 @@ namespace com.IvanMurzak.McpPlugin.Server.Tools
     public static class AgentActionableErrors
     {
         /// <summary>
-        /// The <c>enroll_engine_plugin</c>-first recovery text for an account with NO live instances
-        /// (design 04 step 5, second variant). Engine-neutral: the install steps come from
-        /// <c>enroll_engine_plugin</c>, whose instructions the authorization server supplies.
+        /// What to do when the account has NO live instances. Opening the editor comes first: a closed editor looks the same
+        /// as a project that was never set up, and a client with its own way to open or connect an editor should use it.
+        /// Engine-neutral: the install steps come from <c>enroll_engine_plugin</c>, whose instructions the authorization
+        /// server supplies.
         /// </summary>
-        public const string AccountEmpty =
-            "No game engine is connected for your account. To set up: call enroll_engine_plugin with your " +
+        internal const string AccountEmptyNextStep =
+            "If the project already has the engine plugin, open it in its editor (with your own tool for connecting an editor, " +
+            "if you have one), then retry. Only for a project without the plugin: call enroll_engine_plugin with your " +
             "engine's identifier, follow the returned install instructions, then open the project in the editor.";
+
+        /// <summary>The recovery text for an account with NO live instances (design 04 step 5, second variant).</summary>
+        public const string AccountEmpty = "No game engine is connected for your account. " + AccountEmptyNextStep;
 
         /// <summary>
         /// The text for a pinned session whose project's editor is closed while the account HAS other

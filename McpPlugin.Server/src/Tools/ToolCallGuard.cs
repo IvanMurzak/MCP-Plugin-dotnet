@@ -71,6 +71,12 @@ namespace com.IvanMurzak.McpPlugin.Server.Tools
         /// <summary>Text of a plugin reload-gate refusal (Godot-MCP). Not proof the call did not start.</summary>
         internal const string ReloadRefusalMarker = "this call was not run";
 
+        /// <summary>
+        /// Text of a plugin bridge that runs outside the editor (Unreal-MCP) refusing a call because no editor is connected to
+        /// it. The bridge itself stays connected here, so only this text tells the case from a reload.
+        /// </summary>
+        internal const string NoEditorMarker = "the editor is not connected";
+
         static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(100);
 
         /// <summary>A call refused as not executed is sent again at least this often while the plugin stays connected.</summary>
@@ -161,14 +167,14 @@ namespace com.IvanMurzak.McpPlugin.Server.Tools
                         await WaitForReconnectAsync(target, RefusalRetryInterval, deadline.Token, cancellationToken);
                         if (elapsed.Elapsed < resendDeadline && !deadline.IsCancellationRequested)
                             continue;
-                        return Reloading(request, CurrentTarget() != null, RemainingWindow(elapsed), response.Message);
+                        return Refused(request, target, CurrentTarget() != null, RemainingWindow(elapsed), response.Message);
                     }
 
                     // Not executed, past the re-send window, or a reload-gate refusal: safe for the agent to retry.
                     if (notExecuted || IsReloadRefusal(response))
                     {
                         var window = RemainingWindow(elapsed);
-                        return Reloading(request, await WaitForReconnectAsync(target, window, deadline.Token, cancellationToken), window, response.Message);
+                        return Refused(request, target, await WaitForReconnectAsync(target, window, deadline.Token, cancellationToken), window, response.Message);
                     }
 
                     if (IsMaybeDelivered(response))
@@ -193,13 +199,25 @@ namespace com.IvanMurzak.McpPlugin.Server.Tools
             }
         }
 
-        ResponseData<ResponseCallTool> Reloading(RequestCallTool request, bool back, TimeSpan window, string? pluginMessage)
-            => Fail(request, back
+        /// <param name="target">The connection that refused the call. When another one has replaced it, the refusal no longer says whether an editor is there.</param>
+        ResponseData<ResponseCallTool> Refused(RequestCallTool request, string? target, bool back, TimeSpan window, string? pluginMessage)
+        {
+            var noEditor = pluginMessage != null
+                && pluginMessage.IndexOf(NoEditorMarker, StringComparison.OrdinalIgnoreCase) >= 0
+                && (CurrentTarget() is not { } current || string.Equals(current, target, StringComparison.Ordinal));
+            if (noEditor)
+                return Fail(request,
+                    $"{AgentActionableErrors.PinnedNoEditor(otherProjectConnected: false)} The engine plugin's bridge has no editor behind it, so '{request.Name}' " +
+                    $"was not run and a retry before the editor is open cannot help. If the editor is already starting, wait until it has loaded. Plugin: {pluginMessage}",
+                    ResponseErrorKind.Unavailable, ResponseCallTool.NotExecutedStatusCode);
+
+            return Fail(request, back
                 ? $"{ToolCallErrors.PluginReloading} The engine plugin refused '{request.Name}' because it was reloading, and is connected again: " +
                   $"retry the call now (it was not re-sent automatically). Plugin: {pluginMessage}"
                 : $"{ToolCallErrors.PluginReloading} The engine plugin refused '{request.Name}' because it was reloading, and did not reconnect " +
                   $"within {window.TotalSeconds:0} s. Retry once the editor has finished reloading. Plugin: {pluginMessage}",
                 ResponseErrorKind.Unavailable, ResponseCallTool.NotExecutedStatusCode);
+        }
 
         static bool IsDeadline(CancellationTokenSource deadline, CancellationToken callerToken)
             => deadline.IsCancellationRequested && !callerToken.IsCancellationRequested;

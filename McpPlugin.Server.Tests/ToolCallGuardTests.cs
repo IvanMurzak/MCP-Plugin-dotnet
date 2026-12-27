@@ -414,6 +414,46 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             editor.Calls.Count.ShouldBeGreaterThan(1, "re-sent while the window was open");
         }
 
+        const string UnrealNoEditorRefusal = "Unreal editor bridge disconnected: the editor is not connected (or not ready) yet, so the call was not sent.";
+
+        [Fact]
+        public async Task BridgeWithoutAnEditor_SaysToOpenTheEditor_NotToRetryNow()
+        {
+            // Unreal's bridge stays connected without its editor: "is connected again: retry the call now" would loop.
+            await using var host = await NoneAuthMcpHost.StartAsync(null, "tool-timeout=3000", "plugin-reconnect-wait-seconds=60");
+            using var client = new ToolCallClient(host);
+            await using var bridge = client.Plugin("bridge", "Unreal 5.7", onCall: (_, request)
+                => Task.FromResult(ResponseCallTool.NotExecuted(UnrealNoEditorRefusal).SetRequestID(request.RequestID).Pack(request.RequestID)));
+            await bridge.StartAsync();
+
+            var (status, body) = await client.RestAsync("echo", "{}").WaitAsync(TimeSpan.FromSeconds(30));
+            status.ShouldBe(503);
+            var error = body!["error"]!.GetValue<string>();
+            // The start clients (engine CLIs, the App) read as "no editor".
+            error.ShouldStartWith("The engine for this project is not connected — open the project in your editor.");
+            error.ShouldNotContain("[plugin_reloading]");
+            error.ShouldNotContain("retry the call now");
+            error.ShouldEndWith("Plugin: " + UnrealNoEditorRefusal);
+            bridge.Calls.Count.ShouldBeGreaterThan(1, "re-sent while the window was open: the editor may be starting");
+        }
+
+        [Fact]
+        public async Task BridgeWhoseEditorConnectsDuringTheWait_RunsTheCall()
+        {
+            await using var host = await NoneAuthMcpHost.StartAsync();
+            using var client = new ToolCallClient(host);
+            var calls = 0;
+            await using var bridge = client.Plugin("bridge", "Unreal 5.7", onCall: (_, request)
+                => Task.FromResult(Interlocked.Increment(ref calls) == 1
+                    ? ResponseCallTool.NotExecuted(UnrealNoEditorRefusal).SetRequestID(request.RequestID).Pack(request.RequestID)
+                    : FakeEnginePlugin.Success(request, "ran")));
+            await bridge.StartAsync();
+
+            var (status, _) = await client.RestAsync("echo", "{}").WaitAsync(TimeSpan.FromSeconds(30));
+            status.ShouldBe(200);
+            calls.ShouldBe(2);
+        }
+
         [Fact]
         public async Task LoneSurrogateInARestArgumentName_IsABadRequest()
         {
