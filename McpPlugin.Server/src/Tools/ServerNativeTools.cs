@@ -135,7 +135,7 @@ namespace com.IvanMurzak.McpPlugin.Server.Tools
                 return $"session pin: {sessionPin} → matched: none."; // no instances at all: NoInstances already says what to do
 
             if (matched.Count == 0)
-                return $"session pin: {sessionPin} → matched: none. No connected editor matches this session's project pin — open that project's editor, or use select_engine_instance to route to a connected instance instead.";
+                return $"session pin: {sessionPin} → matched: none. No connected editor matches this session's project pin — open that project's editor. This session cannot use the other instances listed above.";
 
             var ids = string.Join(", ", matched.Select(i => i.InstanceId));
             return $"session pin: {sessionPin} → matched: {ids}";
