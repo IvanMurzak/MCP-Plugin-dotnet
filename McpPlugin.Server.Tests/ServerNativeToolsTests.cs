@@ -171,7 +171,8 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             var (tools, _, _, _, _) = NewTools();
             var context = new SelectionToolContext(Account, Session, PinA, "bearer", PinA);
             var text = Text(await tools.HandleAsync(tool, NoArgs, context));
-            text.ShouldContain("Open the project in your editor");
+            text.ShouldContain("open the project in your editor");
+            text.ShouldNotContain("for your account"); // the account may have other projects connected, which a key must not learn
             text.ShouldNotContain("enroll_engine_plugin");
         }
 
