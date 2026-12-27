@@ -410,26 +410,28 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             status.ShouldBe(503);
             var error = body!["error"]!.GetValue<string>();
             error.ShouldStartWith("[plugin_reloading]");
-            error.ShouldContain("still refuses 'echo'");
+            error.ShouldContain("is connected but refused 'echo'");
             error.ShouldNotContain("retry the call now");
             editor.Calls.Count.ShouldBeGreaterThan(1, "re-sent while the window was open");
         }
 
-        [Fact]
-        public async Task PluginRefusingPastTheReconnectWait_IsNotCalledBack()
+        [Theory]
+        // Unreal's bridge without a link to its editor stays connected and refuses.
+        [InlineData("Unreal editor bridge disconnected: the editor is not connected (or not ready) yet, so the call was not sent.", ResponseCallTool.NotExecutedStatusCode)]
+        [InlineData(GodotPendingRefusal, null)] // a reload gate that stays pending
+        public async Task PluginRefusingOnTheSameConnection_IsNotToldToRetryNow(string refusal, int? refusalStatus)
         {
-            // Unreal's bridge without a link to its editor stays connected and refuses: "is connected again: retry the call now" looped.
-            const string refusal = "Unreal editor bridge disconnected: the editor is not connected (or not ready) yet, so the call was not sent.";
+            // "is connected again: retry the call now" made agents loop on the same refusal.
             await using var host = await NoneAuthMcpHost.StartAsync(null, "plugin-reconnect-wait-seconds=1");
             using var client = new ToolCallClient(host);
-            await using var bridge = client.Plugin("bridge", "Unreal 5.7", onCall: (_, request)
-                => Task.FromResult(FakeEnginePlugin.Error(request, refusal, ResponseErrorKind.Unavailable, ResponseCallTool.NotExecutedStatusCode)));
+            await using var bridge = client.Plugin("bridge", "Engine", onCall: (_, request)
+                => Task.FromResult(FakeEnginePlugin.Error(request, refusal, ResponseErrorKind.Unavailable, refusalStatus)));
             await bridge.StartAsync();
 
             var (status, body) = await client.RestAsync("echo", "{}").WaitAsync(TimeSpan.FromSeconds(30));
             status.ShouldBe(503);
             var error = body!["error"]!.GetValue<string>();
-            error.ShouldStartWith("[plugin_reloading] The engine plugin is connected but still refuses 'echo'");
+            error.ShouldStartWith("[plugin_reloading] The engine plugin is connected but refused 'echo'");
             error.ShouldNotContain("is connected again");
             error.ShouldEndWith("Plugin: " + refusal); // clients read the plugin's own reason from the end
         }
@@ -437,12 +439,12 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
         [Fact]
         public async Task PluginReplacedAfterTheResendWindow_SaysToRetryNow()
         {
-            await using var host = await NoneAuthMcpHost.StartAsync(null, "plugin-reconnect-wait-seconds=2");
+            await using var host = await NoneAuthMcpHost.StartAsync(null, "plugin-reconnect-wait-seconds=5");
             using var client = new ToolCallClient(host);
             var reload = new Reload(client);
             await using var editor = client.Plugin("editor", "Godot 4.5", onCall: async (plugin, request) =>
             {
-                await Task.Delay(2200); // past the window: not sent again
+                await Task.Delay(5200); // past the window: not sent again
                 reload.Start(plugin, TimeSpan.FromMilliseconds(100));
                 return FakeEnginePlugin.Error(request, "Reloading; the call was not executed.", ResponseErrorKind.Unavailable, ResponseCallTool.NotExecutedStatusCode);
             });
