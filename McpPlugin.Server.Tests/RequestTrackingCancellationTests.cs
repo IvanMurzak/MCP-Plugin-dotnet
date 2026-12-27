@@ -22,8 +22,8 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
 {
     public sealed class RequestTrackingCancellationTests
     {
-        // The guard only ends a real hang. When every pool thread is blocked for longer than the guard, the guard and the timer
-        // under test are both overdue once a thread is free, and the guard can fire first: a few seconds are not enough (DEV-1122).
+        // Only ends a real hang. Keep it long: when the thread pool is blocked for longer than the guard,
+        // the guard can fire before the timer under test (DEV-1122).
         static readonly TimeSpan HangGuard = TimeSpan.FromMinutes(2);
 
         [Theory]
