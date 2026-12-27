@@ -28,9 +28,12 @@ using com.IvanMurzak.McpPlugin.Server.Strategy;
 using com.IvanMurzak.McpPlugin.Server.Tests.OAuth;
 using com.IvanMurzak.McpPlugin.Server.Tools;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using ModelContextProtocol.AspNetCore;
+using ModelContextProtocol.Protocol;
 using Shouldly;
 using Xunit;
 
@@ -256,6 +259,56 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
                 $"round 2: {InstanceA} is no longer selected and must not be routed to");
         }
 
+        /// <summary>
+        /// A session rehydrated by the migration store starts from a request that already carries its session id, so the
+        /// selection of that moment must not be frozen into it: a later selection has to win, in the routing and in the list.
+        /// </summary>
+        [Fact]
+        public async Task ReSelectingAfterRehydration_ReRoutes_AndTheListAgrees()
+        {
+            var migration = new RehydrateEverySession();
+            await using var host = await StartOAuthHostAsync(migration);
+            host.RegisterInstance(InstanceB, "unity", ProjectB, HashB, "MACHINE-B");
+            await Task.Delay(50);
+            host.RegisterInstance(InstanceA, "unity", ProjectA, HashA, "MACHINE-A");
+            host.ResolveWithoutSelection().ShouldBe(InstanceA, "setup precondition: B is routed to only when its selection is honoured");
+
+            using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(120) };
+            var sessionId = await host.InitializeAsync(client);
+            await host.CallToolAsync(client, sessionId, ServerNativeTools.SelectInstance, new { instance_id = InstanceA });
+
+            await host.EvictSessionAsync(sessionId);
+            var select = await host.CallToolAsync(client, sessionId, ServerNativeTools.SelectInstance, new { instance_id = InstanceB });
+            select.IsError.ShouldBeFalse(select.Text);
+            migration.Rehydrations.ShouldBe(1);
+
+            var beforeB = host.LastActiveAt(InstanceB);
+            await host.CallToolAsync(client, sessionId, "any_engine_tool", new { });
+            host.LastActiveAt(InstanceB).ShouldBeGreaterThan(beforeB, "the call must be routed to the instance selected last");
+
+            var list = await host.CallToolAsync(client, sessionId, ServerNativeTools.ListInstances, new { });
+            list.Text.ShouldContain($"routing uses the selected instance {InstanceB}");
+        }
+
+        sealed class RehydrateEverySession : ISessionMigrationHandler
+        {
+            InitializeRequestParams? _initialize;
+
+            public int Rehydrations { get; private set; }
+
+            public ValueTask OnSessionInitializedAsync(HttpContext context, string sessionId, InitializeRequestParams initializeParams, CancellationToken cancellationToken)
+            {
+                _initialize = initializeParams;
+                return default;
+            }
+
+            public ValueTask<InitializeRequestParams?> AllowSessionMigrationAsync(HttpContext context, string sessionId, CancellationToken cancellationToken)
+            {
+                Rehydrations++;
+                return new ValueTask<InitializeRequestParams?>(_initialize);
+            }
+        }
+
         // ───────────────────────────── real loopback oauth host ─────────────────────────────
 
         /// <summary>
@@ -263,7 +316,7 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
         /// replaced with an in-memory key, so no authorization server is contacted. Modelled on
         /// <see cref="AmbientSessionIdOverHttpTests"/>, the cheapest real-session harness in this suite.
         /// </summary>
-        static async Task<OAuthHost> StartOAuthHostAsync()
+        static async Task<OAuthHost> StartOAuthHostAsync(ISessionMigrationHandler? migration = null)
         {
             var port = FreeLoopbackPort();
             const string issuer = "https://as.example";              // never fetched: the JWKS provider is replaced below
@@ -296,6 +349,8 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             // Registered AFTER the production wiring so this singleton is the resolved one.
             builder.Services.AddSingleton<IJwksKeyProvider>(new FakeJwksKeyProvider().Add(Kid, key));
             builder.Services.AddSingleton<IEnrollmentClient>(new TestEnrollment());
+            if (migration != null)
+                builder.Services.AddSingleton(migration);
 
             var app = builder.Build();
             app.Urls.Add($"http://127.0.0.1:{port}");
@@ -358,6 +413,14 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
                     new PluginInstanceMetadata(instanceId, engine, projectName, projectPathHash, machineName),
                     connectionId: "conn-" + instanceId,
                     logger: NullLogger.Instance);
+            }
+
+            /// <summary>Drops the session from the MCP SDK, as its idle timeout does.</summary>
+            public async Task EvictSessionAsync(string sessionId)
+            {
+                var eviction = _app.Services.GetRequiredService<IMcpSdkSessionEvictor>().Evict(sessionId);
+                eviction.Outcome.ShouldBe(SdkEvictionOutcome.Evicted);
+                await eviction.DisposeCompletion;
             }
 
             /// <summary>The instance an unpinned, unselected session of this account resolves to (the MRU rung).</summary>

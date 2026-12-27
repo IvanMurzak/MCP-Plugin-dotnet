@@ -98,6 +98,11 @@ namespace com.IvanMurzak.McpPlugin.Server.Transport
                     // saw SessionId == null and select_engine_instance failed 100% of the time.
                     McpSessionTokenContext.CurrentSessionId = mcpClientSessionId;
 
+                    // Never freeze a selection into the session: the store, keyed by the id above, answers instead. It is null
+                    // here on `initialize`, but the request that rehydrates a session (ISessionMigrationHandler) carries the
+                    // session id, so the middleware has loaded the selection of that moment, which would beat any later one.
+                    McpSessionTokenContext.CurrentSelectedInstanceId = null;
+
                     // ── Client opt-in flags are SESSION-scoped, decided here (a5 ruling) ───────────────
                     // Both `X-McpPlugin-Skill-Meta` and `X-McpPlugin-Internal-Client` are properties of
                     // the SESSION, read from the `initialize` request and fixed for the session's whole
