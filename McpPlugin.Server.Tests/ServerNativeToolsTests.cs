@@ -198,12 +198,12 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
 
         [Theory]
         // inst-A is the most recently active one: routing without an effective selection goes there.
-        [InlineData(null, "inst-B", "inst-B", true)]
-        [InlineData(null, "inst-gone", "inst-A", false)] // no longer connected: routing falls back
-        [InlineData(null, null, "inst-A", false)]
-        [InlineData(PinA, "inst-B", "inst-A", false)] // selected through the unpinned URL of the same session: the pin wins
-        [InlineData(PinB, "inst-B", "inst-B", true)]
-        public async Task List_ReportsTheSelection_ExactlyWhenRoutingUsesIt(string? pin, string? selection, string routed, bool reported)
+        [InlineData(null, "inst-B", "inst-B")]
+        [InlineData(null, "inst-gone", "inst-A")] // no longer connected: routing falls back
+        [InlineData(null, null, "inst-A")]
+        [InlineData(PinA, "inst-B", "inst-A")] // selected through the unpinned URL of the same session: the pin wins
+        [InlineData(PinB, "inst-B", "inst-B")]
+        public async Task List_ReportsTheSelection_ExactlyWhenRoutingUsesIt(string? pin, string? selection, string routed)
         {
             var (tools, registry, selections, _, clock) = NewTools();
             registry.Register(Account, Meta("inst-B", project: "GameB", pathHash: HashB, machine: "PC-2"), "conn-B");
@@ -215,6 +215,7 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             registry.Resolve(Account, pin, selection).Instance!.InstanceId.ShouldBe(routed);
             var lines = Text(await tools.HandleAsync(ServerNativeTools.ListInstances, NoArgs, Ctx(pin: pin))).Split('\n');
 
+            var reported = routed == selection;
             var marked = lines.Where(l => l.EndsWith("(selected)", StringComparison.Ordinal)).ToList();
             marked.Count.ShouldBe(reported ? 1 : 0);
             if (reported)
