@@ -88,10 +88,10 @@ namespace com.IvanMurzak.McpPlugin.Server.Tools
             {
                 return ResponseCallTool.Success(
                     NoInstances(context) + "\n" +
-                    SessionPinDiagnostic(context.ProjectPin, matched: null));
+                    SessionPinDiagnostic(context.ProjectPin, matched: null, selected: null));
             }
 
-            var selected = _selections.Get(context.SessionId);
+            var selected = ActiveSelection(instances, context);
             var lines = instances
                 .OrderByDescending(i => i.LastActiveAt)
                 .Select(i =>
@@ -110,7 +110,18 @@ namespace com.IvanMurzak.McpPlugin.Server.Tools
 
             return ResponseCallTool.Success(
                 "Connected engine instances for your account:\n" + string.Join("\n", lines) + "\n" +
-                SessionPinDiagnostic(context.ProjectPin, matched));
+                SessionPinDiagnostic(context.ProjectPin, matched, selected));
+        }
+
+        /// <summary>
+        /// The id of the session's selected instance when routing really uses it, else null: a selection that is no longer
+        /// connected, or is outside the session's pin, is ignored by <see cref="AccountInstances.ResolveAmong"/>.
+        /// </summary>
+        string? ActiveSelection(IReadOnlyList<PluginInstance> instances, SelectionToolContext context)
+        {
+            var selected = _selections.Get(context.SessionId);
+            var routed = AccountInstances.ResolveAmong(instances, context.ProjectPin, selected).Instance?.InstanceId;
+            return string.Equals(routed, selected, StringComparison.Ordinal) ? selected : null;
         }
 
         /// <summary>
@@ -126,10 +137,11 @@ namespace com.IvanMurzak.McpPlugin.Server.Tools
         /// The T6 "session pin → matched" diagnostic line (+ an actionable hint on no-match). Explains,
         /// in one tool call, WHY a session sees the engine tools it does — the core of B6/B7.
         /// </summary>
-        static string SessionPinDiagnostic(string? sessionPin, IReadOnlyList<PluginInstance>? matched)
+        static string SessionPinDiagnostic(string? sessionPin, IReadOnlyList<PluginInstance>? matched, string? selected)
         {
             if (string.IsNullOrEmpty(sessionPin))
-                return "session pin: none (this session is not pinned to a project; routing uses the single/most-recently-active instance).";
+                return "session pin: none (this session is not pinned to a project; routing uses " +
+                       (selected == null ? "the single/most-recently-active instance)." : $"the selected instance {selected}).");
 
             if (matched == null)
                 return $"session pin: {sessionPin} → matched: none."; // no instances at all: NoInstances already says what to do
