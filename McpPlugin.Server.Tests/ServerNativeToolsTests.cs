@@ -244,7 +244,9 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
 
             text.ShouldContain($"session pin: {PinA}");
             text.ShouldContain("matched: none");
-            text.ShouldContain("select_engine_instance");
+            text.ShouldContain("open that project's editor");
+            // select_engine_instance refuses another project's instance for a pinned session, so it is never advised here.
+            text.ShouldNotContain("select_engine_instance");
         }
 
         [Fact]
