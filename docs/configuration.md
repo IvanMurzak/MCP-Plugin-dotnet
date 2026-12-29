@@ -141,7 +141,7 @@ Your endpoint answers:
 A 2xx answer with `allowed: true` lets the connection proceed; `allowed: false`, a non-2xx answer, a timeout or
 a parse error denies it (unless fail-open). The server waits up to `webhook-timeout`, so keep the endpoint fast.
 
-A denied agent gets a plain 401, and `reason` only goes to the server's log. When the user can lift the denial
+An agent denied with `allowed: false` gets a plain 401, and `reason` only goes to the server's log. When the user can lift the denial
 (accept new terms, for example), add `refusal` to tell them how:
 
 ```json
