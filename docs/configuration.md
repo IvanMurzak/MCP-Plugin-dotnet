@@ -141,6 +141,23 @@ Your endpoint answers:
 A 2xx answer with `allowed: true` lets the connection proceed; `allowed: false`, a non-2xx answer, a timeout or
 a parse error denies it (unless fail-open). The server waits up to `webhook-timeout`, so keep the endpoint fast.
 
+An agent denied with `allowed: false` gets a plain 401, and `reason` only goes to the server's log. When the user can lift the denial
+(accept new terms, for example), add `refusal` to tell them how:
+
+```json
+{ "allowed": false, "reason": "...", "refusal": { "code": "TERMS_NOT_ACCEPTED", "message": "Accept the new terms first: https://example.com/terms", "url": "https://example.com/terms" } }
+```
+
+The agent's client then gets HTTP 451 instead of 401, on the MCP endpoint and on the tool API, with
+`x-should-retry: false`, no `WWW-Authenticate` and this body:
+
+```json
+{ "error": "Accept the new terms first: https://example.com/terms", "code": "TERMS_NOT_ACCEPTED", "url": "https://example.com/terms" }
+```
+
+`code` and `message` are required: without them the denial is a plain 401. `url` is optional and must be http(s), otherwise it is `null`
+in the answer. A refusal is never cached, fail-open does not apply to it, and on a plugin connection it is an ordinary denial.
+
 ## Plugin (`McpPlugin`)
 
 Set these with `McpPluginBuilder.WithConfig(config => ...)` before `Build()`.

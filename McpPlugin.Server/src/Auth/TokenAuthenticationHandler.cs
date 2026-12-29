@@ -52,6 +52,7 @@ namespace com.IvanMurzak.McpPlugin.Server.Auth
         readonly IAuthorizationWebhookService _authorizationWebhookService;
         readonly IOAuthTokenValidator? _oauthValidator;
         bool _authorizationUnavailable;
+        AuthorizationRefusedException? _authorizationRefused;
         readonly OAuthResourceServerConfig? _oauthConfig;
 
         public TokenAuthenticationHandler(
@@ -79,6 +80,22 @@ namespace com.IvanMurzak.McpPlugin.Server.Auth
                 {
                     error = "temporarily_unavailable",
                     error_description = "Authorization service is temporarily unavailable. Retry with the same credentials."
+                });
+                return;
+            }
+
+            if (_authorizationRefused is { } refusal)
+            {
+                // Not a 401: a client answers that by renewing its sign-in, which does not lift the refusal.
+                Response.StatusCode = StatusCodes.Status451UnavailableForLegalReasons;
+                Response.Headers["x-should-retry"] = "false";
+                Response.Headers.CacheControl = "no-store";
+                Response.Headers.Remove("WWW-Authenticate");
+                await Response.WriteAsJsonAsync(new
+                {
+                    error = refusal.Message,
+                    code = refusal.Code,
+                    url = refusal.Url
                 });
                 return;
             }
@@ -189,6 +206,11 @@ namespace com.IvanMurzak.McpPlugin.Server.Auth
             {
                 _authorizationUnavailable = true;
                 Logger.LogWarning(ex, "MCP authorization dependency unavailable; refusing access for retry.");
+                return AuthenticateResult.Fail(ex);
+            }
+            catch (AuthorizationRefusedException ex)
+            {
+                _authorizationRefused = ex;
                 return AuthenticateResult.Fail(ex);
             }
         }

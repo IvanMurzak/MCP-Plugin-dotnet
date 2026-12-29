@@ -60,7 +60,7 @@ namespace com.IvanMurzak.McpPlugin.Server.Webhooks.Services
                 RequestPath = requestPath
             };
 
-            return await SendAuthorizationRequestAsync(request, cancellationToken);
+            return await SendAuthorizationRequestAsync(request, cancellationToken, reportRefusal: true);
         }
 
         public async Task<bool> AuthorizePluginAsync(
@@ -93,7 +93,8 @@ namespace com.IvanMurzak.McpPlugin.Server.Webhooks.Services
 
         async Task<bool> SendAuthorizationRequestAsync(
             AuthorizationRequest request,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            bool reportRefusal = false)
         {
             try
             {
@@ -158,6 +159,8 @@ namespace com.IvanMurzak.McpPlugin.Server.Webhooks.Services
                         request.ConnectionId, request.ClientType, request.RemoteIpAddress,
                         request.UserAgent, request.RequestPath, request.TokenFingerprint,
                         request.ClientName, request.ClientVersion);
+                    if (reportRefusal && ReadRefusal(authResponse.Refusal) is { } refusal)
+                        throw refusal;
                     return false;
                 }
 
@@ -175,6 +178,11 @@ namespace com.IvanMurzak.McpPlugin.Server.Webhooks.Services
             }
             catch (AuthorizationUnavailableException)
             {
+                throw;
+            }
+            catch (AuthorizationRefusedException)
+            {
+                // A definitive answer, not a webhook error: fail-open must not turn it into an allow.
                 throw;
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -198,6 +206,35 @@ namespace com.IvanMurzak.McpPlugin.Server.Webhooks.Services
             if (_options.AuthorizationFailOpen)
                 return true;
             throw new AuthorizationUnavailableException("Authorization webhook is unavailable.");
+        }
+
+        /// <summary>The refusal of a denial, or null when it is absent or has no code or message.</summary>
+        static AuthorizationRefusedException? ReadRefusal(JsonElement? refusal)
+        {
+            if (refusal is not { ValueKind: JsonValueKind.Object } value)
+                return null;
+
+            var code = ReadText(value, "code");
+            var message = ReadText(value, "message");
+            return code == null || message == null
+                ? null
+                : new AuthorizationRefusedException(code, message, ReadText(value, "url"));
+        }
+
+        static string? ReadText(JsonElement value, string name)
+        {
+            if (!value.TryGetProperty(name, out var property) || property.ValueKind != JsonValueKind.String)
+                return null;
+            try
+            {
+                var text = property.GetString();
+                return string.IsNullOrWhiteSpace(text) ? null : text;
+            }
+            catch (InvalidOperationException)
+            {
+                // Not valid UTF-16 (an unpaired surrogate): malformed, not a webhook error that fail-open would allow.
+                return null;
+            }
         }
 
         static string ComputeHmacSha256(string payload, string secret)
