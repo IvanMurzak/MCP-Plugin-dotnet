@@ -168,6 +168,7 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests.Webhooks
         [InlineData("{\"code\":\"NO_MESSAGE\",\"url\":\"https://example.com\"}")]
         [InlineData("{\"code\":\" \",\"message\":\"blank code\"}")]
         [InlineData("{\"code\":5,\"message\":\"code is no text\"}")]
+        [InlineData("{\"code\":\"X\",\"message\":\"unpaired surrogate \\ud800\"}")]
         public async Task MalformedRefusal_IsAPlainDenial_AlsoWithFailOpen(string refusal)
         {
             await using var webhook = await WebhookEndpoint.StartAsync();
@@ -182,6 +183,7 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests.Webhooks
         [Theory]
         [InlineData("\"javascript:alert(1)\"")]
         [InlineData("\"/accept\"")]
+        [InlineData("\"https://example.com/\\ud800\"")]
         [InlineData("7")]
         [InlineData("null")]
         public async Task UrlThatIsNotHttp_IsNotPassedOn(string url)

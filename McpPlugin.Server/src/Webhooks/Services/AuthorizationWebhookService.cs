@@ -221,13 +221,21 @@ namespace com.IvanMurzak.McpPlugin.Server.Webhooks.Services
                 : new AuthorizationRefusedException(code, message, ReadText(value, "url"));
         }
 
-        static string? ReadText(JsonElement value, string name) =>
-            value.TryGetProperty(name, out var property)
-                && property.ValueKind == JsonValueKind.String
-                && property.GetString() is { } text
-                && !string.IsNullOrWhiteSpace(text)
-                    ? text
-                    : null;
+        static string? ReadText(JsonElement value, string name)
+        {
+            if (!value.TryGetProperty(name, out var property) || property.ValueKind != JsonValueKind.String)
+                return null;
+            try
+            {
+                var text = property.GetString();
+                return string.IsNullOrWhiteSpace(text) ? null : text;
+            }
+            catch (InvalidOperationException)
+            {
+                // Not valid UTF-16 (an unpaired surrogate): malformed, not a webhook error that fail-open would allow.
+                return null;
+            }
+        }
 
         static string ComputeHmacSha256(string payload, string secret)
         {
