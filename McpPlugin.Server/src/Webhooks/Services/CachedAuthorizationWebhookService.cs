@@ -18,7 +18,7 @@ namespace com.IvanMurzak.McpPlugin.Server.Webhooks.Services
     /// <summary>
     /// Wraps an <see cref="IAuthorizationWebhookService"/> with a short-lived in-memory cache
     /// to avoid redundant webhook calls for the same bearer token within the TTL window.
-    /// Only successful (allowed) results are cached; denials are never cached so that
+    /// Only successful (allowed) results are cached; denials and refusals (exceptions) are never cached so that
     /// a previously-denied client can retry immediately after being granted access.
     /// </summary>
     public class CachedAuthorizationWebhookService : IAuthorizationWebhookService

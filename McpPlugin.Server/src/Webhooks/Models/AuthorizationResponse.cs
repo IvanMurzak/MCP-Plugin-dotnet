@@ -8,6 +8,7 @@
 └────────────────────────────────────────────────────────────────────────┘
 */
 
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace com.IvanMurzak.McpPlugin.Server.Webhooks.Models
@@ -19,5 +20,12 @@ namespace com.IvanMurzak.McpPlugin.Server.Webhooks.Models
 
         [JsonPropertyName("reason")]
         public string? Reason { get; set; }
+
+        /// <summary>
+        /// Optional <c>{"code", "message", "url"}</c> of a denial the user can lift; unlike <see cref="Reason"/> it is
+        /// passed on to the AI agent's client. Raw JSON, so that a malformed value counts as absent.
+        /// </summary>
+        [JsonPropertyName("refusal")]
+        public JsonElement? Refusal { get; set; }
     }
 }
