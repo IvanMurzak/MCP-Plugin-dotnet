@@ -84,7 +84,7 @@ namespace com.IvanMurzak.McpPlugin.Server.Auth
                 return;
             }
 
-            if (_authorizationRefused != null)
+            if (_authorizationRefused is { } refusal)
             {
                 // Not a 401: a client answers that by renewing its sign-in, which does not lift the refusal.
                 Response.StatusCode = StatusCodes.Status451UnavailableForLegalReasons;
@@ -93,9 +93,9 @@ namespace com.IvanMurzak.McpPlugin.Server.Auth
                 Response.Headers.Remove("WWW-Authenticate");
                 await Response.WriteAsJsonAsync(new
                 {
-                    error = _authorizationRefused.Message,
-                    code = _authorizationRefused.Code,
-                    url = _authorizationRefused.Url
+                    error = refusal.Message,
+                    code = refusal.Code,
+                    url = refusal.Url
                 });
                 return;
             }
