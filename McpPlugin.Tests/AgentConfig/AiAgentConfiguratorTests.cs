@@ -34,9 +34,9 @@ namespace com.IvanMurzak.McpPlugin.AgentConfig.Tests
             host: "http://localhost:50000/mcp");
 
         [Fact]
-        public void Registry_Has18Configurators_CustomLast()
+        public void Registry_Has17Configurators_CustomLast()
         {
-            AiAgentConfiguratorRegistry.All.Count.ShouldBe(16); // 15 sorted + Custom
+            AiAgentConfiguratorRegistry.All.Count.ShouldBe(17); // 16 sorted + Custom
             AiAgentConfiguratorRegistry.All.Last().ShouldBeOfType<CustomConfigurator>();
         }
 

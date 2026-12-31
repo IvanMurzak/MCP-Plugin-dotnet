@@ -29,6 +29,7 @@ namespace com.IvanMurzak.McpPlugin.AgentConfig
                 new VisualStudioCodeCopilotConfigurator(),
                 new VisualStudioCopilotConfigurator(),
                 new RiderConfigurator(),
+                new RiderCopilotConfigurator(),
                 new CursorConfigurator(),
                 new GitHubCopilotCliConfigurator(),
                 new GeminiConfigurator(),
