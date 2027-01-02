@@ -135,6 +135,14 @@ namespace com.IvanMurzak.McpPlugin.Common.Utils
         /// <see cref="Consts.MCP.Server.DefaultPluginReconnectWaitSeconds"/>.
         /// </summary>
         public int PluginReconnectWaitSeconds { get; private set; } = Consts.MCP.Server.DefaultPluginReconnectWaitSeconds;
+
+        /// <summary>
+        /// The process the server must not outlive (<c>owner-pid</c> / <c>MCP_PLUGIN_OWNER_PID</c>): the editor
+        /// that started it. When that process is gone the server stops. It must run on the same machine (and
+        /// in the same container) and have started before the server. Null (the default, also for a value that
+        /// is not a positive number) means the server runs until it is stopped.
+        /// </summary>
+        public int? OwnerProcessId { get; private set; }
         public Consts.MCP.Server.TransportMethod ClientTransport { get; private set; }
         public Consts.MCP.Server.AuthOption Authorization { get; private set; } = Consts.MCP.Server.AuthOption.none;
         public string? Token { get; private set; }
@@ -232,6 +240,10 @@ namespace com.IvanMurzak.McpPlugin.Common.Utils
             var envReconnectWait = Environment.GetEnvironmentVariable(Consts.MCP.Server.Env.PluginReconnectWaitSeconds);
             if (envReconnectWait != null && int.TryParse(envReconnectWait, out var parsedEnvReconnectWait) && parsedEnvReconnectWait > 0)
                 PluginReconnectWaitSeconds = parsedEnvReconnectWait;
+
+            var envOwnerPid = Environment.GetEnvironmentVariable(Consts.MCP.Server.Env.OwnerPid);
+            if (envOwnerPid != null && int.TryParse(envOwnerPid, out var parsedEnvOwnerPid) && parsedEnvOwnerPid > 0)
+                OwnerProcessId = parsedEnvOwnerPid;
 
             // --- Client variables ---
 
@@ -349,6 +361,10 @@ namespace com.IvanMurzak.McpPlugin.Common.Utils
             var argReconnectWait = commandLineArgs.GetValueOrDefault(Consts.MCP.Server.Args.PluginReconnectWaitSeconds.TrimStart('-'));
             if (argReconnectWait != null && int.TryParse(argReconnectWait, out var parsedArgReconnectWait) && parsedArgReconnectWait > 0)
                 PluginReconnectWaitSeconds = parsedArgReconnectWait;
+
+            var argOwnerPid = commandLineArgs.GetValueOrDefault(Consts.MCP.Server.Args.OwnerPid.TrimStart('-'));
+            if (argOwnerPid != null && int.TryParse(argOwnerPid, out var parsedArgOwnerPid) && parsedArgOwnerPid > 0)
+                OwnerProcessId = parsedArgOwnerPid;
 
             // --- Client variables ---
 

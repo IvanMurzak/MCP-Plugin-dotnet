@@ -37,8 +37,9 @@ namespace com.IvanMurzak.McpPlugin.ServerLaunch
     {
         /// <summary>
         /// Builds the ordered launch arguments (each a <c>key=value</c> token) for the given server
-        /// configuration. Throws <see cref="ArgumentException"/> when a mode's required credential is
-        /// missing (token mode without a secret; oauth mode without both issuer and public URL) — the
+        /// configuration. In token mode they include the key, which every user of the machine can read from the
+        /// command line: new callers use <see cref="BuildCommand"/>.
+        /// Throws <see cref="ArgumentException"/> when a mode's required credential is missing (token mode without a secret; oauth mode without both issuer and public URL) — the
         /// same fail-closed contract the server's strategy <c>Validate</c> enforces at boot.
         /// </summary>
         /// <param name="port">The MCP server port.</param>
@@ -57,6 +58,61 @@ namespace com.IvanMurzak.McpPlugin.ServerLaunch
             string? authIssuer = null,
             string? publicUrl = null)
         {
+            var args = BuildWithoutToken(port, pluginTimeoutMs, clientTransport, authOption, token, authIssuer, publicUrl);
+            if (authOption == Consts.MCP.Server.AuthOption.token)
+                args.Add($"{Args.Token}={token}");
+            return args;
+        }
+
+        /// <summary>
+        /// Builds the launch of the server with the key outside the command line: the same arguments as
+        /// <see cref="Build"/> except <c>token</c>, which goes to <see cref="ServerLaunchCommand.Environment"/>
+        /// (<see cref="Env.Token"/>, read by every server that has <c>auth=token</c>). Validates like <see cref="Build"/>.
+        /// </summary>
+        /// <param name="port">The MCP server port.</param>
+        /// <param name="pluginTimeoutMs">Plugin connection timeout, milliseconds.</param>
+        /// <param name="clientTransport">stdio or streamableHttp.</param>
+        /// <param name="authOption">The auth mode (none / token / oauth).</param>
+        /// <param name="token">The shared secret; required in <see cref="Consts.MCP.Server.AuthOption.token"/> mode, ignored otherwise.</param>
+        /// <param name="authIssuer">The authorization-server URL; required in <see cref="Consts.MCP.Server.AuthOption.oauth"/> mode.</param>
+        /// <param name="publicUrl">This server's canonical public URL; required in <see cref="Consts.MCP.Server.AuthOption.oauth"/> mode.</param>
+        /// <param name="ownerProcessId">
+        /// The process the server must not outlive, normally the editor: the server stops when it ends. Null
+        /// leaves the server running. Servers that do not know the argument ignore it.
+        /// </param>
+        public static ServerLaunchCommand BuildCommand(
+            int port,
+            int pluginTimeoutMs,
+            Consts.MCP.Server.TransportMethod clientTransport,
+            Consts.MCP.Server.AuthOption authOption,
+            string? token = null,
+            string? authIssuer = null,
+            string? publicUrl = null,
+            int? ownerProcessId = null)
+        {
+            if (ownerProcessId <= 0)
+                throw new ArgumentOutOfRangeException(nameof(ownerProcessId), ownerProcessId, "A process id is a positive number.");
+
+            var args = BuildWithoutToken(port, pluginTimeoutMs, clientTransport, authOption, token, authIssuer, publicUrl);
+            if (ownerProcessId.HasValue)
+                args.Add($"{Args.OwnerPid}={ownerProcessId}");
+
+            var environment = new Dictionary<string, string>();
+            if (authOption == Consts.MCP.Server.AuthOption.token)
+                environment[Env.Token] = token!;
+            return new ServerLaunchCommand(args, environment);
+        }
+
+        /// <summary>The arguments of every mode, validated; <c>token</c> itself is left to the caller.</summary>
+        static List<string> BuildWithoutToken(
+            int port,
+            int pluginTimeoutMs,
+            Consts.MCP.Server.TransportMethod clientTransport,
+            Consts.MCP.Server.AuthOption authOption,
+            string? token,
+            string? authIssuer,
+            string? publicUrl)
+        {
             var args = new List<string>
             {
                 $"{Args.Port}={port}",
@@ -73,7 +129,6 @@ namespace com.IvanMurzak.McpPlugin.ServerLaunch
                 case Consts.MCP.Server.AuthOption.token:
                     if (string.IsNullOrWhiteSpace(token))
                         throw new ArgumentException($"auth={Consts.MCP.Server.AuthOption.token} requires a non-empty token.", nameof(token));
-                    args.Add($"{Args.Token}={token}");
                     break;
 
                 case Consts.MCP.Server.AuthOption.oauth:

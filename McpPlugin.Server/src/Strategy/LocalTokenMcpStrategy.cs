@@ -28,13 +28,13 @@ namespace com.IvanMurzak.McpPlugin.Server.Strategy
     ///   <item><b>Auth config</b> — flags the local-token validation path on
     ///   <see cref="TokenAuthenticationOptions"/> so the streamableHttp MCP endpoint is bearer-gated
     ///   (constant-time compare), never anonymous.</item>
-    ///   <item><b>Hub gate</b> — <c>OnPluginConnected</c> rejects a tokenless or mismatched plugin
-    ///   connection (constant-time compare) before it is registered.</item>
+    ///   <item><b>Hub gate</b> — <see cref="IPluginCredentialGate"/>: the hub closes a tokenless or mismatched
+    ///   plugin connection (constant-time compare) before it is registered.</item>
     /// </list>
     /// A loopback single-project server needs one plugin plus one secret; the multi-tenant token-equality
     /// pairing of the deleted b5 <c>RequiredAuthMcpStrategy</c> is intentionally NOT reintroduced.
     /// </summary>
-    public sealed class LocalTokenMcpStrategy : SingleProjectMcpStrategy
+    public sealed class LocalTokenMcpStrategy : SingleProjectMcpStrategy, IPluginCredentialGate
     {
         // Set once at startup by Validate / ConfigureAuthentication (both run before any connection).
         // volatile so the write is visible to the SignalR threads that read it in OnPluginConnected.
@@ -86,20 +86,23 @@ namespace com.IvanMurzak.McpPlugin.Server.Strategy
             _serverToken = dataArguments.Token;
         }
 
+        string? IPluginCredentialGate.GetPluginRejection(string? token)
+        {
+            if (string.IsNullOrEmpty(token))
+                return "Connection rejected: auth=token mode requires a token but none was provided.";
+            return TokenComparison.FixedTimeEquals(token, _serverToken)
+                ? null
+                : "Connection rejected: the provided token does not match the server token.";
+        }
+
         public override void OnPluginConnected(Type hubType, string connectionId, string? token, ClientRole? declaredRole,
             ILogger logger, Action<string, string?> disconnectClient)
         {
-            if (string.IsNullOrEmpty(token))
+            // The hub asks the gate first and closes a refused connection; this covers any other caller.
+            if (((IPluginCredentialGate)this).GetPluginRejection(token) is { } rejection)
             {
-                logger.LogWarning("auth=token mode: plugin connected without a token, disconnecting {ConnectionId}.", connectionId);
-                disconnectClient(connectionId, "Connection rejected: auth=token mode requires a token but none was provided.");
-                return;
-            }
-
-            if (!TokenComparison.FixedTimeEquals(token, _serverToken))
-            {
-                logger.LogWarning("auth=token mode: plugin token does not match the server token, disconnecting {ConnectionId}.", connectionId);
-                disconnectClient(connectionId, "Connection rejected: the provided token does not match the server token.");
+                logger.LogWarning("auth=token mode: disconnecting {ConnectionId}. {Reason}", connectionId, rejection);
+                disconnectClient(connectionId, rejection);
                 return;
             }
 

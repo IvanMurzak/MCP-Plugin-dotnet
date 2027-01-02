@@ -31,7 +31,7 @@ namespace com.IvanMurzak.McpPlugin.Server
         protected readonly CompositeDisposable _disposables = new();
         protected readonly string _guid = Guid.NewGuid().ToString();
         /// <summary>
-        /// Set to true if the connection is rejected by the authorization webhook.
+        /// Set to true if the connection is rejected, by the authorization webhook or by the auth mode.
         /// This flag prevents subsequent connection setup from executing after Context.Abort() is called.
         /// Marked volatile to ensure visibility across threads. It lives on this hub instance only:
         /// SignalR creates a hub per call, so a later call (the disconnect) reads
@@ -41,20 +41,16 @@ namespace com.IvanMurzak.McpPlugin.Server
         /// </summary>
         protected volatile bool _connectionRejected = false;
 
-        static readonly object ConnectionRejectedItemKey = new();
-
         /// <summary>Marks this connection rejected, for this hub instance and every later call on the connection.</summary>
         private protected void RejectConnection()
         {
             _connectionRejected = true;
-            var items = Context?.Items;
-            if (items != null)
-                items[ConnectionRejectedItemKey] = true;
+            HubConnectionGate.Reject(Context);
         }
 
         /// <summary>Whether this connection was rejected, by this hub instance or an earlier call on the connection.</summary>
         private protected bool ConnectionRejected
-            => _connectionRejected || (Context?.Items?.ContainsKey(ConnectionRejectedItemKey) ?? false);
+            => _connectionRejected || HubConnectionGate.IsRejected(Context);
 
         /// <summary>
         /// How long a denied connection stays open after <c>ForceDisconnect</c> is sent, so the frame
@@ -116,41 +112,17 @@ namespace com.IvanMurzak.McpPlugin.Server
 
             if (!allowed)
             {
-                RejectConnection();
                 _logger.LogDebug("{guid} MCP Plugin connection rejected by authorization webhook. ConnectionId: {connectionId}, RemoteIp: {remoteIpAddress}, UserAgent: {userAgent}, RequestPath: {requestPath}.",
                     _guid, Context.ConnectionId, remoteIpAddress, userAgent, requestPath);
 
-                // Notify the client about the rejection reason before closing.
-                // This allows the client to take specific action (e.g. clear cached tokens).
-                try
-                {
-                    await Clients.Caller.ForceDisconnect("Authorization failed. Token may be missing, invalid, or revoked.");
+                await DenyConnectionAsync("Authorization failed. Token may be missing, invalid, or revoked.");
+                return;
+            }
 
-                    // The send completes once the message is queued, not once it is on the wire, and
-                    // Context.Abort() drops whatever is still queued: in production the client often saw
-                    // only a bare close. A client treats a close WITHOUT ForceDisconnect as transient and
-                    // retries, so give the frame a short, bounded time to flush. The wait ends early when
-                    // the client, having handled ForceDisconnect, closes the connection itself.
-                    await Task.Delay(ForceDisconnectFlushTime, Context.ConnectionAborted);
-                }
-                catch (OperationCanceledException) when (Context.ConnectionAborted.IsCancellationRequested)
-                {
-                    // The client closed first: the frame was delivered (or the connection is gone).
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogDebug(ex,
-                        "{guid} Failed to send ForceDisconnect notification for rejected connection. ConnectionId: {connectionId}.",
-                        _guid, Context.ConnectionId);
-                }
-
-                // Context.Abort() signals SignalR to tear down the connection.
-                // However, the rest of OnConnectedAsync (and overrides in derived classes)
-                // may still execute before SignalR processes the abort. ConnectionRejected
-                // acts as a guard so derived hubs can skip their post-connection logic.
-                // SignalR will eventually invoke OnDisconnectedAsync — derived classes should
-                // also check ConnectionRejected there to skip cleanup for never-established connections.
-                Context.Abort();
+            if (_strategy is IPluginCredentialGate gate && gate.GetPluginRejection(token) is { } rejection)
+            {
+                _logger.LogWarning("auth={auth}: plugin connection {connectionId} refused. {reason}", _strategy.AuthOption, Context.ConnectionId, rejection);
+                await DenyConnectionAsync(rejection);
                 return;
             }
 
@@ -176,6 +148,47 @@ namespace com.IvanMurzak.McpPlugin.Server
             _logger.LogDebug("{guid} MCP Plugin connected. ConnectionId: {connectionId}, Token: {hasToken}.",
                 _guid, Context.ConnectionId, !string.IsNullOrEmpty(token) ? "present" : "absent");
             await base.OnConnectedAsync();
+        }
+
+        /// <summary>
+        /// Refuses this connection for good: tells the client why, then closes the connection whether or not
+        /// the client reacts. None of its hub methods run (<see cref="HubConnectionGateFilter"/>).
+        /// </summary>
+        async Task DenyConnectionAsync(string reason)
+        {
+            RejectConnection();
+
+            // Notify the client about the rejection reason before closing.
+            // This allows the client to take specific action (e.g. clear cached tokens).
+            try
+            {
+                await Clients.Caller.ForceDisconnect(reason);
+
+                // The send completes once the message is queued, not once it is on the wire, and
+                // Context.Abort() drops whatever is still queued: in production the client often saw
+                // only a bare close. A client treats a close WITHOUT ForceDisconnect as transient and
+                // retries, so give the frame a short, bounded time to flush. The wait ends early when
+                // the client, having handled ForceDisconnect, closes the connection itself.
+                await Task.Delay(ForceDisconnectFlushTime, Context.ConnectionAborted);
+            }
+            catch (OperationCanceledException) when (Context.ConnectionAborted.IsCancellationRequested)
+            {
+                // The client closed first: the frame was delivered (or the connection is gone).
+            }
+            catch (Exception ex)
+            {
+                _logger.LogDebug(ex,
+                    "{guid} Failed to send ForceDisconnect notification for rejected connection. ConnectionId: {connectionId}.",
+                    _guid, Context.ConnectionId);
+            }
+
+            // Context.Abort() signals SignalR to tear down the connection.
+            // However, the rest of OnConnectedAsync (and overrides in derived classes)
+            // may still execute before SignalR processes the abort. ConnectionRejected
+            // acts as a guard so derived hubs can skip their post-connection logic.
+            // SignalR will eventually invoke OnDisconnectedAsync — derived classes should
+            // also check ConnectionRejected there to skip cleanup for never-established connections.
+            Context.Abort();
         }
 
         public override Task OnDisconnectedAsync(Exception? exception)

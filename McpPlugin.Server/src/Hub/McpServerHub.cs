@@ -99,7 +99,9 @@ namespace com.IvanMurzak.McpPlugin.Server
         /// <c>sub</c>) — never from unauthenticated input — so an instance can never be registered
         /// under a spoofed account. Instance metadata is read from the hub-connection query (the b7
         /// wire format); when absent, a synthetic single-instance registration keeps the common case
-        /// routable. A token that fails validation is left unregistered (unroutable), not trusted.
+        /// routable. A connection without a valid token is not trusted: it is left open but unregistered
+        /// (unroutable), and its calls change nothing (<see cref="HubConnectionGate"/>). It is not closed, because clients answer a denial
+        /// by refreshing their credential and reconnecting at once, a loop when the new one is refused as well.
         /// </summary>
         async Task TryRegisterOAuthInstanceAsync()
         {
@@ -114,6 +116,7 @@ namespace com.IvanMurzak.McpPlugin.Server
             {
                 _logger.LogWarning("{guid} oauth plugin connection without a validatable token — not registered (unroutable). ConnectionId: {connectionId}.",
                     _guid, Context.ConnectionId);
+                HubConnectionGate.RestrictToReading(Context);
                 return;
             }
 
@@ -143,6 +146,7 @@ namespace com.IvanMurzak.McpPlugin.Server
             {
                 _logger.LogWarning("{guid} oauth plugin token rejected ({reason}) — not registered (unroutable). ConnectionId: {connectionId}.",
                     _guid, validation.FailureReason ?? "no subject", Context.ConnectionId);
+                HubConnectionGate.RestrictToReading(Context);
                 return;
             }
 
@@ -394,6 +398,9 @@ namespace com.IvanMurzak.McpPlugin.Server
                 {
                     _logger.LogInformation("Version handshake successful. Plugin: {pluginVersion}, API: {apiVersion}, Environment: {environment}",
                         request.PluginVersion, request.ApiVersion, request.Environment);
+
+                    if (HubConnectionGate.IsReadOnly(Context))
+                        return Task.FromResult(response); // answered, but not recorded as a plugin
 
                     // Which argument checks this plugin gets (McpPlugin 8.14.0+ reports its version); recorded before
                     // the classification, which makes the connection routable.

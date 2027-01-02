@@ -54,8 +54,8 @@ namespace com.IvanMurzak.McpPlugin.DemoWebApp
                 };
 
                 consoleWriteLine("Location: " + Environment.CurrentDirectory);
-                consoleWriteLine($"Launch arguments: {string.Join(" ", args)}");
-                consoleWriteLine($"Parsed arguments: {dataArguments.ToPrettyJson()}");
+                // Chosen values only: the arguments and the environment may hold the key.
+                consoleWriteLine($"Port: {dataArguments.Port}, transport: {dataArguments.ClientTransport}, auth: {dataArguments.Authorization}");
 
                 // stdio same-project concurrency contract (mcp-authorize b5, design 03 Flow D):
                 // the FIRST spawn owns the derived per-project port; a LATER spawn for the same
