@@ -76,13 +76,49 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             using var running = new OwnerProcess(child.Id);
             using var self = new OwnerProcess(Environment.ProcessId);
             self.IsGone().ShouldBeFalse();
-            if (!OperatingSystem.IsLinux()) // there it is seen to be younger than this process, see the next test
+            if (!OperatingSystem.IsLinux()) // there it is seen to be younger than this process, see the next tests
                 running.IsGone().ShouldBeFalse();
 
             Kill(child);
 
             running.IsGone().ShouldBeTrue();
             new OwnerProcess(child.Id).IsGone().ShouldBeTrue("an owner gone before the first look is gone");
+        }
+
+        [Theory]
+        [InlineData("S", 100, false)]
+        [InlineData("Z", 100, true)]
+        [InlineData("S", 101, true)] // another process has the id now
+        public void LinuxProcess_SeenRunning_IsLookedAtAgain(string laterState, int laterStart, bool gone)
+        {
+            var (state, start) = ("S", 100);
+            using var owner = new OwnerProcess(77, (string pid, out LinuxProcessStat stat)
+                => LinuxProcessStat.TryParse(pid == "self" ? StatText("S", 1, 200) : StatText(state, 1, start), out stat));
+            owner.IsGoneOnLinux().ShouldBeFalse();
+            owner.IsGoneOnLinux().ShouldBeFalse();
+
+            (state, start) = (laterState, laterStart);
+
+            owner.IsGoneOnLinux().ShouldBe(gone);
+        }
+
+        [Fact]
+        public void LinuxProcess_SeenRunning_ThenKilled_IsGone()
+        {
+            if (!OperatingSystem.IsLinux())
+                return;
+            using var child = StartSleeper();
+            // The real stat of the child, and a server that started after it.
+            using var owner = new OwnerProcess(child.Id, (string pid, out LinuxProcessStat stat)
+                => pid == "self"
+                    ? LinuxProcessStat.TryParse(StatText("S", 1, long.MaxValue), out stat)
+                    : LinuxProcessStat.TryRead(pid, out stat));
+            var goneWhileRunning = owner.IsGone();
+
+            Kill(child);
+
+            goneWhileRunning.ShouldBeFalse();
+            owner.IsGone().ShouldBeTrue();
         }
 
         [Fact]
@@ -119,9 +155,7 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
         [InlineData("X", 1, true)]
         public void LinuxStat_TellsAnEndedProcess(string state, int threads, bool ended)
         {
-            var text = $"77 (a ) Z (b) {state} 1 77 77 0 -1 4194560 1 2 3 4 5 6 7 8 20 0 {threads} 0 123456 1000 20 18446744073709551615 0\n";
-
-            LinuxProcessStat.TryParse(text, out var stat).ShouldBeTrue();
+            LinuxProcessStat.TryParse(StatText(state, threads, 123456), out var stat).ShouldBeTrue();
 
             stat.HasEnded.ShouldBe(ended);
             stat.StartTicks.ShouldBe(123456UL);
@@ -190,6 +224,9 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             using var registration = signal.Register(() => reached.TrySetResult(true));
             await reached.Task.WaitAsync(Soon);
         }
+
+        static string StatText(string state, int threads, long startTicks)
+            => $"77 (a ) Z (b) {state} 1 77 77 0 -1 4194560 1 2 3 4 5 6 7 8 20 0 {threads} 0 {startTicks} 1000 20 18446744073709551615 0\n";
 
         static Process StartSleeper()
             => Process.Start(OperatingSystem.IsWindows()

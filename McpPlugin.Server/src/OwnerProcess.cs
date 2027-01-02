@@ -23,15 +23,21 @@ namespace com.IvanMurzak.McpPlugin.Server
     /// </summary>
     internal sealed class OwnerProcess : IDisposable
     {
+        internal delegate bool StatReader(string pid, out LinuxProcessStat stat);
+
         readonly int _pid;
+        readonly StatReader _readStat;
         /// <summary>Linux: start time in clock ticks since boot. Exact and unaffected by clock changes, so it identifies the process.</summary>
         ulong? _startTicks;
         /// <summary>Elsewhere: kept between checks. On Windows it holds a handle, so that the id is not reused meanwhile.</summary>
         Process? _process;
 
-        public OwnerProcess(int pid)
+        /// <param name="pid">The process to look at.</param>
+        /// <param name="readStat">Linux: reads the stat of a process id or of "self"; tests replace it.</param>
+        public OwnerProcess(int pid, StatReader? readStat = null)
         {
             _pid = pid;
+            _readStat = readStat ?? LinuxProcessStat.TryRead;
         }
 
         public bool IsGone()
@@ -46,16 +52,16 @@ namespace com.IvanMurzak.McpPlugin.Server
             }
         }
 
-        bool IsGoneOnLinux()
+        internal bool IsGoneOnLinux()
         {
             // No stat is no proof: /proc may hide the processes of other users.
-            if (!LinuxProcessStat.TryRead(_pid.ToString(CultureInfo.InvariantCulture), out var stat))
+            if (!_readStat(_pid.ToString(CultureInfo.InvariantCulture), out var stat))
                 return !Exists();
             if (stat.HasEnded)
                 return true;
 
             // First look: a process that started after this server took over the id of an owner that is gone.
-            if (_startTicks == null && LinuxProcessStat.TryRead("self", out var self) && stat.StartTicks > self.StartTicks)
+            if (_startTicks == null && _readStat("self", out var self) && stat.StartTicks > self.StartTicks)
                 return true;
             _startTicks ??= stat.StartTicks;
             return stat.StartTicks != _startTicks;

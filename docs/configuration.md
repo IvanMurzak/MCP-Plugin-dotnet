@@ -46,7 +46,8 @@ Details:
 - **`idle-timeout-seconds`** never evicts a session with an in-flight request or an open SSE stream;
   **`max-idle-session-count`** prunes the least recently active idle sessions first.
 - **`owner-pid`**: when that process is gone, however it ended, the server stops within about a second, or after
-  10 s at most if open connections hold it. Unset, or not a positive number: the server runs until it is stopped. The
+  10 s at most if open connections hold it. Unset: the server runs until it is stopped. A value
+  that is not a positive number is ignored, so the variable still counts when only the argument is invalid. The
   process must have started before the server and be visible to it, so do not set it for a server in a container.
   When the server cannot tell whether the process still runs, it keeps running (on macOS also while the parent of the
   ended process has not collected it).
@@ -56,7 +57,9 @@ Details:
   plugin must not set for its own process. `ServerLaunchArguments.Build` still puts the secret in the arguments.
 - **Plugin connections without a valid credential**: with `auth=token` the server tells the plugin why and closes the
   connection; none of its calls run. With `auth=oauth` the connection stays open, so that the plugin can wait for its
-  user to sign in, but it belongs to no account: agents never reach it and its calls change nothing.
+  user to sign in, but it belongs to no account: agents never reach it and its calls change nothing. Two cases close
+  it in `oauth` too: the authorization webhook, when one is set, denies it, or the credential cannot be checked now
+  (then the plugin may retry).
 - **`auth`**: `none` is anonymous (local dev, CI), `token` is one shared secret for a loopback single-project
   server, `oauth` is an OAuth 2.1 resource server. `token`, `auth-issuer` and `public-url` are required by their
   modes. The legacy `authorization` / `MCP_AUTHORIZATION` names still parse, and the deprecated value `required`

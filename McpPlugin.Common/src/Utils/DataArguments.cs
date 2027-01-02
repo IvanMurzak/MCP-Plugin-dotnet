@@ -139,8 +139,8 @@ namespace com.IvanMurzak.McpPlugin.Common.Utils
         /// <summary>
         /// The process the server must not outlive (<c>owner-pid</c> / <c>MCP_PLUGIN_OWNER_PID</c>): the editor
         /// that started it. When that process is gone the server stops. It must run on the same machine (and
-        /// in the same container) and have started before the server. Null (the default, also for a value that
-        /// is not a positive number) means the server runs until it is stopped.
+        /// in the same container) and have started before the server. Null (the default) means the
+        /// server runs until it is stopped. A value that is not a positive number is ignored.
         /// </summary>
         public int? OwnerProcessId { get; private set; }
         public Consts.MCP.Server.TransportMethod ClientTransport { get; private set; }
