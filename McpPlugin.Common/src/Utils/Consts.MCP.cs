@@ -76,6 +76,9 @@ namespace com.IvanMurzak.McpPlugin.Common
                     public const string PluginReconnectGraceSeconds = "plugin-reconnect-grace-seconds";
                     public const string PluginReconnectWaitSeconds = "plugin-reconnect-wait-seconds";
 
+                    // The process the server must not outlive. See DataArguments.OwnerProcessId.
+                    public const string OwnerPid = "owner-pid";
+
                     // OAuth resource-server arguments (mcp-authorize b2).
                     // <c>auth</c> is the target-state name for <c>authorization</c> ({none|oauth});
                     // the legacy <c>authorization</c> arg is retained until the legacy surface is
@@ -142,6 +145,8 @@ namespace com.IvanMurzak.McpPlugin.Common
                     public const string MaxIdleSessionCount = "MCP_PLUGIN_MAX_IDLE_SESSION_COUNT";
                     public const string PluginReconnectGraceSeconds = "MCP_PLUGIN_RECONNECT_GRACE_SECONDS";
                     public const string PluginReconnectWaitSeconds = "MCP_PLUGIN_RECONNECT_WAIT_SECONDS";
+
+                    public const string OwnerPid = "MCP_PLUGIN_OWNER_PID";
 
                     // OAuth resource-server environment variables (mcp-authorize b2).
                     public const string Auth = "MCP_AUTH";

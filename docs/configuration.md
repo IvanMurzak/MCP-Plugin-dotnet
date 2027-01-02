@@ -26,8 +26,9 @@ Transport and auth modes in depth: [architecture-transport-auth.md](architecture
 | `plugin-reconnect-grace-seconds`<br>`MCP_PLUGIN_RECONNECT_GRACE_SECONDS` | `300` | How long a gone plugin's catalog is remembered |
 | `idle-timeout-seconds`<br>`MCP_PLUGIN_IDLE_TIMEOUT_SECONDS` | `600` | Idle MCP session eviction (HTTP only) |
 | `max-idle-session-count`<br>`MCP_PLUGIN_MAX_IDLE_SESSION_COUNT` | `1000` | Ceiling on idle MCP sessions (HTTP only) |
+| `owner-pid`<br>`MCP_PLUGIN_OWNER_PID` |  | Process the server stops with (usually the editor) |
 | `auth`<br>`MCP_AUTH` | `none` | `none`, `token` or `oauth` |
-| `token`<br>`MCP_PLUGIN_TOKEN` |  | Shared secret for `auth=token` |
+| `token`<br>`MCP_PLUGIN_TOKEN` |  | Shared secret for `auth=token`; prefer the variable |
 | `auth-issuer`<br>`MCP_AUTH_ISSUER` |  | Authorization server URL for `auth=oauth` |
 | `public-url`<br>`MCP_PUBLIC_URL` |  | Public URL (token audience) for `auth=oauth` |
 
@@ -44,6 +45,21 @@ Details:
 - **`plugin-reconnect-grace-seconds`** lets an agent listing during a reload still see the catalog. `0` disables it.
 - **`idle-timeout-seconds`** never evicts a session with an in-flight request or an open SSE stream;
   **`max-idle-session-count`** prunes the least recently active idle sessions first.
+- **`owner-pid`**: when that process is gone, however it ended, the server stops within about a second, or after
+  10 s at most if open connections hold it. Unset: the server runs until it is stopped. A value
+  that is not a positive number is ignored, so the variable still counts when only the argument is invalid. The
+  process must have started before the server and be visible to it, so do not set it for a server in a container.
+  When the server cannot tell whether the process still runs, it keeps running (on macOS also while the parent of the
+  ended process has not collected it).
+- **`token`**: a command line is readable by every user of the machine, so pass the secret as `MCP_PLUGIN_TOKEN`.
+  A plugin that starts the server gets both parts from `ServerLaunchArguments.BuildCommand(...)`: the arguments
+  without the secret, and the environment for the server process (`ApplyEnvironment(ProcessStartInfo)`), which the
+  plugin must not set for its own process. `ServerLaunchArguments.Build` still puts the secret in the arguments.
+- **Plugin connections without a valid credential**: with `auth=token` the server tells the plugin why and closes the
+  connection; none of its calls run. With `auth=oauth` the connection stays open, so that the plugin can wait for its
+  user to sign in, but it belongs to no account: agents never reach it and its calls change nothing. Two cases close
+  it in `oauth` too: the authorization webhook, when one is set, denies it, or the credential cannot be checked now
+  (then the plugin may retry).
 - **`auth`**: `none` is anonymous (local dev, CI), `token` is one shared secret for a loopback single-project
   server, `oauth` is an OAuth 2.1 resource server. `token`, `auth-issuer` and `public-url` are required by their
   modes. The legacy `authorization` / `MCP_AUTHORIZATION` names still parse, and the deprecated value `required`

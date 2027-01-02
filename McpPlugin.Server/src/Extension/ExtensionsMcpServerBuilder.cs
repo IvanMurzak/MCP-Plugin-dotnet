@@ -82,7 +82,11 @@ namespace com.IvanMurzak.McpPlugin.Server
             };
 
             mcpServerBuilder.Services
-                .AddSignalR(signalRConfigure)
+                .AddSignalR(options =>
+                {
+                    signalRConfigure(options);
+                    options.AddFilter(new HubConnectionGateFilter());
+                })
                 .AddJsonProtocol(options => SignalR_JsonConfiguration.ConfigureJsonSerializer(reflector, options));
 
             mcpServerBuilder.Services.AddSingleton<IDataArguments>(dataArguments);
@@ -227,6 +231,10 @@ namespace com.IvanMurzak.McpPlugin.Server
                 sp.GetService<ILogger<McpSessionReaper>>()));
             mcpServerBuilder.Services.AddSingleton<McpGracefulShutdownService>();
             mcpServerBuilder.Services.AddHostedService(sp => sp.GetRequiredService<McpGracefulShutdownService>());
+
+            if (dataArguments.OwnerProcessId is int ownerPid)
+                mcpServerBuilder.Services.AddHostedService(sp => new OwnerProcessWatcher(
+                    ownerPid, sp.GetRequiredService<IHostApplicationLifetime>(), sp.GetService<ILogger<OwnerProcessWatcher>>()));
 
             // Remembered plugin lists across a plugin reconnect (plugin-reconnect-grace-seconds).
             // Registered in every mode: with the grace at 0 it still makes list requests answer at once
