@@ -28,6 +28,7 @@ namespace com.IvanMurzak.McpPlugin
 {
     public class McpToolManager : IToolManager
     {
+        private readonly ToolFailureLog _failureLog = new ToolFailureLog();
         protected readonly ILogger _logger;
         protected readonly Reflector _reflector;
         protected readonly CompositeDisposable _disposables = new();
@@ -200,12 +201,13 @@ namespace com.IvanMurzak.McpPlugin
 
                 // ConfigureAwait(true): keeps the previous behaviour for a host that calls this directly from its (engine) main thread,
                 // where the result processing after host code may need that thread. Hub calls arrive without a context.
+                using var logScope = new ManagedToolLogScope(runner, data.RequestID);
                 var result = await runner.Run(data.RequestID, data.Arguments, cancellationToken).ConfigureAwait(true);
                 if (result == null)
                     return ResponseData<ResponseCallTool>.Error(data.RequestID, $"Tool '{data.Name}' returned null result.", ResponseErrorKind.Internal)
                         .Log(_logger);
 
-                result.Log(_logger);
+                _failureLog.Write(_logger, data.Name, result, logScope.Exception);
 
                 return result.Pack(data.RequestID);
             }
@@ -296,6 +298,7 @@ namespace com.IvanMurzak.McpPlugin
 
         public void Dispose()
         {
+            _failureLog.Flush(_logger);
             _disposables.Dispose();
             _tools.Clear();
         }
