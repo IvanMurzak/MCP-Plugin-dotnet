@@ -395,7 +395,8 @@ namespace com.IvanMurzak.McpPlugin
                 : thrown is ToolUnavailableException
                     ? ResponseCallTool.Error(errorMessage, ResponseErrorKind.Unavailable, ToolUnavailableException.StatusCodeOf(thrown))
                     : ResponseCallTool.Unprocessable(errorMessage);
-            _logger?.Log(response.ErrorKind.FailureLogLevel(), ex, $"{errorMessage}\n{ex.StackTrace}");
+            if (!ManagedToolLogScope.Capture(this, requestId, ex))
+                _logger?.Log(response.ErrorKind.FailureLogLevel(), ex, $"{errorMessage}\n{ex.StackTrace}");
             return response.SetRequestID(requestId);
         }
 
@@ -405,7 +406,8 @@ namespace com.IvanMurzak.McpPlugin
         /// </summary>
         private ResponseCallTool Refused(string requestId, string errorMessage, ResponseErrorKind errorKind, Exception? ex = null)
         {
-            _logger?.Log(errorKind.FailureLogLevel(), ex, errorMessage);
+            if (!ManagedToolLogScope.Capture(this, requestId, ex))
+                _logger?.Log(errorKind.FailureLogLevel(), ex, errorMessage);
             return ResponseCallTool
                 .Error(errorMessage, errorKind)
                 .SetRequestID(requestId);

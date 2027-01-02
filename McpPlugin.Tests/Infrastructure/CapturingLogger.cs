@@ -19,7 +19,12 @@ namespace com.IvanMurzak.McpPlugin.Tests.Infrastructure
     /// <summary>A thread-safe <see cref="ILogger"/> that records every formatted entry, for log assertions.</summary>
     public sealed class CapturingLogger : ILogger
     {
-        readonly List<(LogLevel Level, string Message)> _entries = new List<(LogLevel, string)>();
+        readonly List<(LogLevel Level, string Message, Exception? Exception)> _entries = new List<(LogLevel, string, Exception?)>();
+
+        public IReadOnlyList<Exception> Exceptions
+        {
+            get { lock (_entries) return _entries.Where(e => e.Exception != null).Select(e => e.Exception!).ToList(); }
+        }
 
         /// <summary>Every warning message logged so far, in order.</summary>
         public IReadOnlyList<string> Warnings
@@ -38,7 +43,7 @@ namespace com.IvanMurzak.McpPlugin.Tests.Infrastructure
         public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
         {
             lock (_entries)
-                _entries.Add((logLevel, formatter(state, exception)));
+                _entries.Add((logLevel, formatter(state, exception), exception));
         }
 
         sealed class NullScope : IDisposable
