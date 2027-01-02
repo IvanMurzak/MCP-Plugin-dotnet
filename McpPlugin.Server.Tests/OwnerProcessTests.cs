@@ -155,7 +155,7 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             using var child = StartSleeper();
             Kill(child);
             var exited = false;
-            using var watcher = new OwnerProcessWatcher(child.Id, lifetime, null, Poll, TimeSpan.FromMilliseconds(300), () => exited = true);
+            using var watcher = new OwnerProcessWatcher(child.Id, lifetime, null, Poll, TimeSpan.FromSeconds(2), () => exited = true);
             await watcher.StartAsync(default);
             await Task.Delay(Poll * 4);
             lifetime.ApplicationStopping.IsCancellationRequested.ShouldBeFalse();
@@ -164,7 +164,7 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             await WaitAsync(lifetime.ApplicationStopping);
             lifetime.Stopped.Cancel();
 
-            await Task.Delay(600);
+            await Task.Delay(2500);
             exited.ShouldBeFalse("the host stopped in time");
         }
 

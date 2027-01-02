@@ -62,8 +62,8 @@ namespace com.IvanMurzak.McpPlugin.Server
     }
 
     /// <summary>
-    /// Runs no hub method the connection has no access to. <c>Context.Abort()</c> alone does not
-    /// guarantee that: a call the client sent together with the handshake is already buffered.
+    /// Runs no hub method the connection has no access to. Nothing says that
+    /// <c>Context.Abort()</c> alone drops a call the client sent together with the handshake.
     /// </summary>
     internal sealed class HubConnectionGateFilter : IHubFilter
     {
@@ -75,7 +75,7 @@ namespace com.IvanMurzak.McpPlugin.Server
                 return next(invocationContext);
 
             // An empty answer, not an exception: SignalR logs every exception as an error, which would let any
-            // stranger fill the log.
+            // stranger fill the log, and a plugin sends a tool result whose delivery failed again and again.
             invocationContext.ServiceProvider.GetService<ILogger<HubConnectionGateFilter>>()?.LogDebug(
                 "Hub method {method} not run: connection {connectionId} is not authorized.",
                 invocationContext.HubMethodName, invocationContext.Context.ConnectionId);

@@ -48,7 +48,8 @@ Details:
 - **`owner-pid`**: when that process is gone, however it ended, the server stops within about a second, or after
   10 s at most if open connections hold it. Unset, or not a positive number: the server runs until it is stopped. The
   process must have started before the server and be visible to it, so do not set it for a server in a container.
-  When the server cannot tell whether the process still runs, it keeps running.
+  When the server cannot tell whether the process still runs, it keeps running (on macOS also while the parent of the
+  ended process has not collected it).
 - **`token`**: a command line is readable by every user of the machine, so pass the secret as `MCP_PLUGIN_TOKEN`.
   A plugin that starts the server gets both parts from `ServerLaunchArguments.BuildCommand(...)`: the arguments
   without the secret, and the environment for the server process (`ApplyEnvironment(ProcessStartInfo)`), which the

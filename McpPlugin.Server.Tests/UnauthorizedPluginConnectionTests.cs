@@ -10,12 +10,15 @@
 
 #nullable enable
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using com.IvanMurzak.McpPlugin.Common.Hub.Client;
 using com.IvanMurzak.McpPlugin.Server.Auth;
 using com.IvanMurzak.McpPlugin.Server.Tests.Infrastructure;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.DependencyInjection;
+using Moq;
 using R3;
 using Shouldly;
 using Xunit;
@@ -69,6 +72,30 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             client.ClosedByServer.ShouldBeFalse();
             client.MethodsRun.ShouldBe(AllMethods, ignoreOrder: true);
             toolUpdates.ShouldBe(1);
+        }
+
+        /// <summary>The gate itself, without the close that normally comes first.</summary>
+        [Theory]
+        [InlineData(nameof(HubAccess.Full), true, true)]
+        [InlineData(nameof(HubAccess.WithoutAccount), true, false)]
+        [InlineData(nameof(HubAccess.Rejected), false, false)]
+        public async Task Filter_RunsWhatTheAccessAllows(string access, bool handshakeRuns, bool notificationRuns)
+        {
+            var context = new Mock<HubCallerContext>();
+            context.Setup(c => c.Items).Returns(new Dictionary<object, object?>());
+            HubConnectionGate.SetAccess(context.Object, Enum.Parse<HubAccess>(access));
+            using var services = new ServiceCollection().BuildServiceProvider();
+
+            async Task<bool> Runs(string method)
+            {
+                var ran = false;
+                var invocation = new HubInvocationContext(context.Object, services, Mock.Of<Hub>(), typeof(McpServerHub).GetMethod(method)!, Array.Empty<object?>());
+                await new HubConnectionGateFilter().InvokeMethodAsync(invocation, _ => { ran = true; return default; });
+                return ran;
+            }
+
+            (await Runs(nameof(McpServerHub.PerformVersionHandshake))).ShouldBe(handshakeRuns);
+            (await Runs(nameof(McpServerHub.NotifyToolRequestCompleted))).ShouldBe(notificationRuns);
         }
 
         /// <summary>A replaced editor is only asked to leave: that is not a refusal, and closing it is not this gate's business.</summary>

@@ -26,7 +26,7 @@ namespace com.IvanMurzak.McpPlugin.Server
         readonly int _pid;
         /// <summary>Linux: start time in clock ticks since boot. Exact and unaffected by clock changes, so it identifies the process.</summary>
         ulong? _startTicks;
-        /// <summary>Elsewhere: kept between checks. On Windows its open handle also keeps the id from being reused.</summary>
+        /// <summary>Elsewhere: kept between checks. On Windows it holds a handle, so that the id is not reused meanwhile.</summary>
         Process? _process;
 
         public OwnerProcess(int pid)
@@ -61,13 +61,20 @@ namespace com.IvanMurzak.McpPlugin.Server
             return stat.StartTicks != _startTicks;
         }
 
-        // An id reused before the first look is not recognised here (start times follow the wall clock, which
-        // may have been set back). The server then stops when the process that took over the id ends.
+        // Two cases are not recognised here; both only keep the server longer. An id reused before the first look
+        // (start times follow the wall clock, which may have been set back), or on macOS between two looks: the
+        // server stops when the process that took over the id ends. And on macOS an ended process whose parent has
+        // not collected it: the server stops once it is collected.
         bool HasExited()
         {
             try
             {
-                _process ??= Process.GetProcessById(_pid);
+                if (_process == null)
+                {
+                    _process = Process.GetProcessById(_pid);
+                    if (OperatingSystem.IsWindows())
+                        HoldHandle(_process);
+                }
                 return _process.HasExited;
             }
             catch (ArgumentException)
@@ -77,6 +84,19 @@ namespace com.IvanMurzak.McpPlugin.Server
             catch (Win32Exception)
             {
                 return !Exists(); // no permission to open it
+            }
+        }
+
+        /// <summary>Without it <see cref="Process.HasExited"/> opens whatever process has the id at each check.</summary>
+        static void HoldHandle(Process process)
+        {
+            try
+            {
+                _ = process.SafeHandle;
+            }
+            catch (Exception ex) when (ex is Win32Exception || ex is InvalidOperationException)
+            {
+                // No permission, or it has just ended: HasExited tells.
             }
         }
 
