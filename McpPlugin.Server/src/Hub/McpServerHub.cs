@@ -75,9 +75,11 @@ namespace com.IvanMurzak.McpPlugin.Server
             // mcp-authorize b3: in oauth mode a plugin connection is validated (its `sub` is the
             // account) and its instance metadata registered into the account+instance pairing plane
             // BEFORE we compute the account-scoped initial client data below.
-            await TryRegisterOAuthInstanceAsync();
+            var registered = await TryRegisterOAuthInstanceAsync();
             if (ConnectionRejected)
                 return;
+            if (!registered)
+                HubConnectionGate.SetAccess(Context, HubAccess.WithoutAccount);
 
             // A reconnecting plugin takes its remembered lists back (or a replaced instance's are dropped).
             // A plugin whose role is decided at its handshake does this in PerformVersionHandshake.
@@ -99,16 +101,15 @@ namespace com.IvanMurzak.McpPlugin.Server
         /// <c>sub</c>) — never from unauthenticated input — so an instance can never be registered
         /// under a spoofed account. Instance metadata is read from the hub-connection query (the b7
         /// wire format); when absent, a synthetic single-instance registration keeps the common case
-        /// routable. A connection without a valid token is not trusted: it is left open but unregistered
-        /// (unroutable), and its calls change nothing (<see cref="HubConnectionGate"/>). It is not closed, because clients answer a denial
-        /// by refreshing their credential and reconnecting at once, a loop when the new one is refused as well.
+        /// routable. A token that fails validation is left unregistered (unroutable), not trusted.
         /// </summary>
-        async Task TryRegisterOAuthInstanceAsync()
+        /// <returns>False when the connection belongs to no account (see <see cref="HubAccess.WithoutAccount"/>) or was rejected.</returns>
+        async Task<bool> TryRegisterOAuthInstanceAsync()
         {
             if (_strategy.AuthOption != Consts.MCP.Server.AuthOption.oauth)
-                return;
+                return true;
             if (_strategy is not AccountMcpStrategy account)
-                return;
+                return true;
 
             var httpContext = Context.GetHttpContext();
             var token = ExtractBearer(httpContext?.Request.Headers["Authorization"].FirstOrDefault());
@@ -116,8 +117,7 @@ namespace com.IvanMurzak.McpPlugin.Server
             {
                 _logger.LogWarning("{guid} oauth plugin connection without a validatable token — not registered (unroutable). ConnectionId: {connectionId}.",
                     _guid, Context.ConnectionId);
-                HubConnectionGate.RestrictToReading(Context);
-                return;
+                return false;
             }
 
             OAuthValidationResult validation;
@@ -138,7 +138,7 @@ namespace com.IvanMurzak.McpPlugin.Server
                 _strategy.OnPluginDisconnected(GetType(), Context.ConnectionId, _logger);
                 RejectConnection();
                 Context.Abort();
-                return;
+                return false;
             }
 
             var identity = validation.Succeeded ? ConnectionIdentity.Create(validation.Subject, validation.Scope, validation.ClientId) : null;
@@ -146,8 +146,7 @@ namespace com.IvanMurzak.McpPlugin.Server
             {
                 _logger.LogWarning("{guid} oauth plugin token rejected ({reason}) — not registered (unroutable). ConnectionId: {connectionId}.",
                     _guid, validation.FailureReason ?? "no subject", Context.ConnectionId);
-                HubConnectionGate.RestrictToReading(Context);
-                return;
+                return false;
             }
 
             var query = httpContext?.Request.Query;
@@ -161,6 +160,7 @@ namespace com.IvanMurzak.McpPlugin.Server
                 projectPathHashLegacy: QueryValue(query, Consts.MCP.Server.HubQuery.ProjectPathHashLegacy));
 
             account.RegisterInstance(identity, metadata, Context.ConnectionId, _logger);
+            return true;
         }
 
         /// <summary>
@@ -368,6 +368,7 @@ namespace com.IvanMurzak.McpPlugin.Server
             return ResponseData.Success(data.RequestId, string.Empty).TaskFromResult();
         }
 
+        [AllowWithoutAccount]
         public Task<VersionHandshakeResponse> PerformVersionHandshake(RequestVersionHandshake request) => PerformVersionHandshake(request, default);
         protected virtual Task<VersionHandshakeResponse> PerformVersionHandshake(RequestVersionHandshake request, CancellationToken cancellationToken = default)
         {
@@ -399,19 +400,8 @@ namespace com.IvanMurzak.McpPlugin.Server
                     _logger.LogInformation("Version handshake successful. Plugin: {pluginVersion}, API: {apiVersion}, Environment: {environment}",
                         request.PluginVersion, request.ApiVersion, request.Environment);
 
-                    if (HubConnectionGate.IsReadOnly(Context))
-                        return Task.FromResult(response); // answered, but not recorded as a plugin
-
-                    // Which argument checks this plugin gets (McpPlugin 8.14.0+ reports its version); recorded before
-                    // the classification, which makes the connection routable.
-                    PluginArgumentPolicy.Record(Context.ConnectionId, request.McpPluginVersion);
-                    PluginCallCancellation.Record(Context.ConnectionId, request.Capabilities);
-                    // Classified only after an accepted handshake: a refused plugin must not replace a working one.
-                    ClassifyPlugin(request.Environment, request.McpPluginVersion);
-
-                    var pluginToken = ClientUtils.GetTokenByConnectionId(Context.ConnectionId)
-                        ?? (_strategy as IPluginRoleStrategy)?.Registry.GetToken(Context.ConnectionId);
-                    _webhookCollector.OnPluginConnected(Context.ConnectionId, pluginToken, request.Environment, request.PluginVersion);
+                    if (HubConnectionGate.GetAccess(Context) == HubAccess.Full)
+                        RecordPlugin(request);
                 }
 
                 return Task.FromResult(response);
@@ -429,6 +419,22 @@ namespace com.IvanMurzak.McpPlugin.Server
             }
         }
 
+        /// <summary>An accepted handshake: from now on the connection counts as a plugin.</summary>
+        void RecordPlugin(RequestVersionHandshake request)
+        {
+            // Which argument checks this plugin gets (McpPlugin 8.14.0+ reports its version); recorded before
+            // the classification, which makes the connection routable.
+            PluginArgumentPolicy.Record(Context.ConnectionId, request.McpPluginVersion);
+            PluginCallCancellation.Record(Context.ConnectionId, request.Capabilities);
+            // Classified only after an accepted handshake: a refused plugin must not replace a working one.
+            ClassifyPlugin(request.Environment, request.McpPluginVersion);
+
+            var pluginToken = ClientUtils.GetTokenByConnectionId(Context.ConnectionId)
+                ?? (_strategy as IPluginRoleStrategy)?.Registry.GetToken(Context.ConnectionId);
+            _webhookCollector.OnPluginConnected(Context.ConnectionId, pluginToken, request.Environment, request.PluginVersion);
+        }
+
+        [AllowWithoutAccount]
         public Task<McpClientData[]> GetMcpClientData()
         {
             try
@@ -450,6 +456,7 @@ namespace com.IvanMurzak.McpPlugin.Server
             }
         }
 
+        [AllowWithoutAccount]
         public Task<McpServerData> GetMcpServerData()
         {
             try

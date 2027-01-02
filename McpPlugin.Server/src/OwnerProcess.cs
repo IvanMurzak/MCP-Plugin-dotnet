@@ -129,7 +129,7 @@ namespace com.IvanMurzak.McpPlugin.Server
             var nameEnd = text.LastIndexOf(')');
             if (nameEnd < 0)
                 return false;
-            var fields = text.Substring(nameEnd + 1).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            var fields = text.Substring(nameEnd + 1).Split(' ', 21, StringSplitOptions.RemoveEmptyEntries);
             if (fields.Length < 20
                 || !int.TryParse(fields[17], NumberStyles.Integer, CultureInfo.InvariantCulture, out var threads)
                 || !ulong.TryParse(fields[19], NumberStyles.Integer, CultureInfo.InvariantCulture, out var startTicks))

@@ -29,6 +29,7 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests.Infrastructure
     sealed class RawHubClient : IDisposable
     {
         const char RecordSeparator = '\u001e';
+        static readonly JsonSerializerOptions CamelCase = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 
         /// <summary>One call of every method a plugin can invoke, with the method name as invocation id.</summary>
         public static readonly (string Method, object[] Args)[] EveryMethod =
@@ -69,8 +70,7 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests.Infrastructure
 
             var text = new StringBuilder("{\"protocol\":\"json\",\"version\":1}").Append(RecordSeparator);
             foreach (var (method, args) in EveryMethod)
-                text.Append(JsonSerializer.Serialize(new { type = 1, invocationId = method, target = method, arguments = args },
-                    new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase })).Append(RecordSeparator);
+                text.Append(JsonSerializer.Serialize(new { type = 1, invocationId = method, target = method, arguments = args }, CamelCase)).Append(RecordSeparator);
             await client._socket.SendAsync(Encoding.UTF8.GetBytes(text.ToString()), WebSocketMessageType.Text, true, CancellationToken.None);
             return client;
         }

@@ -12,14 +12,10 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
-using com.IvanMurzak.McpPlugin.Common.Utils;
+using com.IvanMurzak.McpPlugin.Common.Hub.Client;
 using com.IvanMurzak.McpPlugin.Server.Auth;
 using com.IvanMurzak.McpPlugin.Server.Tests.Infrastructure;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting.Server;
-using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 using R3;
 using Shouldly;
 using Xunit;
@@ -85,7 +81,7 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             using var newer = await RawHubClient.ConnectAndCallEveryMethodAsync(app.BaseUrl, Key);
             await newer.ReadAsync(TimeSpan.FromSeconds(10), untilAnswered: true);
 
-            await older.ReadAsync(TimeSpan.FromSeconds(2));
+            await older.ReadAsync(BaseHub<IClientMcpRpc>.ForceDisconnectFlushTime * 4);
 
             older.ForceDisconnectReasons.ShouldHaveSingleItem()!.ShouldContain("replaced this one");
             older.ClosedByServer.ShouldBeFalse();
@@ -127,31 +123,7 @@ namespace com.IvanMurzak.McpPlugin.Server.Tests
             client.MethodsRun.ShouldBe(AllMethods, ignoreOrder: true);
         }
 
-        static async Task<TokenHost> StartTokenHostAsync()
-        {
-            var dataArguments = new DataArguments(new[] { "client-transport=streamableHttp", "auth=token", "token=" + Key });
-            var builder = WebApplication.CreateBuilder();
-            builder.Logging.ClearProviders();
-            builder.Services.WithMcpServer(dataArguments).WithMcpPluginServer(dataArguments);
-            var app = builder.Build();
-            app.Urls.Add("http://127.0.0.1:0");
-            app.UseMcpPluginServer(dataArguments);
-            await app.StartAsync();
-            return new TokenHost(app);
-        }
-
-        sealed class TokenHost : IAsyncDisposable
-        {
-            readonly WebApplication _app;
-            public TokenHost(WebApplication app) => _app = app;
-            public IServiceProvider Services => _app.Services;
-            public string BaseUrl => Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.First();
-
-            public async ValueTask DisposeAsync()
-            {
-                await _app.StopAsync(); // runs the disconnects, which clear the process-wide plugin list
-                await _app.DisposeAsync();
-            }
-        }
+        /// <summary>The last argument of a name wins, so this is the same host in token mode.</summary>
+        static Task<NoneAuthMcpHost> StartTokenHostAsync() => NoneAuthMcpHost.StartAsync(null, "auth=token", "token=" + Key);
     }
 }

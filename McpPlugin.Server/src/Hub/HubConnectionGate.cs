@@ -10,62 +10,73 @@
 
 #nullable enable
 using System;
+using System.Reflection;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 namespace com.IvanMurzak.McpPlugin.Server
 {
+    /// <summary>What a connection may do with the hub.</summary>
+    internal enum HubAccess
+    {
+        /// <summary>Everything.</summary>
+        Full,
+
+        /// <summary>
+        /// The connection belongs to no account: only the methods marked <see cref="AllowWithoutAccountAttribute"/>
+        /// run. It is not closed, because clients answer a denial by refreshing their credential and reconnecting
+        /// at once, a loop when the new one is refused as well, and because a signed-out plugin waits here for
+        /// its user to sign in.
+        /// </summary>
+        WithoutAccount,
+
+        /// <summary>Nothing: the connection is refused and is being closed.</summary>
+        Rejected
+    }
+
+    /// <summary>A hub method that changes nothing and answers with public or empty data for a connection without an account.</summary>
+    [AttributeUsage(AttributeTargets.Method)]
+    internal sealed class AllowWithoutAccountAttribute : Attribute { }
+
     /// <summary>
-    /// What a hub decided about a connection when it connected, kept in <see cref="HubCallerContext.Items"/>
-    /// because SignalR creates a hub instance per call.
+    /// The <see cref="HubAccess"/> decided when a connection was opened, kept in
+    /// <see cref="HubCallerContext.Items"/> because SignalR creates a hub instance per call.
     /// </summary>
     internal static class HubConnectionGate
     {
-        static readonly object RejectedKey = new();
-        static readonly object ReadOnlyKey = new();
+        static readonly object AccessKey = new();
 
-        /// <summary>The connection is refused and is being closed.</summary>
-        public static void Reject(HubCallerContext? context) => Set(context, RejectedKey);
-        public static bool IsRejected(HubCallerContext? context) => Has(context, RejectedKey);
+        public static HubAccess GetAccess(HubCallerContext? context)
+            => context?.Items != null && context.Items.TryGetValue(AccessKey, out var access) && access is HubAccess value
+                ? value
+                : HubAccess.Full;
 
-        /// <summary>
-        /// The connection stays open without an account: only the methods that answer with nothing but public
-        /// or empty data run (<see cref="MayInvoke"/>), so that it can wait for its user to sign in.
-        /// </summary>
-        public static void RestrictToReading(HubCallerContext? context) => Set(context, ReadOnlyKey);
-        public static bool IsReadOnly(HubCallerContext? context) => Has(context, ReadOnlyKey);
-
-        public static bool MayInvoke(HubCallerContext? context, string method)
-            => !IsRejected(context) && (!IsReadOnly(context)
-                || method == nameof(McpServerHub.PerformVersionHandshake)
-                || method == nameof(McpServerHub.GetMcpClientData)
-                || method == nameof(McpServerHub.GetMcpServerData));
-
-        static void Set(HubCallerContext? context, object key)
+        public static void SetAccess(HubCallerContext? context, HubAccess access)
         {
             var items = context?.Items;
             if (items != null)
-                items[key] = true;
+                items[AccessKey] = access;
         }
-
-        static bool Has(HubCallerContext? context, object key) => context?.Items?.ContainsKey(key) ?? false;
     }
 
     /// <summary>
-    /// Runs no hub method the connection is not admitted to. <c>Context.Abort()</c> alone does not
+    /// Runs no hub method the connection has no access to. <c>Context.Abort()</c> alone does not
     /// guarantee that: a call the client sent together with the handshake is already buffered.
     /// </summary>
     internal sealed class HubConnectionGateFilter : IHubFilter
     {
         public ValueTask<object?> InvokeMethodAsync(HubInvocationContext invocationContext, Func<HubInvocationContext, ValueTask<object?>> next)
         {
-            if (HubConnectionGate.MayInvoke(invocationContext.Context, invocationContext.HubMethodName))
+            var access = HubConnectionGate.GetAccess(invocationContext.Context);
+            if (access == HubAccess.Full
+                || (access == HubAccess.WithoutAccount && invocationContext.HubMethod.IsDefined(typeof(AllowWithoutAccountAttribute))))
                 return next(invocationContext);
 
             // An empty answer, not an exception: SignalR logs every exception as an error, which would let any
             // stranger fill the log.
-            (invocationContext.ServiceProvider.GetService(typeof(ILogger<HubConnectionGateFilter>)) as ILogger)?.LogDebug(
+            invocationContext.ServiceProvider.GetService<ILogger<HubConnectionGateFilter>>()?.LogDebug(
                 "Hub method {method} not run: connection {connectionId} is not authorized.",
                 invocationContext.HubMethodName, invocationContext.Context.ConnectionId);
             return new ValueTask<object?>((object?)null);

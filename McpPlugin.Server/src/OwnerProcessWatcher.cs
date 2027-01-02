@@ -76,8 +76,7 @@ namespace com.IvanMurzak.McpPlugin.Server
         {
             var started = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
             using var onStarted = _lifetime.ApplicationStarted.Register(() => started.TrySetResult(true));
-            using var onStopping = stoppingToken.Register(() => started.TrySetCanceled(stoppingToken));
-            await started.Task;
+            await started.Task.WaitAsync(stoppingToken);
         }
 
         async Task ExitIfStopHangsAsync()

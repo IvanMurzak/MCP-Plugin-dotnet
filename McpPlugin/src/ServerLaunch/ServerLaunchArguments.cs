@@ -58,7 +58,7 @@ namespace com.IvanMurzak.McpPlugin.ServerLaunch
             string? authIssuer = null,
             string? publicUrl = null)
         {
-            var args = BuildWithoutToken(port, pluginTimeoutMs, clientTransport, authOption, token, authIssuer, publicUrl);
+            var args = new List<string>(BuildCommand(port, pluginTimeoutMs, clientTransport, authOption, token, authIssuer, publicUrl).Arguments);
             if (authOption == Consts.MCP.Server.AuthOption.token)
                 args.Add($"{Args.Token}={token}");
             return args;
@@ -93,26 +93,7 @@ namespace com.IvanMurzak.McpPlugin.ServerLaunch
             if (ownerProcessId <= 0)
                 throw new ArgumentOutOfRangeException(nameof(ownerProcessId), ownerProcessId, "A process id is a positive number.");
 
-            var args = BuildWithoutToken(port, pluginTimeoutMs, clientTransport, authOption, token, authIssuer, publicUrl);
-            if (ownerProcessId.HasValue)
-                args.Add($"{Args.OwnerPid}={ownerProcessId}");
-
             var environment = new Dictionary<string, string>();
-            if (authOption == Consts.MCP.Server.AuthOption.token)
-                environment[Env.Token] = token!;
-            return new ServerLaunchCommand(args, environment);
-        }
-
-        /// <summary>The arguments of every mode, validated; <c>token</c> itself is left to the caller.</summary>
-        static List<string> BuildWithoutToken(
-            int port,
-            int pluginTimeoutMs,
-            Consts.MCP.Server.TransportMethod clientTransport,
-            Consts.MCP.Server.AuthOption authOption,
-            string? token,
-            string? authIssuer,
-            string? publicUrl)
-        {
             var args = new List<string>
             {
                 $"{Args.Port}={port}",
@@ -129,6 +110,7 @@ namespace com.IvanMurzak.McpPlugin.ServerLaunch
                 case Consts.MCP.Server.AuthOption.token:
                     if (string.IsNullOrWhiteSpace(token))
                         throw new ArgumentException($"auth={Consts.MCP.Server.AuthOption.token} requires a non-empty token.", nameof(token));
+                    environment[Env.Token] = token!;
                     break;
 
                 case Consts.MCP.Server.AuthOption.oauth:
@@ -148,7 +130,10 @@ namespace com.IvanMurzak.McpPlugin.ServerLaunch
                         nameof(authOption));
             }
 
-            return args;
+            if (ownerProcessId.HasValue)
+                args.Add($"{Args.OwnerPid}={ownerProcessId}");
+
+            return new ServerLaunchCommand(args, environment);
         }
 
         /// <summary>
@@ -156,6 +141,7 @@ namespace com.IvanMurzak.McpPlugin.ServerLaunch
         /// command-line string (for engines that pass a raw string rather than an argv array). Values
         /// are emitted verbatim; the server's <c>DataArguments</c> parser tokenizes on whitespace, so
         /// callers whose values could contain spaces should prefer the argv-array <see cref="Build"/>.
+        /// In token mode the string holds the key: new callers use <see cref="BuildCommand"/>.
         /// </summary>
         public static string BuildCommandLine(
             int port,

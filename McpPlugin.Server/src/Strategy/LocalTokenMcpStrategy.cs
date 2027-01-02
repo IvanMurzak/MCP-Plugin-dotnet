@@ -86,7 +86,9 @@ namespace com.IvanMurzak.McpPlugin.Server.Strategy
             _serverToken = dataArguments.Token;
         }
 
-        string? IPluginCredentialGate.GetPluginRejection(string? token)
+        string? IPluginCredentialGate.GetPluginRejection(string? token) => GetRejection(token);
+
+        string? GetRejection(string? token)
         {
             if (string.IsNullOrEmpty(token))
                 return "Connection rejected: auth=token mode requires a token but none was provided.";
@@ -99,7 +101,7 @@ namespace com.IvanMurzak.McpPlugin.Server.Strategy
             ILogger logger, Action<string, string?> disconnectClient)
         {
             // The hub asks the gate first and closes a refused connection; this covers any other caller.
-            if (((IPluginCredentialGate)this).GetPluginRejection(token) is { } rejection)
+            if (GetRejection(token) is { } rejection)
             {
                 logger.LogWarning("auth=token mode: disconnecting {ConnectionId}. {Reason}", connectionId, rejection);
                 disconnectClient(connectionId, rejection);

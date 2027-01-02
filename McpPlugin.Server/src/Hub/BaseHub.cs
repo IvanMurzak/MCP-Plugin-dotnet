@@ -45,12 +45,12 @@ namespace com.IvanMurzak.McpPlugin.Server
         private protected void RejectConnection()
         {
             _connectionRejected = true;
-            HubConnectionGate.Reject(Context);
+            HubConnectionGate.SetAccess(Context, HubAccess.Rejected);
         }
 
         /// <summary>Whether this connection was rejected, by this hub instance or an earlier call on the connection.</summary>
         private protected bool ConnectionRejected
-            => _connectionRejected || HubConnectionGate.IsRejected(Context);
+            => _connectionRejected || HubConnectionGate.GetAccess(Context) == HubAccess.Rejected;
 
         /// <summary>
         /// How long a denied connection stays open after <c>ForceDisconnect</c> is sent, so the frame
